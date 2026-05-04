@@ -34,7 +34,7 @@ $sql = "
         AND CUS_KODEIGR = '2P'
         AND CUS_NAMAKTP <> 'NEW'
         AND cus_kodemember != 'KLZVMJ'
-        AND cus_nosalesman != 'ZAY' 
+        -- AND cus_nosalesman != 'ZAY' 
     GROUP BY 
         cus_nosalesman
     ORDER BY 

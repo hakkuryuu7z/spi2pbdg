@@ -75,17 +75,17 @@ $current_page = basename($_SERVER['PHP_SELF']);
           $kasir_open = in_array($current_page, $kasir_pages) ? 'menu-open' : '';
 
           // Grup Gudang
-          $gudang_pages = ['realisasislp.php', 'monitoring_pareto.php'];
+          $gudang_pages = ['realisasislp.php', 'monitoring_pareto.php', 'lppvsplano.php'];
           $gudang_active = in_array($current_page, $gudang_pages) ? 'active' : '';
           $gudang_open = in_array($current_page, $gudang_pages) ? 'menu-open' : '';
 
           // Grup Evaluasi
-          $evaluasi_pages = ['ongkir_vs_margin.php'];
+          $evaluasi_pages = ['ongkir_vs_margin.php', 'report.php'];
           $evaluasi_active = in_array($current_page, $evaluasi_pages) ? 'active' : '';
           $evaluasi_open = in_array($current_page, $evaluasi_pages) ? 'menu-open' : '';
 
           // Grup OPR EDP
-          $edp_pages = ['cekpagi.php', 'monitoringoperasi.php'];
+          $edp_pages = ['cekpagi.php', 'monitoringoperasi.php', 'data_export_center.php'];
           $edp_active = in_array($current_page, $edp_pages) ? 'active' : '';
           $edp_open = in_array($current_page, $edp_pages) ? 'menu-open' : '';
 
@@ -109,7 +109,9 @@ $current_page = basename($_SERVER['PHP_SELF']);
           $cek_pagi_active = ($current_page == 'cekpagi.php') ? 'active' : '';
           $monitoring_db_active = ($current_page == 'monitoringoperasi.php') ? 'active' : '';
           $ongkir_vs_margin = ($current_page == 'ongkir_vs_margin.php') ? 'active' : '';
-
+          $report_spi = ($current_page == 'report.php') ? 'active' : '';
+          $export_active = ($current_page == 'data_export_center.php') ? 'active' : '';
+          $lppvsplano_active = ($current_page == 'lppvsplano.php') ? 'active' : '';
         ?>
 
           <li class="nav-item">
@@ -185,6 +187,12 @@ $current_page = basename($_SERVER['PHP_SELF']);
                   <p>Monitoring Pareto</p>
                 </a>
               </li>
+              <li class="nav-item">
+                <a href="#" data-url="lppvsplano.php" class="nav-link confirm-link <?php echo $lppvsplano_active; ?>">
+                  <i class="fas fa-clipboard-list"></i>
+                  <p>Monitoring Lpp VS Plano</p>
+                </a>
+              </li>
             </ul>
           </li>
 
@@ -198,6 +206,12 @@ $current_page = basename($_SERVER['PHP_SELF']);
                 <a href="#" data-url="ongkir_vs_margin.php" class="nav-link confirm-link <?php echo $ongkir_vs_margin; ?>">
                   <i class="fas fa-hand-holding-usd nav-icon"></i>
                   <p>Ongkir VS Margin</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="#" data-url="report.php" class="nav-link confirm-link <?php echo $report_spi; ?>">
+                  <i class="fas fa-chart-bar nav-icon"></i>
+                  <p>Report SPI</p>
                 </a>
               </li>
             </ul>
@@ -219,6 +233,12 @@ $current_page = basename($_SERVER['PHP_SELF']);
                 <a href="#" data-url="monitoringoperasi.php" class="nav-link confirm-link <?php echo $monitoring_db_active; ?>">
                   <i class="fas fa-cogs nav-icon"></i>
                   <p>MONITORING DB</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="#" data-url="data_export_center.php" class="nav-link confirm-link <?php echo $export_active; ?>">
+                  <i class="fas fa-file-excel" nav-icon"></i>
+                  <p>EXPORT LAP</p>
                 </a>
               </li>
             </ul>
