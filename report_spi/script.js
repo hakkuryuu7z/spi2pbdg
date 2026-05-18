@@ -14,7 +14,90 @@
         fetchRekapPb();
         fetchSalesDept();
         fetchSalesProduk();
+        fetchServiceLevelSupplier();
     });
+    // --- FUNGSI UNTUK TABEL SERVICE LEVEL SUPPLIER DINAMIS ---
+function fetchServiceLevelSupplier() {
+    let startDate = document.getElementById('sl_start_date').value;
+    let endDate = document.getElementById('sl_end_date').value;
+
+    fetch(`report_spi/api_sl_perbulan.php?start_date=${startDate}&end_date=${endDate}`)
+        .then(response => response.json())
+        .then(res => {
+            if (res.status === 'error') {
+                console.error("Error API SL:", res.message);
+                return;
+            }
+
+            // Hapus instansi DataTable lama berserta isinya dari memori
+            if ($.fn.DataTable.isDataTable('#tabelServiceLevel')) {
+                $('#tabelServiceLevel').DataTable().clear().destroy();
+            }
+
+            let months = res.meta.months;
+            
+            // 1. GENERATE HEADER TABEL (THEAD) DINAMIS
+            let tr1 = `<tr>
+                        <th rowspan="2" class="align-middle" style="background-color: #a9d08e; color: #000; width: 3%;">NO</th>
+                        <th rowspan="2" class="align-middle" style="background-color: #a9d08e; color: #000; width: 7%;">KODE</th>
+                        <th rowspan="2" class="align-middle text-left" style="background-color: #a9d08e; color: #000;">NAMA SUPPLIER</th>`;
+            let tr2 = `<tr>`;
+
+            // Palet warna biar antar bulan warnanya beda-beda
+            let bgColors = ['#5b9bd5', '#9bc2e6', '#ffc000', '#f4b084', '#c6e0b4', '#8ea9db'];
+            let subColors = ['#c6e0b4', '#c6e0b4', '#fff2cc', '#fce4d6', '#e2efda', '#d9e1f2'];
+
+            months.forEach((m, index) => {
+                let c1 = bgColors[index % bgColors.length];
+                let c2 = subColors[index % subColors.length];
+                
+                // Header Judul Bulan (Cth: APR 2026)
+                tr1 += `<th colspan="3" style="background-color: ${c1}; color: ${c1 === '#5b9bd5' ? '#fff' : '#000'};">${m.label}</th>`;
+                
+                // Sub-header
+                tr2 += `<th style="background-color: ${c2}; color: #000;">RPH PO</th>
+                        <th style="background-color: ${c2}; color: #000;">RPH BPB</th>
+                        <th style="background-color: ${c2}; color: #000;">% SL</th>`;
+            });
+
+            tr1 += `</tr>`;
+            tr2 += `</tr>`;
+
+            document.getElementById('theadServiceLevel').innerHTML = tr1 + tr2;
+            document.querySelector('#tabelServiceLevel tbody').innerHTML = ''; // Kosongkan isi tbody
+
+            // 2. GENERATE KONFIGURASI KOLOM DATATABLES DINAMIS
+            let dtColumns = [
+                { data: null, className: "text-center font-weight-bold", render: function (data, type, row, meta) { return meta.row + 1; } },
+                { data: "kode_supplier", className: "text-center font-weight-bold text-primary" },
+                { data: "nama_supplier", className: "text-left font-weight-bold" }
+            ];
+
+            // Fungsi kecil buat ngewarnain persentase (Hanya 0% yang merah)
+            function formatSl(val) {
+                if (val == 0) return `<span class="text-danger font-weight-bold">${val}%</span>`;
+                if (val >= 100) return `<span class="text-success font-weight-bold">${val}%</span>`;
+                return `<span class="font-weight-bold">${val}%</span>`;
+            }
+
+            // Mendaftarkan kolom data per bulan (Cth: m_202604.rph_po)
+            months.forEach(m => {
+                let key = m.key;
+                dtColumns.push({ data: `${key}.rph_po`, className: "text-right", render: $.fn.dataTable.render.number(',', '.', 0) });
+                dtColumns.push({ data: `${key}.rph_bpb`, className: "text-right", render: $.fn.dataTable.render.number(',', '.', 0) });
+                dtColumns.push({ data: `${key}.persen`, className: "text-center", render: function(d) { return formatSl(d); } });
+            });
+
+            // 3. RENDER DATATABLES
+            $('#tabelServiceLevel').DataTable({
+                data: res.data,
+                pageLength: 15,
+                autoWidth: false,
+                columns: dtColumns // Panggil konfigurasi dinamis yang udah dibikin
+            });
+        })
+        .catch(error => console.error('Gagal mengambil data SL Supplier:', error));
+}
     // Variabel global penyimpan data produk
 let globalDataProduk = [];
 let namaBulanP1 = "BULAN 1";
@@ -57,7 +140,7 @@ function fetchSalesProduk() {
         .catch(error => console.error('Gagal mengambil data Sales Produk:', error));
 }
 
-// --- 2. FUNGSI RENDER BANYAK TABEL ---
+// --- 2. FUNGSI RENDER BANYAK TABEL (DASHBOARD) ---
 function renderTabelProduk() {
     let limitFilter = document.getElementById("filterLimitProduk").value;
     let container = document.getElementById("containerProdukNaikTurun");
@@ -74,12 +157,16 @@ function renderTabelProduk() {
 
     // Fungsi kecil untuk generate isi row (Tr)
     function generateTableRows(data) {
-        if(data.length === 0) return `<tr><td colspan="9" class="text-center text-muted">Tidak ada data.</td></tr>`;
+        if(data.length === 0) return `<tr><td colspan="11" class="text-center text-muted">Tidak ada data.</td></tr>`;
         
         let html = '';
         data.forEach(item => {
             let colorGrowSales = item.grow_sales < 0 ? 'text-danger font-weight-bold' : 'text-success font-weight-bold';
             let colorGrowMargin = item.grow_margin < 0 ? 'text-danger font-weight-bold' : 'text-success font-weight-bold';
+
+            // 🔹 KALKULASI PERSENTASE GROWTH
+            let pctSales = item.sales_p1 != 0 ? (item.grow_sales / item.sales_p1) * 100 : (item.grow_sales > 0 ? 100 : 0);
+            let pctMargin = item.margin_p1 != 0 ? (item.grow_margin / item.margin_p1) * 100 : (item.grow_margin > 0 ? 100 : 0);
 
             html += `
                 <tr>
@@ -90,8 +177,12 @@ function renderTabelProduk() {
                     <td class="text-right">${Math.round(item.margin_p1).toLocaleString('id-ID')}</td>
                     <td class="text-right">${Math.round(item.sales_p2).toLocaleString('id-ID')}</td>
                     <td class="text-right">${Math.round(item.margin_p2).toLocaleString('id-ID')}</td>
+                    
                     <td class="text-right ${colorGrowSales}">${Math.round(item.grow_sales).toLocaleString('id-ID')}</td>
+                    <td class="text-right ${colorGrowSales}">${Math.abs(pctSales).toFixed(2)}%</td>
+                    
                     <td class="text-right ${colorGrowMargin}">${Math.round(item.grow_margin).toLocaleString('id-ID')}</td>
+                    <td class="text-right ${colorGrowMargin}">${Math.abs(pctMargin).toFixed(2)}%</td>
                 </tr>
             `;
         });
@@ -100,7 +191,6 @@ function renderTabelProduk() {
 
     // Looping bikin blok HTML per kategori
     categories.forEach(cat => {
-        // 1. Filter Data Murni sesuai kategori
         let catData = globalDataProduk.filter(item => {
             let div = String(item.divisi).trim();
             let dept = item.dept_nama ? item.dept_nama.toUpperCase() : '';
@@ -114,25 +204,21 @@ function renderTabelProduk() {
             return false;
         });
 
-        // 2. Pisahkan Turun dan Naik
         let dataTurun = catData.filter(item => item.grow_sales < 0).sort((a, b) => a.grow_sales - b.grow_sales);
         let dataNaik = catData.filter(item => item.grow_sales > 0).sort((a, b) => b.grow_sales - a.grow_sales);
 
-        // 3. Limit (Potong array sesuai pilihan Dropdown Top X)
         if (limitFilter !== 'all') {
             let limit = parseInt(limitFilter);
             dataTurun = dataTurun.slice(0, limit);
             dataNaik = dataNaik.slice(0, limit);
         }
 
-        // 4. Susun Rangka HTML-nya
         let sectionHTML = `
             <div class="mb-5 border rounded p-3" style="background-color: #2b2d3c; border-color: #3b3f4f !important;">
                 <h4 class="font-weight-bold text-white mb-3 p-2 rounded ${cat.bgClass}">
                     <i class="fas fa-layer-group mr-2"></i> ${cat.title}
                 </h4>
                 
-                <!-- ITEM TURUN -->
                 <h5 class="font-weight-bold text-danger mb-2"><i class="fas fa-arrow-down mr-1"></i> ITEM TURUN (Worst Growth)</h5>
                 <div class="table-responsive mb-4" style="max-height: 400px; overflow-y: auto;">
                     <table class="table table-bordered table-striped table-hover text-sm m-0">
@@ -143,15 +229,17 @@ function renderTabelProduk() {
                                 <th rowspan="2" class="align-middle" style="background-color: #f2f2f2; color: #000;">NAMA BARANG</th>
                                 <th colspan="2" style="background-color: #ffff00; color: #000;">${namaBulanP1}</th>
                                 <th colspan="2" style="background-color: #00b050; color: #fff;">${namaBulanP2}</th>
-                                <th colspan="2" style="background-color: #2f75b5; color: #fff;">GROWTH</th>
+                                <th colspan="4" style="background-color: #2f75b5; color: #fff;">GROWTH</th>
                             </tr>
                             <tr>
                                 <th style="background-color: #fff2cc; color: #000;">SALES</th>
                                 <th style="background-color: #fff2cc; color: #000;">MARGIN</th>
                                 <th style="background-color: #e2efda; color: #000;">SALES</th>
                                 <th style="background-color: #e2efda; color: #000;">MARGIN</th>
-                                <th style="background-color: #d9e1f2; color: #000;">SALES</th>
-                                <th style="background-color: #d9e1f2; color: #000;">MARGIN</th>
+                                <th style="background-color: #d9e1f2; color: #000;">Rp SALES</th>
+                                <th style="background-color: #d9e1f2; color: #000;">% SALES</th>
+                                <th style="background-color: #d9e1f2; color: #000;">Rp MARGIN</th>
+                                <th style="background-color: #d9e1f2; color: #000;">% MARGIN</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -160,7 +248,6 @@ function renderTabelProduk() {
                     </table>
                 </div>
 
-                <!-- ITEM NAIK -->
                 <h5 class="font-weight-bold text-success mb-2"><i class="fas fa-arrow-up mr-1"></i> ITEM NAIK (Best Growth)</h5>
                 <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
                     <table class="table table-bordered table-striped table-hover text-sm m-0">
@@ -171,15 +258,17 @@ function renderTabelProduk() {
                                 <th rowspan="2" class="align-middle" style="background-color: #f2f2f2; color: #000;">NAMA BARANG</th>
                                 <th colspan="2" style="background-color: #ffff00; color: #000;">${namaBulanP1}</th>
                                 <th colspan="2" style="background-color: #00b050; color: #fff;">${namaBulanP2}</th>
-                                <th colspan="2" style="background-color: #2f75b5; color: #fff;">GROWTH</th>
+                                <th colspan="4" style="background-color: #2f75b5; color: #fff;">GROWTH</th>
                             </tr>
                             <tr>
                                 <th style="background-color: #fff2cc; color: #000;">SALES</th>
                                 <th style="background-color: #fff2cc; color: #000;">MARGIN</th>
                                 <th style="background-color: #e2efda; color: #000;">SALES</th>
                                 <th style="background-color: #e2efda; color: #000;">MARGIN</th>
-                                <th style="background-color: #d9e1f2; color: #000;">SALES</th>
-                                <th style="background-color: #d9e1f2; color: #000;">MARGIN</th>
+                                <th style="background-color: #d9e1f2; color: #000;">Rp SALES</th>
+                                <th style="background-color: #d9e1f2; color: #000;">% SALES</th>
+                                <th style="background-color: #d9e1f2; color: #000;">Rp MARGIN</th>
+                                <th style="background-color: #d9e1f2; color: #000;">% MARGIN</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -322,7 +411,7 @@ function fetchRekapPb() {
             let groupedData = {};
             data.forEach(row => {
                 let tahunSingkat = row.tahun.toString().substring(2, 4);
-                let labelBulan = `${row.bulan.toUpperCase()} \`${tahunSingkat}`; // Format: JUL `25
+                let labelBulan = `${row.bulan.toUpperCase()} \`${tahunSingkat}`; 
                 
                 if (!groupedData[labelBulan]) {
                     groupedData[labelBulan] = {
@@ -333,10 +422,13 @@ function fetchRekapPb() {
                         total_pb: 0,
                         total_sales: 0,
                         total_margin: 0,
+                        // 🔹 INI YANG BIKIN NaN KEMARIN KARENA LUPA DIKASIH NILAI AWAL 0
+                        cod_mm: 0,  
                         cod_trx: 0,
                         cod_sales: 0,
                         cod_margin: 0,
                         cod_ongkir: 0,
+                        adt_mm: 0,  
                         adt_trx: 0,
                         adt_sales: 0,
                         adt_margin: 0
@@ -344,11 +436,13 @@ function fetchRekapPb() {
                 }
 
                 if (row.jenis_armada === 'COD') {
+                    groupedData[labelBulan].cod_mm += row.jmlh_mm;
                     groupedData[labelBulan].cod_trx += row.jmlh_trx;
                     groupedData[labelBulan].cod_sales += row.rp_sales;
                     groupedData[labelBulan].cod_margin += row.margin;
                     groupedData[labelBulan].cod_ongkir += row.total_ongkir;
                 } else if (row.jenis_armada === 'ADT') {
+                    groupedData[labelBulan].adt_mm += row.jmlh_mm;
                     groupedData[labelBulan].adt_trx += row.jmlh_trx;
                     groupedData[labelBulan].adt_sales += row.rp_sales;
                     groupedData[labelBulan].adt_margin += row.margin;
@@ -365,25 +459,21 @@ function fetchRekapPb() {
                 return a.tahun - b.tahun;
             });
 
-            // 🔹 Panggil fungsi render setelah data ditarik
+            // Panggil fungsi render setelah data ditarik
             renderTabelDanGrafikPb();
         })
         .catch(error => console.error('Gagal mengambil data Rekap PB:', error));
 }
 
-// --- 2. FUNGSI RENDER KE TABEL & GRAFIK (Bisa dipanggil berulang saat dropdown diganti) ---
+// --- 2. FUNGSI RENDER KE TABEL & GRAFIK ---
 function renderTabelDanGrafikPb() {
-    // Ambil value dari dropdown (all, 3, 5, 12)
     let limitValue = document.getElementById("limitDataPb") ? document.getElementById("limitDataPb").value : 'all';
-    
-    // Copy data global biar aslinya nggak rusak
     let dataToRender = [...globalDataRekapPb];
 
-    // Potong array dari belakang sesuai limit yang dipilih
     if (limitValue !== 'all') {
         let limit = parseInt(limitValue);
         if (dataToRender.length > limit) {
-            dataToRender = dataToRender.slice(-limit); // Ambil N elemen terakhir
+            dataToRender = dataToRender.slice(-limit); 
         }
     }
 
@@ -401,7 +491,7 @@ function renderTabelDanGrafikPb() {
         let rasioAdt = item.total_pb > 0 ? Math.round((item.adt_trx / item.total_pb) * 100) : 0;
         let avgPb = item.jml_hk > 0 ? Math.round(item.total_pb / item.jml_hk) : 0;
 
-        // 🔹 TABEL 1: REKAP PB MASUK
+        // TABEL 1: REKAP PB MASUK
         if(tbodyRekap) {
             let trRekap = `
                 <tr>
@@ -418,18 +508,20 @@ function renderTabelDanGrafikPb() {
             tbodyRekap.innerHTML += trRekap;
         }
 
-        // 🔹 TABEL 2: COD vs ADT (Bulan & Tahun sudah benar pakai item.label)
+        // TABEL 2: COD vs ADT (Sekarang JML MM Ikut Tampil)
         if(tbodyCodAdt) {
             let trCodAdt = `
                 <tr>
-                    <td class="font-weight-bold text-left">${item.label}</td> <!-- 🔹 Udah gak pake split, jadi nampil misal: JUL \`25 -->
+                    <td class="font-weight-bold text-left">${item.label}</td> 
                     <td class="font-weight-bold text-right">${item.total_pb.toLocaleString('id-ID')}</td>
                     
+                    <td class="text-right text-info font-weight-bold">${item.cod_mm.toLocaleString('id-ID')}</td>
                     <td class="text-right">${item.cod_trx.toLocaleString('id-ID')}</td>
                     <td class="text-right">${Math.round(item.cod_sales).toLocaleString('id-ID')}</td>
                     <td class="text-right">${Math.round(item.cod_margin).toLocaleString('id-ID')}</td>
                     <td class="text-right">${Math.round(item.cod_ongkir).toLocaleString('id-ID')}</td>
                     
+                    <td class="text-right text-warning font-weight-bold">${item.adt_mm.toLocaleString('id-ID')}</td>
                     <td class="text-right">${item.adt_trx.toLocaleString('id-ID')}</td>
                     <td class="text-right">${Math.round(item.adt_sales).toLocaleString('id-ID')}</td>
                     <td class="text-right">${Math.round(item.adt_margin).toLocaleString('id-ID')}</td>
@@ -441,12 +533,10 @@ function renderTabelDanGrafikPb() {
             tbodyCodAdt.innerHTML += trCodAdt;
         }
 
-        // Kumpulin untuk Grafik
         chartLabels.push(item.label);
         chartDataPb.push(item.total_pb);
     });
 
-    // Render Ulang Chart dengan animasi halus
     if (typeof renderChartTotalPb === 'function') {
         renderChartTotalPb(chartLabels, chartDataPb);
     }
@@ -559,180 +649,73 @@ function fetchSpdGrowth() {
 }
 
 function renderChartSpdGrowth(labels, dataSpd, dataGrowth) {
-    if (window.spdGrowthChart) {
-        window.spdGrowthChart.destroy();
-    }
+    if (window.spdGrowthChart) window.spdGrowthChart.destroy();
 
     var options = {
-        series: [{
-            name: 'SPD (Rp)',
-            type: 'column',
-            data: dataSpd
-        }, {
-            name: 'Growth (%)',
-            type: 'line',
-            data: dataGrowth
-        }],
-        chart: {
-            height: 420,
-            type: 'line',
-            stacked: false,
-            toolbar: { show: true },
-            foreColor: '#A0A8B4', // Support Dark Mode
-            background: 'transparent'
-        },
-
-        // 🔹 PERBAIKAN LABEL: Melayang di atas & Format Miliar (M) / Juta (Jt)
+        series: [{ name: 'SPD (Rp)', type: 'column', data: dataSpd }, 
+                 { name: 'Growth (%)', type: 'line', data: dataGrowth }],
+        chart: { height: 420, type: 'line', stacked: false, toolbar: { show: true }, foreColor: '#A0A8B4', background: 'transparent' },
         dataLabels: {
-            enabled: true,
-            enabledOnSeries: [0, 1],
-            offsetY: -20, // Bikin angkanya melayang di ATAS bar/garis
+            enabled: true, enabledOnSeries: [0, 1], offsetY: -20,
             formatter: function (val, opts) {
-                if (opts.seriesIndex === 0) {
-                    if (val >= 1000000000) {
-                        return (val / 1000000000).toFixed(2) + " M"; 
-                    } else {
-                        return (val / 1000000).toFixed(1) + " Jt";
-                    }
-                } else {
-                    return val.toFixed(1) + "%"; 
-                }
+                if (opts.seriesIndex === 0) return val >= 1000000000 ? (val / 1000000000).toFixed(2) + " M" : (val / 1000000).toFixed(1) + " Jt";
+                return val.toFixed(1) + "%";
             },
-            style: {
-                fontSize: '11px',
-                fontWeight: 'bold',
-                colors: ['#fff'] 
-            },
-            background: {
-                enabled: true,
-                foreColor: '#000', // Warna teks di dalam kotak hitam
-                borderRadius: 4,
-                padding: 4,
-                opacity: 0.9,
-                borderWidth: 0
-            }
+            style: { fontSize: '11px', fontWeight: 'bold', colors: ['#fff'] },
+            background: { enabled: true, foreColor: '#000', borderRadius: 4, padding: 4, opacity: 0.9, borderWidth: 0 }
         },
-
-        // Warna: Ungu Terang buat Bar SPD, Kuning Neon buat Garis Growth
-        colors: ['#9C27B0', '#FFEB3B'], 
-        stroke: {
-            width: [0, 4],
-            curve: 'smooth'
-        },
-        plotOptions: {
-            bar: {
-                columnWidth: '50%',
-                borderRadius: 4,
-                dataLabels: {
-                    position: 'top' // 🔹 Wajib 'top' biar sinkron sama offsetY
-                }
-            }
-        },
-        fill: {
-            opacity: [0.85, 1],
-            gradient: {
-                inverseColors: false,
-                shade: 'dark',
-                type: "vertical",
-                opacityFrom: 0.85,
-                opacityTo: 0.55,
-                stops: [0, 100, 100, 100]
-            }
-        },
-        markers: {
-            size: 5,
-            colors: ['#2b2d3c'],
-            strokeColors: ['#FFEB3B'],
-            strokeWidth: 2,
-            hover: { size: 8 }
-        },
-        xaxis: {
-            categories: labels,
-            axisBorder: { show: false },
+        colors: ['#9C27B0', '#FFEB3B'],
+        stroke: { width: [0, 4], curve: 'smooth' },
+        plotOptions: { bar: { columnWidth: '50%', borderRadius: 4, dataLabels: { position: 'top' } } },
+        fill: { opacity: [0.85, 1], gradient: { inverseColors: false, shade: 'dark', type: "vertical", opacityFrom: 0.85, opacityTo: 0.55, stops: [0, 100, 100, 100] } },
+        markers: { size: 5, colors: ['#2b2d3c'], strokeColors: ['#FFEB3B'], strokeWidth: 2, hover: { size: 8 } },
+        xaxis: { categories: labels, axisBorder: { show: false },
             labels: {
-                // 🔹 Format bulan di sumbu X jadi singkatan
                 formatter: function (value) {
                     if (!value) return '';
                     let parts = String(value).split('-');
-                    if (parts.length === 2) {
-                        let namaBulan = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agt", "Sep", "Okt", "Nov", "Des"];
-                        let bulan = namaBulan[parseInt(parts[1]) - 1]; 
-                        let tahun = parts[0].substring(2); 
-                        return bulan + " " + tahun; 
-                    }
-                    return value;
+                    return parts.length === 2 ? ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agt", "Sep", "Okt", "Nov", "Des"][parseInt(parts[1]) - 1] + " " + parts[0].substring(2) : value;
                 }
             }
         },
         yaxis: [
-            {
-                title: { text: 'SPD (Rp)', style: { color: '#9C27B0' } },
-                labels: {
-                    // 🔹 Ringkas angka sumbu Y biar grafik makin lega
-                    formatter: function (val) {
-                        if (!val) return '0';
-                        if (val >= 1000000000) {
-                            return (val / 1000000000).toFixed(1) + " M";
-                        } else {
-                            return (val / 1000000).toFixed(0) + " Jt";
-                        }
-                    }
-                }
-            },
-            {
-                opposite: true,
-                title: { text: 'Growth (%)', style: { color: '#FFEB3B' } },
-                labels: {
-                    formatter: function (val) {
-                        return val + "%";
-                    }
-                }
-            }
+            { title: { text: 'SPD (Rp)', style: { color: '#9C27B0' } }, labels: { formatter: function (val) { return val >= 1000000000 ? (val / 1000000000).toFixed(1) + " M" : (val / 1000000).toFixed(0) + " Jt"; } } },
+            { opposite: true, title: { text: 'Growth (%)', style: { color: '#FFEB3B' } }, labels: { formatter: function (val) { return val + "%"; } } }
         ],
-        legend: {
-            position: 'top',
-            horizontalAlign: 'center',
-            fontSize: '14px',
-            markers: { radius: 12 }
-        },
-        grid: {
-            borderColor: '#3b3f4f',
-            strokeDashArray: 4
-        },
+        legend: { position: 'top', horizontalAlign: 'center', fontSize: '14px', markers: { radius: 12 } },
+        grid: { borderColor: '#3b3f4f', strokeDashArray: 4 },
         tooltip: {
-            theme: 'dark',
-            shared: true,
-            intersect: false,
+            theme: 'dark', shared: true, intersect: false,
             x: {
-                // 🔹 Format bulan pas kotak hitam di-hover
                 formatter: function (val, { dataPointIndex }) {
-                    let originalValue = labels[dataPointIndex];
-                    if (!originalValue) return val;
-
-                    let parts = String(originalValue).split('-');
-                    if (parts.length === 2) {
-                        let namaBulan = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agt", "Sep", "Okt", "Nov", "Des"];
-                        let bulan = namaBulan[parseInt(parts[1]) - 1];
-                        let tahun = parts[0].substring(2);
-                        return bulan + " '" + tahun; // Hasil contoh: "Apr '26"
-                    }
-                    return originalValue;
+                    let orig = labels[dataPointIndex];
+                    if (!orig) return val;
+                    let p = String(orig).split('-');
+                    return p.length === 2 ? ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agt", "Sep", "Okt", "Nov", "Des"][parseInt(p[1]) - 1] + " '" + p[0].substring(2) : orig;
                 }
             },
             y: {
-                formatter: function (y, { seriesIndex }) {
+                formatter: function (y, opts) {
                     if (typeof y !== "undefined") {
-                        // Index 0 = Uang (Rupiah), Index 1 = Persen
-                        return seriesIndex === 0 
-                            ? "Rp " + y.toLocaleString('id-ID') 
-                            : y.toFixed(2) + "%";
+                        if (opts.seriesIndex === 0) return "Rp " + y.toLocaleString('id-ID'); 
+                        
+                        let currentRp = opts.w.globals.series[0][opts.dataPointIndex];
+                        let prevRp = opts.dataPointIndex > 0 ? opts.w.globals.series[0][opts.dataPointIndex - 1] : null;
+                        let textPersen = y.toFixed(2) + "%";
+                        
+                        if (prevRp !== null) {
+                            let selisih = currentRp - prevRp;
+                            // 🔹 UBAH JADI SIMBOL DI SINI 🔹
+                            let tanda = selisih > 0 ? " 🔼 Rp " : " 🔻 Rp ";
+                            return textPersen + tanda + Math.abs(selisih).toLocaleString('id-ID');
+                        }
+                        return textPersen; 
                     }
                     return y;
                 }
             }
         }
     };
-
     window.spdGrowthChart = new ApexCharts(document.querySelector("#chartSpdGrowth"), options);
     window.spdGrowthChart.render();
 }
@@ -765,180 +748,73 @@ function fetchApmGrowth() {
 }
 
 function renderChartApmGrowth(labels, dataApm, dataGrowth) {
-    if (window.apmGrowthChart) {
-        window.apmGrowthChart.destroy();
-    }
+    if (window.apmGrowthChart) window.apmGrowthChart.destroy();
 
     var options = {
-        series: [{
-            name: 'APM (Rp)',
-            type: 'column',
-            data: dataApm
-        }, {
-            name: 'Growth (%)',
-            type: 'line',
-            data: dataGrowth
-        }],
-        chart: {
-            height: 420,
-            type: 'line',
-            stacked: false,
-            toolbar: { show: true },
-            foreColor: '#A0A8B4', // Support Dark Mode
-            background: 'transparent'
-        },
-        
-        // 🔹 PERBAIKAN LABEL: Melayang di atas & Format Miliar (M) / Juta (Jt)
+        series: [{ name: 'APM (Rp)', type: 'column', data: dataApm }, 
+                 { name: 'Growth (%)', type: 'line', data: dataGrowth }],
+        chart: { height: 420, type: 'line', stacked: false, toolbar: { show: true }, foreColor: '#A0A8B4', background: 'transparent' },
         dataLabels: {
-            enabled: true,
-            enabledOnSeries: [0, 1],
-            offsetY: -20, // Bikin angkanya melayang di ATAS bar/garis
+            enabled: true, enabledOnSeries: [0, 1], offsetY: -20,
             formatter: function (val, opts) {
-                if (opts.seriesIndex === 0) {
-                    if (val >= 1000000000) {
-                        return (val / 1000000000).toFixed(2) + " M"; 
-                    } else {
-                        return (val / 1000000).toFixed(1) + " Jt";
-                    }
-                } else {
-                    return val.toFixed(1) + "%"; 
-                }
+                if (opts.seriesIndex === 0) return val >= 1000000000 ? (val / 1000000000).toFixed(2) + " M" : (val / 1000000).toFixed(1) + " Jt";
+                return val.toFixed(1) + "%";
             },
-            style: {
-                fontSize: '11px',
-                fontWeight: 'bold',
-                colors: ['#fff'] 
-            },
-            background: {
-                enabled: true,
-                foreColor: '#000', // Warna teks di dalam kotak jadi hitam
-                borderRadius: 4,
-                padding: 4,
-                opacity: 0.9,
-                borderWidth: 0
-            }
+            style: { fontSize: '11px', fontWeight: 'bold', colors: ['#fff'] },
+            background: { enabled: true, foreColor: '#000', borderRadius: 4, padding: 4, opacity: 0.9, borderWidth: 0 }
         },
-
-        // Warna: Cyan/Teal buat Bar APM, Magenta/Pink buat Garis Growth (Tema Hacker/Cyber)
-        colors: ['#00BCD4', '#E91E63'], 
-        stroke: {
-            width: [0, 4],
-            curve: 'smooth'
-        },
-        plotOptions: {
-            bar: {
-                columnWidth: '50%',
-                borderRadius: 4,
-                dataLabels: {
-                    position: 'top' // 🔹 Wajib 'top' biar sinkron sama offsetY
-                }
-            }
-        },
-        fill: {
-            opacity: [0.85, 1],
-            gradient: {
-                inverseColors: false,
-                shade: 'dark',
-                type: "vertical",
-                opacityFrom: 0.85,
-                opacityTo: 0.55,
-                stops: [0, 100, 100, 100]
-            }
-        },
-        markers: {
-            size: 5,
-            colors: ['#2b2d3c'],
-            strokeColors: ['#E91E63'],
-            strokeWidth: 2,
-            hover: { size: 8 }
-        },
-        xaxis: {
-            categories: labels,
-            axisBorder: { show: false },
+        colors: ['#00BCD4', '#E91E63'],
+        stroke: { width: [0, 4], curve: 'smooth' },
+        plotOptions: { bar: { columnWidth: '50%', borderRadius: 4, dataLabels: { position: 'top' } } },
+        fill: { opacity: [0.85, 1], gradient: { inverseColors: false, shade: 'dark', type: "vertical", opacityFrom: 0.85, opacityTo: 0.55, stops: [0, 100, 100, 100] } },
+        markers: { size: 5, colors: ['#2b2d3c'], strokeColors: ['#E91E63'], strokeWidth: 2, hover: { size: 8 } },
+        xaxis: { categories: labels, axisBorder: { show: false },
             labels: {
-                // 🔹 Format bulan di sumbu X jadi singkatan
                 formatter: function (value) {
                     if (!value) return '';
                     let parts = String(value).split('-');
-                    if (parts.length === 2) {
-                        let namaBulan = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agt", "Sep", "Okt", "Nov", "Des"];
-                        let bulan = namaBulan[parseInt(parts[1]) - 1]; 
-                        let tahun = parts[0].substring(2); 
-                        return bulan + " " + tahun; 
-                    }
-                    return value;
+                    return parts.length === 2 ? ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agt", "Sep", "Okt", "Nov", "Des"][parseInt(parts[1]) - 1] + " " + parts[0].substring(2) : value;
                 }
             }
         },
         yaxis: [
-            {
-                title: { text: 'APM (Rp)', style: { color: '#00BCD4' } },
-                labels: {
-                    // 🔹 Ringkas angka sumbu Y biar grafik makin lega
-                    formatter: function (val) {
-                        if (!val) return '0';
-                        if (val >= 1000000000) {
-                            return (val / 1000000000).toFixed(1) + " M";
-                        } else {
-                            return (val / 1000000).toFixed(0) + " Jt";
-                        }
-                    }
-                }
-            },
-            {
-                opposite: true,
-                title: { text: 'Growth (%)', style: { color: '#E91E63' } },
-                labels: {
-                    formatter: function (val) {
-                        return val + "%";
-                    }
-                }
-            }
+            { title: { text: 'APM (Rp)', style: { color: '#00BCD4' } }, labels: { formatter: function (val) { return val >= 1000000000 ? (val / 1000000000).toFixed(1) + " M" : (val / 1000000).toFixed(0) + " Jt"; } } },
+            { opposite: true, title: { text: 'Growth (%)', style: { color: '#E91E63' } }, labels: { formatter: function (val) { return val + "%"; } } }
         ],
-        legend: {
-            position: 'top',
-            horizontalAlign: 'center',
-            fontSize: '14px',
-            markers: { radius: 12 }
-        },
-        grid: {
-            borderColor: '#3b3f4f',
-            strokeDashArray: 4
-        },
+        legend: { position: 'top', horizontalAlign: 'center', fontSize: '14px', markers: { radius: 12 } },
+        grid: { borderColor: '#3b3f4f', strokeDashArray: 4 },
         tooltip: {
-            theme: 'dark',
-            shared: true,
-            intersect: false,
+            theme: 'dark', shared: true, intersect: false,
             x: {
-                // 🔹 Format bulan pas kotak hitam di-hover
                 formatter: function (val, { dataPointIndex }) {
-                    let originalValue = labels[dataPointIndex];
-                    if (!originalValue) return val;
-
-                    let parts = String(originalValue).split('-');
-                    if (parts.length === 2) {
-                        let namaBulan = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agt", "Sep", "Okt", "Nov", "Des"];
-                        let bulan = namaBulan[parseInt(parts[1]) - 1];
-                        let tahun = parts[0].substring(2);
-                        return bulan + " '" + tahun; // Hasil contoh: "Apr '26"
-                    }
-                    return originalValue;
+                    let orig = labels[dataPointIndex];
+                    if (!orig) return val;
+                    let p = String(orig).split('-');
+                    return p.length === 2 ? ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agt", "Sep", "Okt", "Nov", "Des"][parseInt(p[1]) - 1] + " '" + p[0].substring(2) : orig;
                 }
             },
             y: {
-                formatter: function (y, { seriesIndex }) {
+                formatter: function (y, opts) {
                     if (typeof y !== "undefined") {
-                        // Format ke Rupiah buat index 0 (APM), Persen buat index 1 (Growth)
-                        return seriesIndex === 0 
-                            ? "Rp " + y.toLocaleString('id-ID') 
-                            : y.toFixed(2) + "%";
+                        if (opts.seriesIndex === 0) return "Rp " + y.toLocaleString('id-ID'); 
+                        
+                        let currentRp = opts.w.globals.series[0][opts.dataPointIndex];
+                        let prevRp = opts.dataPointIndex > 0 ? opts.w.globals.series[0][opts.dataPointIndex - 1] : null;
+                        let textPersen = y.toFixed(2) + "%";
+                        
+                        if (prevRp !== null) {
+                            let selisih = currentRp - prevRp;
+                            // 🔹 UBAH JADI SIMBOL DI SINI 🔹
+                            let tanda = selisih > 0 ? " 🔼 Rp " : " 🔻 Rp ";
+                            return textPersen + tanda + Math.abs(selisih).toLocaleString('id-ID');
+                        }
+                        return textPersen; 
                     }
                     return y;
                 }
             }
         }
     };
-
     window.apmGrowthChart = new ApexCharts(document.querySelector("#chartApmGrowth"), options);
     window.apmGrowthChart.render();
 }
@@ -971,180 +847,73 @@ function fetchMarginGrowth() {
 }
 
 function renderChartMarginGrowth(labels, dataMargin, dataGrowth) {
-    if (window.marginGrowthChart) {
-        window.marginGrowthChart.destroy();
-    }
+    if (window.marginGrowthChart) window.marginGrowthChart.destroy();
 
     var options = {
-        series: [{
-            name: 'Margin (Rp)',
-            type: 'column',
-            data: dataMargin
-        }, {
-            name: 'Growth (%)',
-            type: 'line',
-            data: dataGrowth
-        }],
-        chart: {
-            height: 420,
-            type: 'line',
-            stacked: false,
-            toolbar: { show: true },
-            foreColor: '#A0A8B4', // Teks warna terang untuk dark mode
-            background: 'transparent'
-        },
-        
-        // 🔹 PERBAIKAN LABEL: Melayang di atas & Format Miliar (M) / Juta (Jt)
+        series: [{ name: 'Margin (Rp)', type: 'column', data: dataMargin }, 
+                 { name: 'Growth (%)', type: 'line', data: dataGrowth }],
+        chart: { height: 420, type: 'line', stacked: false, toolbar: { show: true }, foreColor: '#A0A8B4', background: 'transparent' },
         dataLabels: {
-            enabled: true,
-            enabledOnSeries: [0, 1],
-            offsetY: -20, // Bikin angkanya melayang di ATAS bar/garis
+            enabled: true, enabledOnSeries: [0, 1], offsetY: -20,
             formatter: function (val, opts) {
-                if (opts.seriesIndex === 0) {
-                    if (val >= 1000000000) {
-                        return (val / 1000000000).toFixed(2) + " M"; 
-                    } else {
-                        return (val / 1000000).toFixed(1) + " Jt";
-                    }
-                } else {
-                    return val.toFixed(1) + "%"; 
-                }
+                if (opts.seriesIndex === 0) return val >= 1000000000 ? (val / 1000000000).toFixed(2) + " M" : (val / 1000000).toFixed(1) + " Jt";
+                return val.toFixed(1) + "%";
             },
-            style: {
-                fontSize: '11px',
-                fontWeight: 'bold',
-                colors: ['#fff'] 
-            },
-            background: {
-                enabled: true,
-                foreColor: '#000', // Warna teks di dalam kotak hitam
-                borderRadius: 4,
-                padding: 4,
-                opacity: 0.9,
-                borderWidth: 0
-            }
+            style: { fontSize: '11px', fontWeight: 'bold', colors: ['#fff'] },
+            background: { enabled: true, foreColor: '#000', borderRadius: 4, padding: 4, opacity: 0.9, borderWidth: 0 }
         },
-
-        // Warna balok Margin (Emas/Kuning Gelap) dan garis Growth (Hijau Neon)
-        colors: ['#F39C12', '#00E396'], 
-        stroke: {
-            width: [0, 4],
-            curve: 'smooth'
-        },
-        plotOptions: {
-            bar: {
-                columnWidth: '50%',
-                borderRadius: 4,
-                dataLabels: {
-                    position: 'top' // 🔹 Wajib 'top' biar sinkron sama offsetY
-                }
-            }
-        },
-        fill: {
-            opacity: [0.85, 1],
-            gradient: {
-                inverseColors: false,
-                shade: 'dark',
-                type: "vertical",
-                opacityFrom: 0.85,
-                opacityTo: 0.55,
-                stops: [0, 100, 100, 100]
-            }
-        },
-        markers: {
-            size: 5,
-            colors: ['#2b2d3c'],
-            strokeColors: ['#00E396'],
-            strokeWidth: 2,
-            hover: { size: 8 }
-        },
-        xaxis: {
-            categories: labels,
-            axisBorder: { show: false },
+        colors: ['#F39C12', '#00E396'],
+        stroke: { width: [0, 4], curve: 'smooth' },
+        plotOptions: { bar: { columnWidth: '50%', borderRadius: 4, dataLabels: { position: 'top' } } },
+        fill: { opacity: [0.85, 1], gradient: { inverseColors: false, shade: 'dark', type: "vertical", opacityFrom: 0.85, opacityTo: 0.55, stops: [0, 100, 100, 100] } },
+        markers: { size: 5, colors: ['#2b2d3c'], strokeColors: ['#00E396'], strokeWidth: 2, hover: { size: 8 } },
+        xaxis: { categories: labels, axisBorder: { show: false },
             labels: {
-                // 🔹 Format bulan di sumbu X jadi singkatan
                 formatter: function (value) {
                     if (!value) return '';
                     let parts = String(value).split('-');
-                    if (parts.length === 2) {
-                        let namaBulan = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agt", "Sep", "Okt", "Nov", "Des"];
-                        let bulan = namaBulan[parseInt(parts[1]) - 1]; 
-                        let tahun = parts[0].substring(2); 
-                        return bulan + " " + tahun; 
-                    }
-                    return value;
+                    return parts.length === 2 ? ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agt", "Sep", "Okt", "Nov", "Des"][parseInt(parts[1]) - 1] + " " + parts[0].substring(2) : value;
                 }
             }
         },
         yaxis: [
-            {
-                title: { text: 'Margin (Rp)', style: { color: '#F39C12' } },
-                labels: {
-                    // 🔹 Ringkas angka sumbu Y biar grafik makin lega
-                    formatter: function (val) {
-                        if (!val) return '0';
-                        if (val >= 1000000000) {
-                            return (val / 1000000000).toFixed(1) + " M";
-                        } else {
-                            return (val / 1000000).toFixed(0) + " Jt";
-                        }
-                    }
-                }
-            },
-            {
-                opposite: true,
-                title: { text: 'Growth (%)', style: { color: '#00E396' } },
-                labels: {
-                    formatter: function (val) {
-                        return val + "%";
-                    }
-                }
-            }
+            { title: { text: 'Margin (Rp)', style: { color: '#F39C12' } }, labels: { formatter: function (val) { return val >= 1000000000 ? (val / 1000000000).toFixed(1) + " M" : (val / 1000000).toFixed(0) + " Jt"; } } },
+            { opposite: true, title: { text: 'Growth (%)', style: { color: '#00E396' } }, labels: { formatter: function (val) { return val + "%"; } } }
         ],
-        legend: {
-            position: 'top',
-            horizontalAlign: 'center',
-            fontSize: '14px',
-            markers: { radius: 12 }
-        },
-        grid: {
-            borderColor: '#3b3f4f',
-            strokeDashArray: 4
-        },
+        legend: { position: 'top', horizontalAlign: 'center', fontSize: '14px', markers: { radius: 12 } },
+        grid: { borderColor: '#3b3f4f', strokeDashArray: 4 },
         tooltip: {
-            theme: 'dark',
-            shared: true,
-            intersect: false,
+            theme: 'dark', shared: true, intersect: false,
             x: {
-                // 🔹 Format bulan pas kotak hitam di-hover
                 formatter: function (val, { dataPointIndex }) {
-                    let originalValue = labels[dataPointIndex];
-                    if (!originalValue) return val;
-
-                    let parts = String(originalValue).split('-');
-                    if (parts.length === 2) {
-                        let namaBulan = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agt", "Sep", "Okt", "Nov", "Des"];
-                        let bulan = namaBulan[parseInt(parts[1]) - 1];
-                        let tahun = parts[0].substring(2);
-                        return bulan + " '" + tahun; // Hasil contoh: "Apr '26"
-                    }
-                    return originalValue;
+                    let orig = labels[dataPointIndex];
+                    if (!orig) return val;
+                    let p = String(orig).split('-');
+                    return p.length === 2 ? ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agt", "Sep", "Okt", "Nov", "Des"][parseInt(p[1]) - 1] + " '" + p[0].substring(2) : orig;
                 }
             },
             y: {
-                formatter: function (y, { seriesIndex }) {
+                formatter: function (y, opts) {
                     if (typeof y !== "undefined") {
-                        // Index 0 untuk Margin (Rp), Index 1 untuk Growth (%)
-                        return seriesIndex === 0 
-                            ? "Rp " + y.toLocaleString('id-ID') 
-                            : y.toFixed(2) + "%";
+                        if (opts.seriesIndex === 0) return "Rp " + y.toLocaleString('id-ID'); 
+                        
+                        let currentRp = opts.w.globals.series[0][opts.dataPointIndex];
+                        let prevRp = opts.dataPointIndex > 0 ? opts.w.globals.series[0][opts.dataPointIndex - 1] : null;
+                        let textPersen = y.toFixed(2) + "%";
+                        
+                        if (prevRp !== null) {
+                            let selisih = currentRp - prevRp;
+                            // 🔹 UBAH JADI SIMBOL DI SINI 🔹
+                            let tanda = selisih > 0 ? " 🔼 Rp " : " 🔻 Rp ";
+                            return textPersen + tanda + Math.abs(selisih).toLocaleString('id-ID');
+                        }
+                        return textPersen; 
                     }
                     return y;
                 }
             }
         }
     };
-
     window.marginGrowthChart = new ApexCharts(document.querySelector("#chartMarginGrowth"), options);
     window.marginGrowthChart.render();
 }
@@ -1175,175 +944,74 @@ function renderChartMarginGrowth(labels, dataMargin, dataGrowth) {
         })
         .catch(error => console.error('Gagal mengambil data sales growth:', error));
 }
-
 function renderChartSalesGrowth(labels, dataNetto, dataGrowth) {
-    if (window.salesGrowthChart) {
-        window.salesGrowthChart.destroy();
-    }
+    if (window.salesGrowthChart) window.salesGrowthChart.destroy();
 
     var options = {
-        series: [{
-            name: 'Sales Netto',
-            type: 'column', 
-            data: dataNetto
-        }, {
-            name: 'Growth (%)',
-            type: 'line', 
-            data: dataGrowth
-        }],
-        chart: {
-            height: 420,
-            type: 'line',
-            stacked: false,
-            toolbar: { show: true },
-            foreColor: '#A0A8B4',
-            background: 'transparent'
-        },
-        
+        series: [{ name: 'Sales Netto', type: 'column', data: dataNetto }, 
+                 { name: 'Growth (%)', type: 'line', data: dataGrowth }],
+        chart: { height: 420, type: 'line', stacked: false, toolbar: { show: true }, foreColor: '#A0A8B4', background: 'transparent' },
         dataLabels: {
-            enabled: true,
-            enabledOnSeries: [0, 1],
-            offsetY: -20, 
+            enabled: true, enabledOnSeries: [0, 1], offsetY: -20,
             formatter: function (val, opts) {
-                if (opts.seriesIndex === 0) {
-                    if (val >= 1000000000) {
-                        return (val / 1000000000).toFixed(2) + " M"; 
-                    } else {
-                        return (val / 1000000).toFixed(1) + " Jt";
-                    }
-                } else {
-                    return val.toFixed(1) + "%"; 
-                }
+                if (opts.seriesIndex === 0) return val >= 1000000000 ? (val / 1000000000).toFixed(2) + " M" : (val / 1000000).toFixed(1) + " Jt";
+                return val.toFixed(1) + "%";
             },
-            style: {
-                fontSize: '11px',
-                fontWeight: 'bold',
-                colors: ['#fff'] 
-            },
-            background: {
-                enabled: true,
-                foreColor: '#000', 
-                borderRadius: 4,
-                padding: 4,
-                opacity: 0.9,
-                borderWidth: 0
-            }
+            style: { fontSize: '11px', fontWeight: 'bold', colors: ['#fff'] },
+            background: { enabled: true, foreColor: '#000', borderRadius: 4, padding: 4, opacity: 0.9, borderWidth: 0 }
         },
-
         colors: ['#008FFB', '#FF4560'],
-        stroke: {
-            width: [0, 4],
-            curve: 'smooth'
-        },
-        plotOptions: {
-            bar: {
-                columnWidth: '50%',
-                borderRadius: 4,
-                dataLabels: {
-                    position: 'top' 
-                }
-            }
-        },
-        fill: {
-            opacity: [0.85, 1],
-            gradient: {
-                inverseColors: false,
-                shade: 'dark',
-                type: "vertical",
-                opacityFrom: 0.85,
-                opacityTo: 0.55,
-                stops: [0, 100, 100, 100]
-            }
-        },
-        markers: {
-            size: 5,
-            hover: { size: 8 }
-        },
-        xaxis: {
-            categories: labels,
-            axisBorder: { show: false },
+        stroke: { width: [0, 4], curve: 'smooth' },
+        plotOptions: { bar: { columnWidth: '50%', borderRadius: 4, dataLabels: { position: 'top' } } },
+        fill: { opacity: [0.85, 1], gradient: { inverseColors: false, shade: 'dark', type: "vertical", opacityFrom: 0.85, opacityTo: 0.55, stops: [0, 100, 100, 100] } },
+        markers: { size: 5, hover: { size: 8 } },
+        xaxis: { categories: labels, axisBorder: { show: false },
             labels: {
                 formatter: function (value) {
                     if (!value) return '';
                     let parts = String(value).split('-');
-                    if (parts.length === 2) {
-                        let namaBulan = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
-                        let bulan = namaBulan[parseInt(parts[1]) - 1]; 
-                        let tahun = parts[0].substring(2); 
-                        return bulan + " " + tahun; 
-                    }
-                    return value;
+                    return parts.length === 2 ? ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agt", "Sep", "Okt", "Nov", "Des"][parseInt(parts[1]) - 1] + " " + parts[0].substring(2) : value;
                 }
             }
         },
         yaxis: [
-            {
-                title: { text: 'Sales Netto (Rp)', style: { color: '#008FFB' } },
-                labels: {
-                    formatter: function (val) {
-                        if (!val) return '0';
-                        if (val >= 1000000000) {
-                            return (val / 1000000000).toFixed(1) + " M";
-                        } else {
-                            return (val / 1000000).toFixed(0) + " Jt";
-                        }
-                    }
-                }
-            },
-            {
-                opposite: true,
-                title: { text: 'Growth (%)', style: { color: '#FF4560' } },
-                labels: {
-                    formatter: function (val) {
-                        return val + "%";
-                    }
-                }
-            }
+            { title: { text: 'Sales Netto (Rp)', style: { color: '#008FFB' } }, labels: { formatter: function (val) { return val >= 1000000000 ? (val / 1000000000).toFixed(1) + " M" : (val / 1000000).toFixed(0) + " Jt"; } } },
+            { opposite: true, title: { text: 'Growth (%)', style: { color: '#FF4560' } }, labels: { formatter: function (val) { return val + "%"; } } }
         ],
-        legend: {
-            position: 'top',
-            horizontalAlign: 'center',
-            fontSize: '14px',
-            markers: { radius: 12 }
-        },
-        grid: {
-            borderColor: '#3b3f4f',
-            strokeDashArray: 4
-        },
+        legend: { position: 'top', horizontalAlign: 'center', fontSize: '14px', markers: { radius: 12 } },
+        grid: { borderColor: '#3b3f4f', strokeDashArray: 4 },
         tooltip: {
-            theme: 'dark',
-            shared: true,
-            intersect: false,
+            theme: 'dark', shared: true, intersect: false,
             x: {
-                // 🔹 FIX: Ambil dari array `labels` bawaan grafik
                 formatter: function (val, { dataPointIndex }) {
-                    // Cek nilai asli dari array labels
-                    let originalValue = labels[dataPointIndex];
-                    if (!originalValue) return val;
-
-                    let parts = String(originalValue).split('-');
-                    if (parts.length === 2) {
-                        let namaBulan = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agt", "Sep", "Okt", "Nov", "Des"];
-                        let bulan = namaBulan[parseInt(parts[1]) - 1];
-                        let tahun = parts[0].substring(2);
-                        return bulan + " '" + tahun; // Hasil contoh: "Apr '26"
-                    }
-                    return originalValue;
+                    let orig = labels[dataPointIndex];
+                    if (!orig) return val;
+                    let p = String(orig).split('-');
+                    return p.length === 2 ? ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agt", "Sep", "Okt", "Nov", "Des"][parseInt(p[1]) - 1] + " '" + p[0].substring(2) : orig;
                 }
             },
             y: {
-                formatter: function (y, { seriesIndex }) {
+                formatter: function (y, opts) {
                     if (typeof y !== "undefined") {
-                        return seriesIndex === 0 
-                            ? "Rp " + y.toLocaleString('id-ID') 
-                            : y.toFixed(2) + "%";
+                        if (opts.seriesIndex === 0) return "Rp " + y.toLocaleString('id-ID'); 
+                        
+                        let currentRp = opts.w.globals.series[0][opts.dataPointIndex];
+                        let prevRp = opts.dataPointIndex > 0 ? opts.w.globals.series[0][opts.dataPointIndex - 1] : null;
+                        let textPersen = y.toFixed(2) + "%";
+                        
+                        if (prevRp !== null) {
+                            let selisih = currentRp - prevRp;
+                            // 🔹 UBAH JADI SIMBOL DI SINI 🔹
+                            let tanda = selisih > 0 ? " 🔼 Rp " : " 🔻 Rp ";
+                            return textPersen + tanda + Math.abs(selisih).toLocaleString('id-ID');
+                        }
+                        return textPersen; 
                     }
                     return y;
                 }
             }
         }
     };
-
     window.salesGrowthChart = new ApexCharts(document.querySelector("#chartSalesGrowth"), options);
     window.salesGrowthChart.render();
 }

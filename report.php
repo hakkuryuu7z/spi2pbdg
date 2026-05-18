@@ -132,13 +132,19 @@ include "api_akses_all.php";
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script>
         function bukaPresentasi() {
-            // Ambil nilai dari input filter tanggal kamu
-            // (Pastikan name atau id-nya sesuai dengan input filter di kodemu)
+            // 1. Ambil filter utama
             let bulanMulai = document.querySelector('input[name="bulan_mulai"]').value;
             let bulanSelesai = document.querySelector('input[name="bulan_selesai"]').value;
 
-            // Buka tab baru sambil mengirim parameternya
-            let url = `report_presentasi.php?bulan_mulai=${bulanMulai}&bulan_selesai=${bulanSelesai}`;
+            // 2. Ambil filter KHUSUS SL Supplier (kalau elemennya ada)
+            let slStartElem = document.getElementById('sl_start_date');
+            let slEndElem = document.getElementById('sl_end_date');
+
+            let slStart = slStartElem ? slStartElem.value : bulanMulai;
+            let slEnd = slEndElem ? slEndElem.value : bulanSelesai;
+
+            // 3. Bawa semua parameter ke URL presentasi
+            let url = `report_presentasi.php?bulan_mulai=${bulanMulai}&bulan_selesai=${bulanSelesai}&sl_start=${slStart}&sl_end=${slEnd}`;
             window.open(url, '_blank');
         }
     </script>

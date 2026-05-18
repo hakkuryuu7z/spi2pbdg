@@ -163,8 +163,9 @@ if ($result) {
             'bln_angka'    => (int)$row['bln_angka'],
             'jenis_armada' => $row['jenis_armada'],
             'jml_hk'       => (int)$row['jml_hk'],
-            'jmlh_trx'     => (int)$row['jmlh_trx'],
 
+            'jmlh_mm'      => (int)$row['jmlh_mm'],
+            'jmlh_trx'     => (int)$row['jmlh_trx'],
             'rp_sales'     => (float)$row['rp_sales'],
             'margin'       => (float)$row['margin'],
             'total_ongkir' => (float)$row['total_ongkir']

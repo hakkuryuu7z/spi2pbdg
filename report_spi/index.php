@@ -288,25 +288,24 @@
                             <tr>
                                 <th rowspan="2" class="align-middle text-center text-white" style="background-color: #3b82f6;">BULAN</th>
                                 <th rowspan="2" class="align-middle text-center text-white" style="background-color: #3b82f6;">TOTAL MASUK PB</th>
-                                <th colspan="4" class="text-center text-white" style="background-color: #2e75b6;">INDOPAKET</th>
-                                <th colspan="3" class="text-center text-white" style="background-color: #548235;">AMBIL DI SPI</th>
+                                <th colspan="5" class="text-center text-white" style="background-color: #2e75b6;">INDOPAKET</th>
+                                <th colspan="4" class="text-center text-white" style="background-color: #548235;">AMBIL DI SPI</th>
                                 <th rowspan="2" class="align-middle text-center text-white" style="background-color: #e5e7eb; color: #000 !important;">TOTAL SALES</th>
                                 <th rowspan="2" class="align-middle text-center text-white" style="background-color: #e5e7eb; color: #000 !important;">TOTAL MARGIN</th>
                             </tr>
                             <tr>
-                                <!-- Header Indopaket -->
+                                <th class="text-center text-white" style="background-color: #5b9bd5;">JML MM</th>
                                 <th class="text-center text-white" style="background-color: #5b9bd5;">JML TRX</th>
                                 <th class="text-center text-white" style="background-color: #5b9bd5;">SALES</th>
                                 <th class="text-center text-white" style="background-color: #5b9bd5;">MARGIN</th>
                                 <th class="text-center text-white" style="background-color: #5b9bd5;">BIAYA ONGKIR</th>
-                                <!-- Header Ambil di SPI -->
+                                <th class="text-center text-white" style="background-color: #70ad47;">JML MM</th>
                                 <th class="text-center text-white" style="background-color: #70ad47;">JML TRX</th>
                                 <th class="text-center text-white" style="background-color: #70ad47;">SALES</th>
                                 <th class="text-center text-white" style="background-color: #70ad47;">MARGIN</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <!-- Data dimuat dari JS -->
                         </tbody>
                     </table>
                 </div>
@@ -360,6 +359,7 @@
         </div>
     </div>
 </div>
+
 <div class="row mt-4">
     <div class="col-md-12">
         <div class="card">
@@ -382,6 +382,33 @@
             <div class="card-body p-3" id="containerProdukNaikTurun">
                 <div class="text-center text-muted py-4">
                     <i class="fas fa-spinner fa-spin fa-2x"></i><br>Memuat Data Produk...
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header bg-primary d-flex justify-content-between align-items-center">
+                <h3 class="card-title m-0"><i class="fas fa-handshake mr-2"></i> Service Level (SL) Supplier</h3>
+                <div class="form-inline">
+                    <label class="text-white mr-2">Dari:</label>
+                    <input type="month" id="sl_start_date" class="form-control form-control-sm mr-2" value="<?php echo date('Y-m', strtotime('-2 months')); ?>">
+                    <label class="text-white mr-2">Sampai:</label>
+                    <input type="month" id="sl_end_date" class="form-control form-control-sm mr-2" value="<?php echo date('Y-m'); ?>">
+                    <button type="button" class="btn btn-warning btn-sm font-weight-bold" onclick="fetchServiceLevelSupplier()"><i class="fas fa-search"></i> Tampilkan</button>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table id="tabelServiceLevel" class="table table-bordered table-striped table-hover text-sm m-0" style="width: 100%;">
+                        <thead class="text-center" id="theadServiceLevel">
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
                 </div>
             </div>
         </div>

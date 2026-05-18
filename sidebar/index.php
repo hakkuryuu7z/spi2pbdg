@@ -65,7 +65,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
           $dashboard_active = ($current_page == 'index.php') ? 'active' : '';
 
           // Grup MR
-          $mr_pages = ['memberdetail.php', 'targetmr.php'];
+          $mr_pages = ['memberdetail.php', 'targetmr.php', 'harga_item.php'];
           $mr_active = in_array($current_page, $mr_pages) ? 'active' : '';
           $mr_open = in_array($current_page, $mr_pages) ? 'menu-open' : '';
 
@@ -101,6 +101,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
           // Definisi Halaman Individual
           $member_active = ($current_page == 'memberdetail.php') ? 'active' : '';
           $target_mr_active = ($current_page == 'targetmr.php') ? 'active' : '';
+          $harga_item_active = ($current_page == 'harga_item.php') ? 'active' : '';
           $sales_active = ($current_page == 'salesdetail.php') ? 'active' : '';
           $struk_active = ($current_page == 'cek_data_struk.php') ? 'active' : '';
           $hjk_active = ($current_page == 'cekhjk.php') ? 'active' : '';
@@ -137,6 +138,12 @@ $current_page = basename($_SERVER['PHP_SELF']);
                 <a href="#" data-url="targetmr.php" class="nav-link confirm-link <?php echo $target_mr_active; ?>">
                   <i class="fas fa-headset nav-icon"></i>
                   <p>Monitoring MR</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="#" data-url="harga_item.php" class="nav-link confirm-link <?php echo $harga_item_active; ?>">
+                  <i class="fas fa-bullhorn nav-icon"></i>
+                  <p>CEK Harga Item</p>
                 </a>
               </li>
             </ul>

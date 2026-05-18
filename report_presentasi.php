@@ -1,7 +1,11 @@
 <?php
-// 1. Tangkap parameter filter tanggal dari URL
+// 1. Tangkap parameter filter tanggal utama dari URL
 $start_date = isset($_GET['bulan_mulai']) ? $_GET['bulan_mulai'] : date('Y-m', strtotime('-1 month'));
 $end_date   = isset($_GET['bulan_selesai']) ? $_GET['bulan_selesai'] : date('Y-m');
+
+// 🔹 TANGKAP PARAMETER KHUSUS SL SUPPLIER
+$sl_start = isset($_GET['sl_start']) ? $_GET['sl_start'] : $start_date;
+$sl_end   = isset($_GET['sl_end']) ? $_GET['sl_end'] : $end_date;
 
 // --- 🔹 LOGIKA PHP UNTUK NAMA BULAN INDONESIA ---
 function getNamaBulanIndo($yyyy_mm)
@@ -24,51 +28,108 @@ if (file_exists($file_json)) {
     $slides = json_decode($json_data, true);
 }
 
-// 3. FUNGSI WADAH HTML (Disertai class 'anim-element' untuk efek masuk)
-function getHtmlLaporan($tipe, $labelMulai, $labelSelesai)
+// 3. FUNGSI WADAH HTML
+function getHtmlLaporan($tipe, $labelMulai, $labelSelesai, $customData = null)
 {
     $html = "";
     switch ($tipe) {
         case 'grafik_pie':
-            $html .= "<div id='pieChartMember' class='anim-element' style='width: 100%; height: 480px;'></div>";
+            $html .= "<div id='pieChartMember' class='anim-element' style='width: 100%; height: 500px;'></div>";
             break;
         case 'map_member':
-            $html .= "<div id='mapMember' class='anim-element' style='height: 520px; width: 100%; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 10px 30px rgba(0,0,0,0.5);'></div>";
+            $html .= "<div id='mapMember' class='anim-element' style='height: 550px; width: 100%; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); box-shadow: 0 10px 30px rgba(0,0,0,0.5);'></div>";
             break;
         case 'member_kecamatan':
             $html .= "<div class='table-slide-container anim-element'><table id='tabelMemberKecamatan' class='table table-sm table-bordered text-center text-white'><thead><tr style='background-color: #9bc2e6; color: #000;'><th>#</th><th>KECAMATAN</th><th>MEMBER</th></tr></thead><tbody></tbody><tfoot style='background-color: #d9e1f2; color: #000;'><tr><td colspan='2' class='text-right'>Total</td><td>0</td></tr></tfoot></table></div>";
             break;
         case 'sales_kecamatan':
-            $html .= "<div class='table-slide-container anim-element'><table id='tabelSalesKecamatan' class='table table-sm table-bordered text-center text-white'><thead><tr style='background-color: #a9d08e; color: #000;'><th rowspan='2' class='align-middle'>KECAMATAN</th><th colspan='2'>$labelMulai</th><th colspan='2'>$labelSelesai</th><th rowspan='2' class='align-middle'>GROWTH</th><th rowspan='2' class='align-middle'>KONTRIBUSI</th></tr><tr style='background-color: #c6e0b4; color: #000;'><th>Sales</th><th>Margin</th><th>Sales</th><th>Margin</th></tr></thead><tbody></tbody></table></div>";
+            $html .= "<div class='table-slide-container anim-element'><table id='tabelSalesKecamatan' class='table table-sm table-bordered text-center text-white'><thead><tr style='background-color: #a9d08e; color: #000;'><th rowspan='2' class='align-middle'>KECAMATAN</th><th id='thBulanDari' colspan='2'>$labelMulai</th><th id='thBulanSampai' colspan='2'>$labelSelesai</th><th rowspan='2' class='align-middle'>GROWTH</th><th id='thKontribusi' rowspan='2' class='align-middle'>KONTRIBUSI</th></tr><tr style='background-color: #c6e0b4; color: #000;'><th>Sales</th><th>Margin</th><th>Sales</th><th>Margin</th></tr></thead><tbody></tbody></table></div>";
             break;
         case 'variabel_transaksi':
-            $html .= "<div class='table-slide-container anim-element'><table id='tabelVariabel' class='table table-sm table-bordered text-center text-white'><thead><tr style='background-color: #b4c6e7; color: #000;'><th rowspan='2' class='align-middle'>No</th><th rowspan='2' class='align-middle'>Variabel</th><th rowspan='2' class='align-middle'>$labelMulai</th><th rowspan='2' class='align-middle'>$labelSelesai</th><th colspan='2'>Growth</th></tr><tr style='background-color: #d9e1f2; color: #000;'><th>Qty/Rph</th><th>%</th></tr></thead><tbody></tbody></table></div>";
+            $html .= "<div class='table-slide-container anim-element'><table id='tabelVariabel' class='table table-sm table-bordered text-center text-white'><thead><tr style='background-color: #b4c6e7; color: #000;'><th rowspan='2' class='align-middle'>No</th><th rowspan='2' class='align-middle'>Variabel</th><th id='thVarP1' rowspan='2' class='align-middle'>$labelMulai</th><th id='thVarP2' rowspan='2' class='align-middle'>$labelSelesai</th><th colspan='2'>Growth</th></tr><tr style='background-color: #d9e1f2; color: #000;'><th>Qty/Rph</th><th>%</th></tr></thead><tbody></tbody></table></div>";
             break;
-
-        // 🔹 FIX: DIKEMBALIKAN KE STRUKTUR 12 KOLOM YANG BENAR!
         case 'sales_dept':
-            $html .= "<div class='table-slide-container anim-element'><table id='tabelSalesDept' class='table table-sm table-bordered text-right text-white'><thead class='text-center text-dark'>
-                <tr><th rowspan='2' style='background-color: #a9d08e;'>NO</th><th rowspan='2' style='background-color: #a9d08e;'>DIV</th><th rowspan='2' style='background-color: #a9d08e;'>DEPARTEMEN</th><th colspan='3' style='background-color: #5b9bd5; color:#fff;'>$labelMulai</th><th colspan='3' style='background-color: #9bc2e6;'>$labelSelesai</th><th colspan='3' style='background-color: #ffc000;'>GROWTH</th></tr>
-                <tr style='background-color: #c6e0b4;'><th>MEM</th><th>SALES</th><th>MARG</th><th>MEM</th><th>SALES</th><th>MARG</th><th>M%</th><th>S%</th><th>M%</th></tr>
-            </thead><tbody></tbody><tfoot class='text-dark' style='background-color: #d9e1f2;'></tfoot></table></div>";
+            $html .= "<div class='table-slide-container anim-element'><table id='tabelSalesDept' class='table table-sm table-bordered text-right text-white'><thead class='text-center text-dark'><tr><th rowspan='2' style='background-color: #a9d08e;'>NO</th><th rowspan='2' style='background-color: #a9d08e;'>DIV</th><th rowspan='2' style='background-color: #a9d08e;'>DEPARTEMEN</th><th id='thBulanP1' colspan='3' style='background-color: #5b9bd5; color:#fff !important;'>$labelMulai</th><th id='thBulanP2' colspan='3' style='background-color: #9bc2e6;'>$labelSelesai</th><th colspan='3' style='background-color: #ffc000;'>GROWTH</th></tr><tr style='background-color: #c6e0b4;'><th>MEM</th><th>SALES</th><th>MARG</th><th>MEM</th><th>SALES</th><th>MARG</th><th>MM%</th><th>SLS%</th><th>MRG%</th></tr></thead><tbody></tbody><tfoot class='text-dark' style='background-color: #d9e1f2;'></tfoot></table></div>";
             break;
-
         case 'rekap_pb':
-            $html .= "<div class='table-slide-container anim-element'><table id='tabelRekapPb' class='table table-sm table-bordered text-center text-white'><thead style='background-color: #5b9bd5; color: #fff;'><tr><th>BULAN</th><th>PB MASUK</th><th>COD</th><th>ADT</th><th>RASIO COD</th><th>RASIO ADT</th><th>JML HARI</th><th>AVG PB/HARI</th></tr></thead><tbody></tbody></table></div>";
+            $html .= "<div class='table-slide-container anim-element'><table id='tabelRekapPb' class='table table-sm table-bordered text-center text-white'><thead style='background-color: #5b9bd5; color: #fff !important;'><tr><th>BULAN</th><th>PB MASUK</th><th>COD</th><th>ADT</th><th>RASIO COD</th><th>RASIO ADT</th><th>JML HARI</th><th>AVG PB/HARI</th></tr></thead><tbody></tbody></table></div>";
             break;
         case 'komparasi_cod_adt':
-            $html .= "<div class='table-slide-container anim-element'><table id='tabelCodAdt' class='table table-sm table-bordered text-right text-white' style='width:100% !important;'><thead><tr><th rowspan='2' class='text-center align-middle' style='background-color: #3b82f6;'>BULAN</th><th rowspan='2' class='text-center align-middle' style='background-color: #3b82f6;'>TOTAL PB</th><th colspan='4' class='text-center' style='background-color: #2e75b6;'>INDOPAKET</th><th colspan='3' class='text-center' style='background-color: #548235;'>AMBIL DI SPI</th><th rowspan='2' class='text-center text-dark align-middle' style='background-color: #e5e7eb;'>TOTAL SALES</th><th rowspan='2' class='text-center text-dark align-middle' style='background-color: #e5e7eb;'>TOTAL MARGIN</th></tr><tr style='font-size:0.8em;'><th style='background-color: #5b9bd5;'>TRX</th><th style='background-color: #5b9bd5;'>SALES</th><th style='background-color: #5b9bd5;'>MARG</th><th style='background-color: #5b9bd5;'>ONGKIR</th><th style='background-color: #70ad47;'>TRX</th><th style='background-color: #70ad47;'>SALES</th><th style='background-color: #70ad47;'>MARGIN</th></tr></thead><tbody></tbody></table></div>";
+        case 'komparasi_cod_adt':
+            $html .= "<div class='table-slide-container anim-element'>
+                <table id='tabelCodAdt' class='table table-sm table-bordered text-right text-white' style='width:100% !important;'>
+                    <thead>
+                        <tr>
+                            <th rowspan='2' class='text-center align-middle' style='background-color: #3b82f6; color:#fff !important;'>BULAN</th>
+                            <th rowspan='2' class='text-center align-middle' style='background-color: #3b82f6; color:#fff !important;'>TOTAL PB</th>
+                            <th colspan='5' class='text-center' style='background-color: #2e75b6; color:#fff !important;'>INDOPAKET</th>
+                            <th colspan='4' class='text-center' style='background-color: #548235; color:#fff !important;'>AMBIL DI SPI</th>
+                            <th rowspan='2' class='text-center text-dark align-middle' style='background-color: #e5e7eb;'>TOTAL SALES</th>
+                            <th rowspan='2' class='text-center text-dark align-middle' style='background-color: #e5e7eb;'>TOTAL MARGIN</th>
+                        </tr>
+                        <tr style='font-size:0.8em; color:#fff !important;'>
+                            <th style='background-color: #5b9bd5;'>JML MM</th>
+                            <th style='background-color: #5b9bd5;'>JML TRX</th>
+                            <th style='background-color: #5b9bd5;'>SALES</th>
+                            <th style='background-color: #5b9bd5;'>MARG</th>
+                            <th style='background-color: #5b9bd5;'>ONGKIR</th>
+                            <th style='background-color: #70ad47;'>JML MM</th>
+                            <th style='background-color: #70ad47;'>JML TRX</th>
+                            <th style='background-color: #70ad47;'>SALES</th>
+                            <th style='background-color: #70ad47;'>MARGIN</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+              </div>";
             break;
         case 'chart_rekap_pb':
-            $html .= "<div id='chartTotalPb' class='anim-element' style='width: 100%; height: 450px;'></div>";
+            $html .= "<div id='chartTotalPb' class='anim-element' style='width: 100%; height: 500px;'></div>";
             break;
         case 'chart_kumulatif':
-            $html .= "<div id='chartKumulatif' class='anim-element' style='width: 100%; height: 480px;'></div>";
+            $html .= "<div id='chartKumulatif' class='anim-element' style='width: 100%; height: 500px;'></div>";
             break;
+
+        // 🔹 TAMBAHAN WADAH SL SUPPLIER
+        case 'sl_supplier':
+            $html .= "<div class='table-slide-container anim-element'>
+                        <table id='tabelServiceLevel' class='table table-sm table-bordered text-center text-white' style='width:100% !important;'>
+                            <thead id='theadServiceLevel' class='text-dark'></thead>
+                            <tbody></tbody>
+                        </table>
+                      </div>";
+            break;
+
+        case 'custom_content':
+            $html .= "<div class='anim-element w-100' style='position: relative; height: 65vh; border-radius: 10px;'>";
+            if (is_array($customData) && count($customData) > 0) {
+                foreach ($customData as $el) {
+                    $top = isset($el['top']) ? $el['top'] : '10';
+                    $left = isset($el['left']) ? $el['left'] : '10';
+                    $type = isset($el['type']) ? $el['type'] : 'text';
+                    $style = "position: absolute; top: {$top}%; left: {$left}%; z-index: 10;";
+
+                    if ($type == 'text') {
+                        $text = isset($el['content']) ? nl2br(htmlspecialchars($el['content'])) : "";
+                        $color = isset($el['color']) ? $el['color'] : "#ffffff";
+                        $size = isset($el['size']) ? $el['size'] . "px" : "32px";
+                        $html .= "<div style='{$style} color: {$color}; font-size: {$size}; font-weight: bold; text-shadow: 0 5px 15px rgba(0,0,0,0.8); line-height: 1.3;'>{$text}</div>";
+                    } else if ($type == 'image') {
+                        $src = isset($el['content']) ? $el['content'] : "";
+                        $width = isset($el['width']) ? $el['width'] . "px" : "200px";
+                        $html .= "<img src='{$src}' style='{$style} width: {$width}; max-height: 100%; border-radius:10px; box-shadow: 0 10px 20px rgba(0,0,0,0.5);' />";
+                    }
+                }
+            } else {
+                $html .= "<div style='position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); color:rgba(255,255,255,0.3); font-size:2em;'>Tidak ada elemen kustom</div>";
+            }
+            $html .= "</div>";
+            break;
+
         default:
             $cleanType = str_replace('chart_', '', $tipe);
             $camelID = "chart" . str_replace(' ', '', ucwords(str_replace('_', ' ', $cleanType)));
-            $html .= "<div id='$camelID' class='anim-element' style='width: 100%; height: 480px;'></div>";
+            $html .= "<div id='$camelID' class='anim-element' style='width: 100%; height: 500px;'></div>";
             break;
     }
     return $html;
@@ -80,14 +141,13 @@ function getHtmlLaporan($tipe, $labelMulai, $labelSelesai)
 
 <head>
     <meta charset="UTF-8">
-    <title>Dashboard SPI BDG 2P - Interactive Presentasi</title>
+    <title>Dashboard SPI - Interactive Presentasi</title>
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="stylesheet" href="plugins/revealjs/dist/reveal.css">
     <link rel="stylesheet" href="plugins/revealjs/dist/theme/night.css">
 
     <style>
-        /* 🔹 FIX BACKGROUND */
         body {
             background: linear-gradient(135deg, #0b131e 0%, #152a43 50%, #1b4b5a 100%) !important;
             overflow: hidden;
@@ -98,7 +158,6 @@ function getHtmlLaporan($tipe, $labelMulai, $labelSelesai)
             background: transparent !important;
         }
 
-        /* 🔹 Animasi Hembusan Angin */
         .wind-line {
             position: fixed;
             height: 2px;
@@ -157,7 +216,6 @@ function getHtmlLaporan($tipe, $labelMulai, $labelSelesai)
             animation-delay: 2s;
         }
 
-        /* 🔹 Animasi Awan CSS */
         .cloud {
             width: 350px;
             height: 100px;
@@ -222,7 +280,39 @@ function getHtmlLaporan($tipe, $labelMulai, $labelSelesai)
             }
         }
 
-        /* 🔹 Logo SPI */
+        .cloud-transition {
+            position: fixed;
+            top: -20%;
+            left: -150%;
+            width: 150%;
+            height: 140%;
+            background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.7) 0%, rgba(200, 230, 255, 0.4) 40%, rgba(255, 255, 255, 0) 70%);
+            z-index: 9999;
+            pointer-events: none;
+            filter: blur(40px);
+        }
+
+        .cloud-transition.active {
+            animation: cloudSwipe 1.2s ease-in-out forwards;
+        }
+
+        @keyframes cloudSwipe {
+            0% {
+                left: -150%;
+                opacity: 0;
+            }
+
+            50% {
+                left: -10%;
+                opacity: 1;
+            }
+
+            100% {
+                left: 150%;
+                opacity: 0;
+            }
+        }
+
         .fixed-logo {
             position: fixed;
             top: 25px;
@@ -233,18 +323,23 @@ function getHtmlLaporan($tipe, $labelMulai, $labelSelesai)
             transition: transform 0.3s ease;
         }
 
-        .fixed-logo:hover {
-            transform: scale(1.1);
+        .fixed-logo-left {
+            position: fixed;
+            top: 25px;
+            left: 35px;
+            z-index: 999;
+            height: 60px;
+            filter: drop-shadow(0 0 10px rgba(0, 210, 255, 0.4));
+            transition: transform 0.3s ease;
         }
 
-        /* 🔹 Slide Glassmorphism */
         .reveal .slides {
             z-index: 10;
         }
 
         .reveal .slides section {
             height: 100%;
-            padding: 15px 30px;
+            padding: 25px 30px;
             overflow: hidden;
             background: rgba(0, 0, 0, 0.3) !important;
             backdrop-filter: blur(8px);
@@ -253,27 +348,31 @@ function getHtmlLaporan($tipe, $labelMulai, $labelSelesai)
             box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
         }
 
-        /* 🔹 Optimasi Tabel */
         .reveal table {
-            font-size: 0.35em;
+            font-size: 0.45em;
             width: 100% !important;
             color: #fff;
             border-collapse: collapse;
         }
 
         .reveal table th {
-            background-color: rgba(255, 255, 255, 0.1) !important;
-            color: #fff !important;
+            border: 1px solid rgba(0, 0, 0, 0.2) !important;
             font-weight: bold;
-            border: 1px solid rgba(255, 255, 255, 0.2) !important;
+        }
+
+        .text-dark th,
+        th.text-dark,
+        .text-dark {
+            color: #000 !important;
+            font-weight: 800 !important;
         }
 
         .reveal table td {
-            padding: 2px 4px !important;
+            padding: 4px 6px !important;
             vertical-align: middle !important;
             border: 1px solid rgba(255, 255, 255, 0.1) !important;
             line-height: 1.2;
-            background-color: rgba(0, 0, 0, 0.3);
+            background-color: rgba(0, 0, 0, 0.4);
         }
 
         .reveal table tbody tr:hover td {
@@ -281,13 +380,24 @@ function getHtmlLaporan($tipe, $labelMulai, $labelSelesai)
         }
 
         .row .col-md-6 table {
-            font-size: 0.22em;
+            font-size: 0.35em;
         }
 
         .table-slide-container {
-            max-height: 520px;
+            max-height: 75vh;
             overflow-y: auto;
-            scrollbar-width: none;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(0, 210, 255, 0.5) transparent;
+        }
+
+        .table-slide-container::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        .table-slide-container::-webkit-scrollbar-thumb {
+            background: rgba(0, 210, 255, 0.5);
+            border-radius: 10px;
         }
 
         .dataTables_wrapper .dataTables_length,
@@ -296,61 +406,83 @@ function getHtmlLaporan($tipe, $labelMulai, $labelSelesai)
             display: none !important;
         }
 
-        /* ========================================================
-           🔥 ANIMASI DATA MASUK (STAGGERED ENTRANCE) 🔥
-           ======================================================== */
+        @keyframes dropDown {
+            0% {
+                opacity: 0;
+                transform: translateY(-40px);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes popUp {
+            0% {
+                opacity: 0;
+                transform: translateY(40px) scale(0.95);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes zoomIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
         .slide-title {
             color: #00d2ff !important;
             font-weight: 800;
-            margin-bottom: 15px;
+            margin-bottom: 20px;
             text-transform: uppercase;
             text-align: center;
             text-shadow: 0 0 15px rgba(0, 210, 255, 0.5);
-            font-size: 1.6em;
+            font-size: 1.8em;
             letter-spacing: 2px;
             opacity: 0;
-            transform: translateY(-30px);
-            transition: all 0.8s cubic-bezier(0.25, 1, 0.5, 1);
         }
 
-        .anim-element {
-            opacity: 0;
-            transform: translateY(40px) scale(0.95);
-            transition: all 0.8s cubic-bezier(0.25, 1, 0.5, 1);
-        }
-
+        .anim-element,
         .anim-cover {
             opacity: 0;
-            transform: scale(0.8);
-            transition: all 1s cubic-bezier(0.25, 1, 0.5, 1);
         }
 
         section.present .slide-title {
-            opacity: 1 !important;
-            transform: translateY(0) !important;
-            transition-delay: 0.1s;
+            animation: dropDown 0.8s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+            animation-delay: 0.2s;
         }
 
         section.present .anim-cover {
-            opacity: 1 !important;
-            transform: scale(1) !important;
-            transition-delay: 0.2s;
+            animation: zoomIn 1s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+            animation-delay: 0.3s;
         }
 
         section.present .anim-element {
-            opacity: 1 !important;
-            transform: translateY(0) scale(1) !important;
-            transition-delay: 0.3s;
+            animation: popUp 0.8s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+            animation-delay: 0.4s;
         }
 
         section.present .col-md-6:nth-child(2) .anim-element {
-            transition-delay: 0.6s;
+            animation-delay: 0.7s;
         }
     </style>
 </head>
 
 <body>
-    <!-- Elemen Alam (Awan & Angin) -->
+    <div id="cloud-transition" class="cloud-transition"></div>
+
     <div class="cloud c1"></div>
     <div class="cloud c2"></div>
     <div class="cloud c3"></div>
@@ -359,13 +491,19 @@ function getHtmlLaporan($tipe, $labelMulai, $labelSelesai)
     <div class="wind-line w3"></div>
     <div class="wind-line w4"></div>
 
-    <!-- LOGO SPI -->
-    <img src="dist/img/logo-spi.png" class="fixed-logo" alt="Logo SPI" onerror="this.style.display='none'">
+    <img src="dist/img/MDIH.png" class="fixed-logo-left" alt="Logo Kiri" onerror="this.style.display='none'">
+    <img src="dist/img/logo-spi.png" class="fixed-logo" alt="Logo Kanan" onerror="this.style.display='none'">
 
-    <!-- Form Dummy -->
     <form id="formTarget" style="display:none;"><input id="inputTargetBulan"><input id="inputTargetValue"><button type="submit"></button></form>
     <input type="hidden" id="filterLimitProduk" value="12">
     <input type="hidden" id="limitDataPb" value="all">
+    <input type="hidden" id="bulan_mulai" name="bulan_mulai" value="<?php echo htmlspecialchars($start_date); ?>">
+    <input type="hidden" id="bulan_selesai" name="bulan_selesai" value="<?php echo htmlspecialchars($end_date); ?>">
+    <input type="hidden" id="filterBulanMulai" value="<?php echo htmlspecialchars($start_date); ?>">
+    <input type="hidden" id="filterBulanSelesai" value="<?php echo htmlspecialchars($end_date); ?>">
+
+    <input type="hidden" id="slBulanMulai" value="<?php echo htmlspecialchars($sl_start); ?>">
+    <input type="hidden" id="slBulanSelesai" value="<?php echo htmlspecialchars($sl_end); ?>">
 
     <div class="reveal">
         <div class="slides">
@@ -375,13 +513,18 @@ function getHtmlLaporan($tipe, $labelMulai, $labelSelesai)
                     $kategori_list = [['id' => 'food', 'title' => 'DIVISI 1 : FOOD'], ['id' => 'nonfood', 'title' => 'DIVISI 2 : NON FOOD'], ['id' => 'gms', 'title' => 'DIVISI 3 : GMS'], ['id' => 'perishable', 'title' => 'DIVISI 4 : PERISHABLE'], ['id' => 'tobacco', 'title' => 'KHUSUS : TOBACCO']];
                     foreach ($kategori_list as $kat) {
                         echo "<section data-transition='convex'>";
-                        echo "<h2 class='slide-title'>" . htmlspecialchars($slide['judul']) . "</h2><h4 class='slide-title' style='font-size:1.1em;'>" . $kat['title'] . "</h4><div id='containerProdukNaikTurun_{$kat['id']}' class='table-slide-container ppt-produk-container anim-element' data-kategori='{$kat['id']}'></div></section>";
+                        echo "<h2 class='slide-title'>" . htmlspecialchars($slide['judul']) . "</h2><div id='containerProdukNaikTurun_{$kat['id']}' class='table-slide-container ppt-produk-container anim-element' data-kategori='{$kat['id']}'></div></section>";
                     }
                     continue;
                 }
 
-                echo "<section data-transition='convex'>";
-                if ($slide['tipe'] != 'cover') {
+                // 🔹 Cover dan Penutup pakai efek transisi ZOOM biar megah
+                $transition = ($slide['tipe'] == 'cover' || $slide['tipe'] == 'closing') ? "zoom" : "convex";
+
+                echo "<section data-transition='$transition'>";
+
+                // Jangan nampilin judul standar kalau itu slide cover atau penutup
+                if ($slide['tipe'] != 'cover' && $slide['tipe'] != 'closing') {
                     echo "<h2 class='slide-title'>" . htmlspecialchars($slide['judul']) . "</h2>";
                 }
 
@@ -391,11 +534,28 @@ function getHtmlLaporan($tipe, $labelMulai, $labelSelesai)
                             <h3 style='color: #00d2ff; font-weight: bold; letter-spacing: 2px;' class='mt-3'>PERIODE: $labelBulanDari - $labelBulanSampai</h3>
                             <div style='margin-top: 40px; width: 60px; height: 4px; background: #00d2ff; border-radius: 5px; box-shadow: 0 0 10px #00d2ff;'></div>
                           </div>";
+                } else if ($slide['tipe'] == 'closing') {
+
+                    $judul_tutup = !empty($slide['judul']) ? htmlspecialchars($slide['judul']) : "TERIMA KASIH";
+                    echo "<div class='d-flex flex-column justify-content-center align-items-center anim-cover' style='height: 100%;'>
+                            <i class='fas fa-check-circle mb-4' style='font-size: 5em; color: #00e396; filter: drop-shadow(0 0 15px rgba(0,227,150,0.5));'></i>
+                            <h1 style='color: #fff; font-size: 4em; font-weight: 900; text-shadow: 0 0 20px rgba(0,210,255,0.6); letter-spacing: 3px; text-transform: uppercase;'>" . $judul_tutup . "</h1>
+                            
+                            <h3 style='color: #00e396; font-weight: bold; letter-spacing: 2px;' class='mt-3'>REPORT PERIODE: $labelBulanDari - $labelBulanSampai</h3>
+                            
+                            <div style='margin-top: 30px; width: 80px; height: 4px; background: #00e396; border-radius: 5px; box-shadow: 0 0 10px #00e396;'></div>
+                          </div>";
                 } else {
+                    $custom1 = isset($slide['custom1']) ? $slide['custom1'] : null;
+                    $custom2 = isset($slide['custom2']) ? $slide['custom2'] : null;
+
                     if (isset($slide['layout']) && $slide['layout'] == '2_kolom') {
-                        echo "<div class='container-fluid p-0'><div class='row'><div class='col-md-6'>" . getHtmlLaporan($slide['tipe'], $labelBulanDari, $labelBulanSampai) . "</div><div class='col-md-6'>" . getHtmlLaporan($slide['tipe2'], $labelBulanDari, $labelBulanSampai) . "</div></div></div>";
+                        echo "<div class='container-fluid p-0'><div class='row'>";
+                        echo "<div class='col-md-6'>" . getHtmlLaporan($slide['tipe'], $labelBulanDari, $labelBulanSampai, $custom1) . "</div>";
+                        echo "<div class='col-md-6'>" . getHtmlLaporan($slide['tipe2'], $labelBulanDari, $labelBulanSampai, $custom2) . "</div>";
+                        echo "</div></div>";
                     } else {
-                        echo "<div class='container-fluid'>" . getHtmlLaporan($slide['tipe'], $labelBulanDari, $labelBulanSampai) . "</div>";
+                        echo "<div class='container-fluid'>" . getHtmlLaporan($slide['tipe'], $labelBulanDari, $labelBulanSampai, $custom1) . "</div>";
                     }
                 }
                 echo "</section>";
@@ -425,6 +585,7 @@ function getHtmlLaporan($tipe, $labelMulai, $labelSelesai)
     <script src="report_spi/script.js"></script>
 
     <script>
+        // 🔹 FUNGSI RENDER TABEL PRODUK (UNTUK PRESENTASI)
         window.renderTabelProduk = function() {
             let dataRaw = [];
             try {
@@ -433,6 +594,13 @@ function getHtmlLaporan($tipe, $labelMulai, $labelSelesai)
 
             document.querySelectorAll('.ppt-produk-container').forEach(container => {
                 const catId = container.getAttribute('data-kategori');
+                let divTitle = '';
+                if (catId === 'food') divTitle = 'DIVISI 1 : FOOD';
+                else if (catId === 'nonfood') divTitle = 'DIVISI 2 : NON FOOD';
+                else if (catId === 'gms') divTitle = 'DIVISI 3 : GMS';
+                else if (catId === 'perishable') divTitle = 'DIVISI 4 : PERISHABLE';
+                else if (catId === 'tobacco') divTitle = 'KHUSUS : TOBACCO';
+
                 const filtered = dataRaw.filter(item => {
                     let div = String(item.divisi).trim();
                     let isT = (item.dept_nama || '').toUpperCase().includes('TOBACCO');
@@ -447,41 +615,187 @@ function getHtmlLaporan($tipe, $labelMulai, $labelSelesai)
                 const worst = filtered.filter(i => i.grow_sales < 0).sort((a, b) => a.grow_sales - b.grow_sales).slice(0, 10);
                 const best = filtered.filter(i => i.grow_sales > 0).sort((a, b) => b.grow_sales - a.grow_sales).slice(0, 10);
 
-                const mk = (d, t, c) => {
-                    let rows = d.map(i => `<tr><td>${i.dept_nama}</td><td>${i.nama_barang}</td><td class='text-right'>${Math.round(i.sales_p2).toLocaleString('id-ID')}</td><td class='text-right ${c}'>${Math.round(i.grow_sales).toLocaleString('id-ID')}</td></tr>`).join('');
-                    return `<h6 class='${c} m-0 font-weight-bold' style='font-size:12px; margin-top:10px !important;'>${t}</h6><table class='table table-bordered mb-2'><thead><tr style='background: rgba(0,0,0,0.5);'><th>DEPT</th><th>BARANG</th><th>SALES</th><th>GROWTH</th></tr></thead><tbody>${rows || '<tr><td colspan="4">No Data</td></tr>'}</tbody></table>`;
+                const mk = (d, t, c, icon) => {
+                    let rows = d.map(i => {
+                        // Kalkulasi persentase
+                        let pctSales = i.sales_p1 != 0 ? (i.grow_sales / i.sales_p1) * 100 : (i.grow_sales > 0 ? 100 : 0);
+                        let pctMargin = i.margin_p1 != 0 ? (i.grow_margin / i.margin_p1) * 100 : (i.grow_margin > 0 ? 100 : 0);
+
+                        let iconS = i.grow_sales > 0 ? '🔼 ' : (i.grow_sales < 0 ? '🔻 ' : '');
+                        let iconM = i.grow_margin > 0 ? '🔼 ' : (i.grow_margin < 0 ? '🔻 ' : '');
+
+                        return `<tr>
+                            <td class='text-left'>${i.dept_nama || '-'}</td>
+                            <td class='text-center'>${i.plu || i.prdcd || '-'}</td>
+                            <td class='text-left'>${i.nama_barang || '-'}</td>
+                            <td class='text-right'>${Math.round(i.sales_p1 || 0).toLocaleString('id-ID')}</td>
+                            <td class='text-right'>${Math.round(i.margin_p1 || 0).toLocaleString('id-ID')}</td>
+                            <td class='text-right'>${Math.round(i.sales_p2 || 0).toLocaleString('id-ID')}</td>
+                            <td class='text-right'>${Math.round(i.margin_p2 || 0).toLocaleString('id-ID')}</td>
+                            <td class='text-right ${c}'>${Math.round(i.grow_sales || 0).toLocaleString('id-ID')}</td>
+                            <td class='text-right ${c}'>${Math.abs(pctSales).toFixed(2)}%</td>
+                            <td class='text-right ${c}'>${Math.round(i.grow_margin || 0).toLocaleString('id-ID')}</td>
+                            <td class='text-right ${c}'>${Math.abs(pctMargin).toFixed(2)}%</td>
+                        </tr>`;
+                    }).join('');
+
+                    return `
+                    <div style="background-color: #3b5998; border-radius: 5px; padding: 8px; margin-bottom: 10px; color: white;">
+                        <h4 style="margin:0; font-size: 1.2em; text-align: left; font-weight: bold;"><i class="fas fa-layer-group"></i> ${divTitle}</h4>
+                    </div>
+                    <h6 class='${c} m-0 font-weight-bold text-left' style='font-size:1.1em; margin-bottom: 5px !important;'>${icon} ${t}</h6>
+                    <table class='table table-bordered mb-4'>
+                        <thead class='text-dark'>
+                            <tr>
+                                <th rowspan='2' class='align-middle text-center' style='background-color: #f8f9fa;'>NAMA DEPT</th>
+                                <th rowspan='2' class='align-middle text-center' style='background-color: #f8f9fa;'>PLU</th>
+                                <th rowspan='2' class='align-middle text-center' style='background-color: #f8f9fa;'>NAMA BARANG</th>
+                                <th colspan='2' class='text-center' style='background-color: #ffff00;'>${window.namaBulanP1}</th>
+                                <th colspan='2' class='text-center' style='background-color: #00b050; color:#fff !important;'>${window.namaBulanP2}</th>
+                                <th colspan='4' class='text-center' style='background-color: #5b9bd5; color:#fff !important;'>GROWTH</th>
+                            </tr>
+                            <tr>
+                                <th class='text-center' style='background-color: #fff2cc;'>SALES</th>
+                                <th class='text-center' style='background-color: #fff2cc;'>MARGIN</th>
+                                <th class='text-center' style='background-color: #e2efda;'>SALES</th>
+                                <th class='text-center' style='background-color: #e2efda;'>MARGIN</th>
+                                <th class='text-center' style='background-color: #ddebf7;'>Rp SALES</th>
+                                <th class='text-center' style='background-color: #ddebf7;'>% SALES</th>
+                                <th class='text-center' style='background-color: #ddebf7;'>Rp MARGIN</th>
+                                <th class='text-center' style='background-color: #ddebf7;'>% MARGIN</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rows || `<tr><td colspan="11" class="text-center text-white">No Data</td></tr>`}</tbody>
+                    </table>`;
                 };
-                container.innerHTML = mk(worst, 'WORST GROWTH', 'text-danger') + mk(best, 'BEST GROWTH', 'text-success');
+                container.innerHTML = mk(worst, 'ITEM TURUN (Worst Growth)', 'text-danger', '↓') + mk(best, 'ITEM NAIK (Best Growth)', 'text-success', '↑');
             });
         };
 
+        // 🔹 FUNGSI KHUSUS SL SUPPLIER UNTUK MODE PRESENTASI
+        function renderSLSupplierPresentasi() {
+            // Ngambil data dari input hidden khusus SL Supplier
+            let startDate = document.getElementById('slBulanMulai').value;
+            let endDate = document.getElementById('slBulanSelesai').value;
+
+            fetch(`report_spi/api_sl_perbulan.php?start_date=${startDate}&end_date=${endDate}`)
+                .then(response => response.json())
+                .then(res => {
+                    if (res.status === 'error' || !res.meta) return;
+
+                    if ($.fn.DataTable.isDataTable('#tabelServiceLevel')) {
+                        $('#tabelServiceLevel').DataTable().clear().destroy();
+                    }
+
+                    let months = res.meta.months;
+                    let tr1 = `<tr><th rowspan="2" class="align-middle" style="background-color: #a9d08e; color: #000;">NO</th>
+                                   <th rowspan="2" class="align-middle" style="background-color: #a9d08e; color: #000;">KODE</th>
+                                   <th rowspan="2" class="align-middle text-left" style="background-color: #a9d08e; color: #000;">NAMA SUPPLIER</th>`;
+                    let tr2 = `<tr>`;
+
+                    let bgColors = ['#5b9bd5', '#9bc2e6', '#ffc000', '#f4b084', '#c6e0b4'];
+                    let subColors = ['#d9e1f2', '#d9e1f2', '#fff2cc', '#fce4d6', '#e2efda'];
+
+                    months.forEach((m, index) => {
+                        let c1 = bgColors[index % bgColors.length];
+                        let c2 = subColors[index % subColors.length];
+                        tr1 += `<th colspan="3" style="background-color: ${c1}; color: #000;">${m.label}</th>`;
+                        tr2 += `<th style="background-color: ${c2}; color: #000;">PO</th>
+                                <th style="background-color: ${c2}; color: #000;">BPB</th>
+                                <th style="background-color: ${c2}; color: #000;">%</th>`;
+                    });
+
+                    tr1 += `</tr>`;
+                    tr2 += `</tr>`;
+                    document.getElementById('theadServiceLevel').innerHTML = tr1 + tr2;
+
+                    let dtColumns = [{
+                            data: null,
+                            className: "text-center",
+                            render: (d, t, r, meta) => meta.row + 1
+                        },
+                        {
+                            data: "kode_supplier",
+                            className: "text-center font-weight-bold text-info"
+                        },
+                        {
+                            data: "nama_supplier",
+                            className: "text-left"
+                        }
+                    ];
+
+                    months.forEach(m => {
+                        let key = m.key;
+                        dtColumns.push({
+                            data: `${key}.rph_po`,
+                            className: "text-right",
+                            render: $.fn.dataTable.render.number(',', '.', 0)
+                        });
+                        dtColumns.push({
+                            data: `${key}.rph_bpb`,
+                            className: "text-right",
+                            render: $.fn.dataTable.render.number(',', '.', 0)
+                        });
+                        dtColumns.push({
+                            data: `${key}.persen`,
+                            className: "text-center font-weight-bold",
+                            render: d => d + '%'
+                        });
+                    });
+
+                    $('#tabelServiceLevel').DataTable({
+                        data: res.data,
+                        columns: dtColumns,
+                        paging: false,
+                        info: false,
+                        searching: false,
+                        autoWidth: false,
+                        ordering: true
+                    });
+                });
+        }
+
+        // 🔹 INIT REVEAL.JS
         Reveal.initialize({
             controls: true,
             progress: true,
             center: true,
             hash: true,
-            transition: 'convex',
             transitionSpeed: 'slow',
             width: "100%",
             height: "100%",
             margin: 0.05
         });
 
+        // 🔹 EVENT SAAT SLIDE READY
         Reveal.on('ready', () => {
             setTimeout(() => {
                 window.dispatchEvent(new Event('resize'));
             }, 1000);
+
             let t = setInterval(() => {
                 if (typeof globalDataProduk !== 'undefined' && globalDataProduk.length > 0) {
                     window.renderTabelProduk();
                     clearInterval(t);
                 }
             }, 500);
+
+            // Panggil SL Supplier Jika ada
+            if (document.getElementById('tabelServiceLevel')) {
+                renderSLSupplierPresentasi();
+            }
+
             setTimeout(() => clearInterval(t), 10000);
         });
 
-        // Trigger resize untuk Map & Chart saat ganti slide
+        // 🔹 EVENT SAAT GANTI SLIDE (Transisi Awan)
         Reveal.on('slidechanged', () => {
+            const cloudWipe = document.getElementById('cloud-transition');
+            if (cloudWipe) {
+                cloudWipe.classList.remove('active');
+                void cloudWipe.offsetWidth;
+                cloudWipe.classList.add('active');
+            }
             setTimeout(() => {
                 window.dispatchEvent(new Event('resize'));
             }, 500);
