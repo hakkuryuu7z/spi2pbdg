@@ -28,6 +28,7 @@ LEFT JOIN tbmaster_customercrm crm
        ON c.cus_kodemember = crm.crm_kodemember 
       AND c.cus_kodeigr = crm.crm_kodeigr
 WHERE c.cus_kodeigr = '2P'
+    and CUS_RECORDID IS NULL
   -- Filter member yang daftarnya kurang dari atau sama dengan akhir bulan yang dipilih
   AND to_char(c.cus_tglregistrasi, 'yyyymmdd') <= '$end_date_db'
 GROUP BY 

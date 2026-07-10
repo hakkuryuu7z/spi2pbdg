@@ -75,7 +75,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
           $kasir_open = in_array($current_page, $kasir_pages) ? 'menu-open' : '';
 
           // Grup Gudang
-          $gudang_pages = ['realisasislp.php', 'monitoring_pareto.php', 'lppvsplano.php'];
+          $gudang_pages = ['realisasislp.php', 'monitoring_pareto.php', 'lppvsplano.php', 'sertim_barcode.php'];
           $gudang_active = in_array($current_page, $gudang_pages) ? 'active' : '';
           $gudang_open = in_array($current_page, $gudang_pages) ? 'menu-open' : '';
 
@@ -113,6 +113,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
           $report_spi = ($current_page == 'report.php') ? 'active' : '';
           $export_active = ($current_page == 'data_export_center.php') ? 'active' : '';
           $lppvsplano_active = ($current_page == 'lppvsplano.php') ? 'active' : '';
+          $sertim_barcode_active = ($current_page == 'sertim_barcode.php') ? 'active' : '';
         ?>
 
           <li class="nav-item">
@@ -198,6 +199,12 @@ $current_page = basename($_SERVER['PHP_SELF']);
                 <a href="#" data-url="lppvsplano.php" class="nav-link confirm-link <?php echo $lppvsplano_active; ?>">
                   <i class="fas fa-clipboard-list"></i>
                   <p>Monitoring Lpp VS Plano</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="#" data-url="sertim_barcode.php" class="nav-link confirm-link <?php echo $sertim_barcode_active; ?>">
+                  <i class="fas fa-dolly"></i>
+                  <p>Sertim BARCODE KOLI</p>
                 </a>
               </li>
             </ul>
