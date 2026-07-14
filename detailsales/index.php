@@ -168,7 +168,7 @@
     </div>
 
     <div class="col-6 col-md-3 mb-3">
-        <div class="card stat-card h-100">
+        <div class="card stat-card h-100" style="cursor: pointer; transition: transform 0.2s;" onclick="lihatSalesPerPb()" onmouseover="this.style.transform='scale(1.03)'" onmouseout="this.style.transform='scale(1)'">
             <div class="card-body d-flex align-items-center">
                 <div class="icon-circle bg-primary mr-3">
                     <i class="fas fa-chart-line fa-lg"></i>
@@ -176,6 +176,7 @@
                 <div>
                     <div class="text-muted">Sales per PB</div>
                     <div class="h4 font-weight-bold" id="sales_perpb">Memuat...</div>
+                    <small class="text-info"><i class="fas fa-hand-pointer"></i> Klik untuk Detail MR</small>
                 </div>
             </div>
         </div>
@@ -503,8 +504,65 @@
         </div>
     </div>
 </div>
+<div class="modal fade" id="modalSalesPerPb" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable" role="document">
+        <div class="modal-content shadow-lg" style="background-color: #1e1e2d; color: #fff; border: 1px solid #444;">
+
+            <div class="modal-header border-bottom border-secondary" style="background-color: #1b1b29;">
+                <h5 class="modal-title font-weight-bold text-white"><i class="fas fa-chart-bar mr-2 text-info"></i>Rekap Sales per PB (Berdasarkan MR)</h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+
+            <div class="modal-body" style="background-color: #1e1e2d;">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="mb-0 font-weight-bold text-light" id="periodeSalesPerPb">Periode: -</h6>
+                    <button class="btn btn-success btn-sm shadow-sm" onclick="exportTableToExcel('tabelDetailSalesMR', 'Rekap_Sales_MR')">
+                        <i class="fas fa-file-excel mr-1"></i> Export ke Excel
+                    </button>
+                </div>
+
+                <div id="loadingSalesPerPb" class="text-center py-4" style="display:none;">
+                    <div class="spinner-border text-info" role="status"></div>
+                    <p class="mt-2 text-muted">Memuat data...</p>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover table-dark" id="tabelDetailSalesMR" style="background-color: #2a2e35;">
+                        <thead class="text-center" style="background-color: #1b1b29;">
+                            <tr>
+                                <th rowspan="2" class="align-middle border-secondary">No. MR (Salesman)</th>
+                                <th colspan="3" class="border-secondary">Jumlah PB</th>
+                                <th colspan="3" class="border-secondary">Total Nominal (Rp)</th>
+                            </tr>
+                            <tr>
+                                <th class="border-secondary">ADT</th>
+                                <th class="border-secondary">COD</th>
+                                <th class="border-secondary text-warning">TOTAL</th>
+                                <th class="border-secondary">ADT</th>
+                                <th class="border-secondary">COD</th>
+                                <th class="border-secondary text-warning">TOTAL</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bodySalesPerPb">
+                        </tbody>
+                        <tfoot class="font-weight-bold" id="footerSalesPerPb" style="background-color: #1b1b29;">
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+
+            <div class="modal-footer border-top border-secondary">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Tutup</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script src="jquery/jquery-3.7.1.min.js"></script>
 <script src="plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
 
 <script src="dist/chart/apexcharts.js"></script>
+<script src="dist/js/xlsx.full.min.js"></script>
 <script src="detailsales/script.js"></script>

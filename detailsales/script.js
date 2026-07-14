@@ -2,7 +2,119 @@
 // === FUNGSI GLOBAL (DI LUAR DOCUMENT READY) ===
 // Diletakkan di sini agar bisa dipanggil dari tombol `onclick` yang dibuat dinamis.
 // ===================================================================
+/**
+ * Menampilkan modal rekap Sales per PB berdasarkan MR
+ */
+function lihatSalesPerPb() {
+    let tglMulai = $('#filterTanggalMulai').val();
+    let tglSelesai = $('#filterTanggalSelesai').val();
+    const today = new Date().toISOString().split('T')[0];
 
+    if (!tglMulai && !tglSelesai) {
+        tglMulai = today;
+        tglSelesai = today;
+    }
+
+    // Set label periode
+    $('#periodeSalesPerPb').text(`Periode: ${tglMulai} s/d ${tglSelesai}`);
+    
+    // Tampilkan modal & loading
+    $('#modalSalesPerPb').modal('show');
+    $('#loadingSalesPerPb').show();
+    $('#tabelDetailSalesMR').hide();
+    
+    const tbody = $('#bodySalesPerPb');
+    const tfoot = $('#footerSalesPerPb');
+    tbody.empty();
+    tfoot.empty();
+
+    $.ajax({
+        url: 'detailsales/api_sales_perpb_mr.php',
+        type: 'GET',
+        dataType: 'json',
+        data: {
+            tanggal_mulai: tglMulai,
+            tanggal_selesai: tglSelesai
+        },
+        success: function(response) {
+            $('#loadingSalesPerPb').hide();
+            $('#tabelDetailSalesMR').show();
+
+            if (response.status === 'success' && response.data.length > 0) {
+                let html = '';
+                
+                // Variabel untuk Grand Total
+                let gtPbAdt = 0, gtPbCod = 0, gtPbTotal = 0;
+                let gtNominalAdt = 0, gtNominalCod = 0, gtNominalTotal = 0;
+
+                response.data.forEach(item => {
+                    // Penjumlahan untuk Grand Total
+                    gtPbAdt += parseInt(item.jml_pb_adt);
+                    gtPbCod += parseInt(item.jml_pb_cod);
+                    gtPbTotal += parseInt(item.total_pb);
+                    gtNominalAdt += parseFloat(item.total_bayar_adt);
+                    gtNominalCod += parseFloat(item.total_bayar_cod);
+                    gtNominalTotal += parseFloat(item.total_bayar_keseluruhan);
+
+                    // Hapus class bg-light, ganti highlight ke text-warning, ubah border ke border-secondary
+                    html += `
+                        <tr>
+                            <td class="font-weight-bold text-center border-secondary">${item.cus_nosalesman}</td>
+                            <td class="text-right border-secondary">${Number(item.jml_pb_adt).toLocaleString('id-ID')}</td>
+                            <td class="text-right border-secondary">${Number(item.jml_pb_cod).toLocaleString('id-ID')}</td>
+                            <td class="text-right font-weight-bold border-secondary text-warning">${Number(item.total_pb).toLocaleString('id-ID')}</td>
+                            <td class="text-right text-success border-secondary">${formatRupiah(item.total_bayar_adt)}</td>
+                            <td class="text-right text-info border-secondary">${formatRupiah(item.total_bayar_cod)}</td>
+                            <td class="text-right font-weight-bold border-secondary text-warning">${formatRupiah(item.total_bayar_keseluruhan)}</td>
+                        </tr>
+                    `;
+                });
+
+                // Render Data
+                tbody.html(html);
+
+                // Render Grand Total di Footer (Teks putih biar kebaca, highlight total tetep kuning)
+                tfoot.html(`
+                    <tr class="text-right text-white">
+                        <td class="text-center text-uppercase border-secondary">Grand Total</td>
+                        <td class="border-secondary">${gtPbAdt.toLocaleString('id-ID')}</td>
+                        <td class="border-secondary">${gtPbCod.toLocaleString('id-ID')}</td>
+                        <td class="border-secondary font-weight-bold text-warning">${gtPbTotal.toLocaleString('id-ID')}</td>
+                        <td class="text-success border-secondary">${formatRupiah(gtNominalAdt)}</td>
+                        <td class="text-info border-secondary">${formatRupiah(gtNominalCod)}</td>
+                        <td class="border-secondary font-weight-bold text-warning">${formatRupiah(gtNominalTotal)}</td>
+                    </tr>
+                `);
+
+            } else {
+                tbody.html(`<tr><td colspan="7" class="text-center text-muted">Tidak ada data rekap MR pada periode ini.</td></tr>`);
+            }
+        },
+        error: function() {
+            $('#loadingSalesPerPb').hide();
+            $('#tabelDetailSalesMR').show();
+            tbody.html(`<tr><td colspan="7" class="text-center text-danger">Gagal mengambil data dari server.</td></tr>`);
+        }
+    });
+}
+
+/**
+ * Fungsi untuk Export Tabel HTML langsung ke file XLSX Asli menggunakan SheetJS
+ */
+function exportTableToExcel(tableID, filename = '') {
+    // 1. Ambil element tabel berdasarkan ID
+    const tableSelect = document.getElementById(tableID);
+    
+    // 2. Konversi tabel HTML menjadi objek workbook dari SheetJS
+    // { raw: false } memastikan format angka/rupiah tetap terbaca rapi di excel
+    const wb = XLSX.utils.table_to_book(tableSelect, { sheet: "Rekap Sales MR", raw: false });
+    
+    // 3. Tentukan nama file akhir (.xlsx)
+    filename = filename ? filename + '.xlsx' : 'Export_Data.xlsx';
+    
+    // 4. Proses generate file dan otomatis terunduh di browser
+    XLSX.writeFile(wb, filename);
+}
 /**
  * Memformat angka menjadi format mata uang Rupiah.
  */
@@ -86,11 +198,11 @@ function lihatDetail(nomorPb) {
                     <div class="row mb-3 text-center">
                         <div class="col-md-4">
                             <strong>Total Order</strong>
-                            <h5 class="font-weight-bold">${formatRupiah(header.obi_ttlorder)}</h5>
+                            <h5 class="font-weight-bold">${formatRupiah(header.ttlorder)}</h5>
                         </div>
                         <div class="col-md-4">
                             <strong>Total Real</strong>
-                            <h5 class="font-weight-bold">${formatRupiah(header.obi_realorder)}</h5>
+                            <h5 class="font-weight-bold">${formatRupiah(header.realorder)}</h5>
                         </div>
                         <div class="col-md-4">
                             <strong>Total Diskon</strong>
@@ -1104,5 +1216,7 @@ $(document).ready(function() {
             displayPbAdtData();
         }
     });
+
+    
 
 });

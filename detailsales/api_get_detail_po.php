@@ -17,7 +17,7 @@ if (!$nomor_pb) {
     exit();
 }
 
-// Query disesuaikan dengan penambahan d.obi_picker
+// Query yang sudah diperbaiki
 $sql = "
     SELECT 
         h.obi_kdmember AS kodemember,
@@ -37,45 +37,48 @@ $sql = "
         h.obi_tipebayar AS tipebayar,
         h.obi_kdekspedisi AS ekspedisi,
         
-        h.obi_ttlorder,
-        h.obi_realorder,
+        sum(total) AS ttlorder,
+        spi.dsp_totaldsp AS realorder, 
         h.obi_realdiskon,
 
-        SUM(k.ongkir) AS ongkir
+        sum(k.ongkir) AS ongkir
 
-FROM 
-    tbtr_obi_h AS h
-LEFT JOIN 
-    tbmaster_customer AS c ON h.obi_kdmember = c.cus_kodemember 
-LEFT JOIN 
-    tbtr_obi_d AS d ON h.obi_notrans = d.obi_notrans AND d.obi_tgltrans = h.obi_tgltrans 
-LEFT JOIN 
-    tbmaster_prodmast AS p ON d.obi_prdcd = p.prd_prdcd
-LEFT JOIN 
-    payment_klikigr AS k ON h.obi_kdmember = k.kode_member AND h.obi_nopb = k.no_pb
-WHERE 
-    h.obi_nopb = $1
+    FROM 
+        tbtr_obi_h AS h
+    LEFT JOIN 
+        tbmaster_customer AS c ON h.obi_kdmember = c.cus_kodemember 
+    LEFT JOIN 
+        tbtr_obi_d AS d ON h.obi_notrans = d.obi_notrans AND d.obi_tgltrans = h.obi_tgltrans 
+    LEFT JOIN 
+        tbmaster_prodmast AS p ON d.obi_prdcd = p.prd_prdcd
+    LEFT JOIN 
+        payment_klikigr AS k ON h.obi_kdmember = k.kode_member AND h.obi_nopb = k.no_pb
+    LEFT JOIN
+        tbtr_dsp_spi AS spi ON spi.dsp_nopb = h.obi_nopb -- Diberi alias 'spi'
+    WHERE 
+        h.obi_nopb = $1
 
-GROUP BY
-    h.obi_kdmember,
-    h.obi_nopb,
-    h.obi_notrans,
-    h.obi_tgltrans,
-    c.cus_namamember,
-    p.prd_deskripsipendek,
-    d.obi_prdcd,
-    d.obi_qtyrealisasi,
-    d.obi_qtyorder,
-    
-    -- --- PENAMBAHAN GROUP BY (PICKER) ---
-    d.obi_picker,
-    -- ------------------------------------
+    GROUP BY -- Diperbaiki dari GORUP BY
+        h.obi_kdmember,
+        h.obi_nopb,
+        h.obi_notrans,
+        h.obi_tgltrans,
+        c.cus_namamember,
+        p.prd_deskripsipendek,
+        d.obi_prdcd,
+        d.obi_qtyrealisasi,
+        d.obi_qtyorder,
+        
+        -- --- PENAMBAHAN GROUP BY (PICKER) ---
+        d.obi_picker,
+        -- ------------------------------------
 
-    h.obi_tipebayar,
-    h.obi_kdekspedisi,
-    h.obi_ttlorder,
-    h.obi_realorder,
-    h.obi_realdiskon;
+        h.obi_tipebayar,
+        h.obi_kdekspedisi,
+        
+        spi.dsp_totaldsp, -- Disesuaikan dengan alias yang benar
+        h.obi_realdiskon
+        ; -- Ditambahkan karena ada di SELECT
 ";
 
 $params = [$nomor_pb];

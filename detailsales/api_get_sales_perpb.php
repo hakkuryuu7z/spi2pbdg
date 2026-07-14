@@ -24,16 +24,29 @@ if (!$tgl_mulai || !$tgl_selesai) {
 
 // 5. Definisikan Query SQL menggunakan sum dan kondisi yang diminta
 $sql = "
-    SELECT SUM(ROUND(
-        (CASE 
-            WHEN COALESCE(d.obi_qtyrealisasi, 0) <> 0 THEN d.obi_qtyrealisasi 
-            ELSE d.obi_qtyorder 
-        END) * (d.obi_hargasatuan + COALESCE(d.obi_ppn, 0) - COALESCE(d.obi_diskon, 0))
-    )) AS total_sales_perpb
-    FROM tbtr_obi_h h
-    JOIN tbtr_obi_d d ON h.obi_notrans = d.obi_notrans AND h.obi_tgltrans = d.obi_tgltrans
-    WHERE h.obi_tglorder::date BETWEEN $1 AND $2
-    AND (h.obi_recid IS NULL OR h.obi_recid NOT LIKE 'B%');
+       WITH TotalPerTransaksi AS (
+    -- Langkah 1: Hitung total bayar per transaksi (PB) dulu
+    SELECT 
+        obi_nopb,
+        CASE 
+            WHEN dsp_totaldsp IS NULL THEN SUM(total)
+            ELSE dsp_totaldsp
+        END AS total_per_pb
+    FROM 
+        tbtr_obi_h 
+    LEFT JOIN tbtr_dsp_spi ON dsp_nopb = obi_nopb
+    LEFT JOIN payment_klikigr ON no_pb = obi_nopb
+    where
+    obi_tglpb::date BETWEEN $1 AND $2
+    AND obi_recid NOT LIKE 'B%'
+    GROUP BY 
+        obi_nopb, dsp_totaldsp
+)
+-- Langkah 2: Jumlahkan semua total transaksi untuk dapat Grand Total
+SELECT 
+    SUM(total_per_pb) AS total_sales_perpb
+FROM 
+    TotalPerTransaksi;
 ";
 
 // 6. Siapkan Parameter 
