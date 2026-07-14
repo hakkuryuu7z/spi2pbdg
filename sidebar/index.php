@@ -63,6 +63,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
         // 3. ROLE: ADMIN
         else :
           $dashboard_active = ($current_page == 'index.php') ? 'active' : '';
+          $sales_active = ($current_page == 'salesdetail.php') ? 'active' : '';
 
           // Grup MR
           $mr_pages = ['memberdetail.php', 'targetmr.php', 'harga_item.php'];
@@ -70,17 +71,17 @@ $current_page = basename($_SERVER['PHP_SELF']);
           $mr_open = in_array($current_page, $mr_pages) ? 'menu-open' : '';
 
           // Grup Kasir
-          $kasir_pages = ['salesdetail.php', 'cek_data_struk.php', 'cekhjk.php'];
+          $kasir_pages = ['cek_data_struk.php', 'cekhjk.php'];
           $kasir_active = in_array($current_page, $kasir_pages) ? 'active' : '';
           $kasir_open = in_array($current_page, $kasir_pages) ? 'menu-open' : '';
 
           // Grup Gudang
-          $gudang_pages = ['realisasislp.php', 'monitoring_pareto.php', 'lppvsplano.php', 'sertim_barcode.php'];
+          $gudang_pages = ['realisasislp.php', 'monitoring_pareto.php', 'lppvsplano.php', 'sertim_barcode.php', 'monitoring_po.php'];
           $gudang_active = in_array($current_page, $gudang_pages) ? 'active' : '';
           $gudang_open = in_array($current_page, $gudang_pages) ? 'menu-open' : '';
 
           // Grup Evaluasi
-          $evaluasi_pages = ['ongkir_vs_margin.php', 'report.php'];
+          $evaluasi_pages = ['ongkir_vs_margin.php', 'report.php', 'performance_member.php'];
           $evaluasi_active = in_array($current_page, $evaluasi_pages) ? 'active' : '';
           $evaluasi_open = in_array($current_page, $evaluasi_pages) ? 'menu-open' : '';
 
@@ -102,7 +103,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
           $member_active = ($current_page == 'memberdetail.php') ? 'active' : '';
           $target_mr_active = ($current_page == 'targetmr.php') ? 'active' : '';
           $harga_item_active = ($current_page == 'harga_item.php') ? 'active' : '';
-          $sales_active = ($current_page == 'salesdetail.php') ? 'active' : '';
+          //$sales_active = ($current_page == 'salesdetail.php') ? 'active' : '';
           $struk_active = ($current_page == 'cek_data_struk.php') ? 'active' : '';
           $hjk_active = ($current_page == 'cekhjk.php') ? 'active' : '';
           $realisasi_active = ($current_page == 'realisasislp.php') ? 'active' : '';
@@ -114,12 +115,21 @@ $current_page = basename($_SERVER['PHP_SELF']);
           $export_active = ($current_page == 'data_export_center.php') ? 'active' : '';
           $lppvsplano_active = ($current_page == 'lppvsplano.php') ? 'active' : '';
           $sertim_barcode_active = ($current_page == 'sertim_barcode.php') ? 'active' : '';
+          $performance_member = ($current_page == 'performance_member.php') ? 'active' : '';
+          $monitoring_po_active = ($current_page == 'monitoring_po.php') ? 'active' : '';
         ?>
 
           <li class="nav-item">
             <a href="index.php" class="nav-link <?php echo $dashboard_active; ?>">
               <i class="nav-icon fas fa-tachometer-alt"></i>
               <p>Dashboard</p>
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <a href="#" data-url="salesdetail.php" class="nav-link confirm-link <?php echo $sales_active; ?>">
+              <i class="fas fa-wallet nav-icon"></i>
+              <p>Rekap KLIK</p>
             </a>
           </li>
 
@@ -156,12 +166,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
               <p>Kasir <i class="right fas fa-angle-left"></i></p>
             </a>
             <ul class="nav nav-treeview">
-              <li class="nav-item">
-                <a href="#" data-url="salesdetail.php" class="nav-link confirm-link <?php echo $sales_active; ?>">
-                  <i class="fas fa-wallet nav-icon"></i>
-                  <p>Detail Sales Kasir</p>
-                </a>
-              </li>
+
               <li class="nav-item">
                 <a href="#" data-url="cek_data_struk.php" class="nav-link confirm-link <?php echo $struk_active; ?>">
                   <i class="fas fa-receipt nav-icon"></i>
@@ -202,6 +207,12 @@ $current_page = basename($_SERVER['PHP_SELF']);
                 </a>
               </li>
               <li class="nav-item">
+                <a href="#" data-url="monitoring_po.php" class="nav-link confirm-link <?php echo $monitoring_po_active; ?>">
+                  <i class="fas fa-clipboard-check"></i>
+                  <p>Monitoring po</p>
+                </a>
+              </li>
+              <li class="nav-item">
                 <a href="#" data-url="sertim_barcode.php" class="nav-link confirm-link <?php echo $sertim_barcode_active; ?>">
                   <i class="fas fa-dolly"></i>
                   <p>Sertim BARCODE KOLI</p>
@@ -226,6 +237,12 @@ $current_page = basename($_SERVER['PHP_SELF']);
                 <a href="#" data-url="report.php" class="nav-link confirm-link <?php echo $report_spi; ?>">
                   <i class="fas fa-chart-bar nav-icon"></i>
                   <p>Report SPI</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="#" data-url="performance_member.php" class="nav-link confirm-link <?php echo $performance_member; ?>">
+                  <i class="fas fa-chart-bar nav-icon"></i>
+                  <p>Performance Member</p>
                 </a>
               </li>
             </ul>
