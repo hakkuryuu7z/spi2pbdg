@@ -37,7 +37,7 @@ $sql = "
         WHERE 
             h.obi_tglpb::date >= $1 
             AND h.obi_tglpb::date <= $2 
-            AND h.obi_recid NOT LIKE 'B%'
+            AND (obi_recid NOT LIKE 'B%' OR obi_recid IS NULL)
         GROUP BY 
             h.obi_kdmember, 
             h.obi_tglpb, 

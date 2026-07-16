@@ -38,7 +38,7 @@ $sql = "
     LEFT JOIN payment_klikigr ON no_pb = obi_nopb
     where
     obi_tglpb::date BETWEEN $1 AND $2
-    AND obi_recid NOT LIKE 'B%'
+    AND (obi_recid NOT LIKE 'B%' OR obi_recid IS NULL)
     GROUP BY 
         obi_nopb, dsp_totaldsp
 )
