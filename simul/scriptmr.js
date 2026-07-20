@@ -41,6 +41,46 @@ $(document).ready(function() {
 });
 
 // ==========================================
+// BUKA MODAL TARGET PB (FIX BACKDROP/Z-INDEX)
+// ==========================================
+function bukaModalTargetPB() {
+    // Pindahin element modal ke body biar gak ketumpuk layout card
+    $('#modalTargetPB').appendTo("body").modal('show');
+}
+// ==========================================
+// SIMPAN TARGET PB VIA MODAL
+// ==========================================
+function saveTargetPB() {
+    var targetVal = $('#input_target_pb').val();
+    
+    if(targetVal === "") {
+        alert("Masukkan angka target PB!");
+        return;
+    }
+
+    $.ajax({
+        url: 'simul/api_save_target_pb.php',
+        type: 'POST',
+        data: { target_pb: targetVal },
+        dataType: 'json',
+        success: function(res) {
+            if(res.status === 'success') {
+                $('#modalTargetPB').modal('hide');
+                $('#input_target_pb').val(''); // Reset
+                
+                // Panggil ulang loadMemberData() biar tabelnya langsung refresh otomatis
+                loadMemberData(); 
+            } else {
+                alert(res.message);
+            }
+        },
+        error: function(err) {
+            console.error(err);
+            alert("Terjadi kesalahan sistem saat menyimpan Target PB.");
+        }
+    });
+}
+// ==========================================
 // FUNGSI UPLOAD TARGET BACA EXCEL/CSV
 // ==========================================
 function handleFileUpload(event) {
@@ -158,83 +198,134 @@ function loadMemberData() {
     $('#th_harian').text('GET HARI INI (' + tglIndo + ')');
 
     $.ajax({
-        url: 'simul/api_table_getmember.php', 
-        type: 'GET',
-        data: { tanggal: tglLengkap },
-        dataType: 'json',
-        success: function(response) {
-            // response.data_mr itu array datanya, response.summary itu totalannya
-            var data = response.data_mr; 
-            currentDataMR = data; 
-            
-            // ISI KOTAK INFO
-            if(response.summary) {
-                // Format angka biar ada titiknya (contoh: 1.200)
-                $('#info_total_member').text(new Intl.NumberFormat('id-ID').format(response.summary.total_member_all_time));
-                $('#info_target_bulanan').text(new Intl.NumberFormat('id-ID').format(response.summary.target_bulan_ini));
-            }
-            
-            var html = '';
-            var no = 1;
-            var totTarget = 0; var totGet = 0; var totHarian = 0;
-            var chartLabels = []; var chartData = [];
+    url: 'simul/api_table_getmember.php', 
+    type: 'GET',
+    data: { tanggal: tglLengkap },
+    dataType: 'json',
+    success: function(response) {
+        var data = response.data_mr; 
+        currentDataMR = data; 
+        
+        if(response.summary) {
+            $('#info_total_member').text(new Intl.NumberFormat('id-ID').format(response.summary.total_member_all_time));
+            $('#info_target_bulanan').text(new Intl.NumberFormat('id-ID').format(response.summary.target_bulan_ini));
+        }
+        
+        var html = '';
+        var no = 1;
+        var totTarget = 0; var totGet = 0; var totHarian = 0;
+        
+        // VARIABEL BARU
+        var totTargetPB = 0; var totJmlPB = 0; var totRupiah = 0;
+        
+        var chartLabels = []; var chartData = [];
 
-            if(data && data.length > 0) {
-                $.each(data, function(key, item) {
-                    var target = parseInt(item.target);
-                    var realisasi = parseInt(item.jmlh_get);
-                    var harian = parseInt(item.get_harian);
-                    var persen = parseFloat(item.persen);
-                    var mrName = item.mr ? item.mr : 'UNDEFINED';
-                    var totalAllTime = parseInt(item.total_all_time); 
-
-                    totTarget += target;
-                    totGet += realisasi;
-                    totHarian += harian;
-
-                    chartLabels.push(mrName);
-                    chartData.push(totalAllTime); 
-
-                    var widthStyle = persen > 100 ? 100 : persen;
-                    if (widthStyle < 0) widthStyle = 0;
-                    var progressClass = persen >= 80 ? 'high' : ''; 
-                    var harianSign = harian > 0 ? '+' : '';
-                    var harianClass = harian > 0 ? 'text-success' : 'text-muted';
-
-                    html += '<tr>';
-                    html += '<td class="text-center text-muted" width="5%">' + no++ + '</td>';
-                    html += '<td width="20%"><div class="font-weight-bold" style="color:#d1d1d1;">' + mrName + '</div></td>';
-                    html += '<td class="text-center" width="15%"><span class="text-value-main">' + target + '</span></td>';
-                    
-                    html += '<td class="text-center col-clickable" width="15%" onclick="showDetailMember(\'' + mrName + '\')" title="Klik untuk lihat detail member">';
-                    html += '   <span class="text-value-main">' + realisasi + '</span></td>';
-                    
-                    html += '<td width="25%">';
-                    html += '  <div class="d-flex justify-content-between mb-1"><span class="percent-text">' + persen + '%</span></div>';
-                    html += '  <div class="progress-track"><div class="progress-fill ' + progressClass + '" style="width: ' + widthStyle + '%"></div></div></td>';
-                    html += '<td class="highlight-column text-center ' + harianClass + '"><span style="font-size:1.1rem">' + harianSign + harian + '</span></td>';
-                    html += '</tr>';
-                });
-
-                var totPersen = totTarget > 0 ? Math.round((totGet / totTarget) * 100) : (totGet > 0 ? 100 : 0);
-                var totWidthStyle = totPersen > 100 ? 100 : totPersen;
-                var totProgressClass = totPersen >= 80 ? 'high' : '';
-
-                $('#body_target_mr').html(html);
+        if(data && data.length > 0) {
+            $.each(data, function(key, item) {
+                var target = parseInt(item.target);
+                var realisasi = parseInt(item.jmlh_get);
+                var harian = parseInt(item.get_harian);
+                var persen = parseFloat(item.persen);
+                var mrName = item.mr ? item.mr : 'UNDEFINED';
+                var totalAllTime = parseInt(item.total_all_time); 
                 
-                var footerHtml = '<tr class="footer-row" style="border-top: 2px solid #444; background-color: rgba(0,0,0,0.2);">';
-                footerHtml += '<td colspan="2" class="text-right text-white font-weight-bold" style="padding-right:20px;">TOTAL AREA</td>';
-                footerHtml += '<td class="text-center text-white font-weight-bold" style="font-size:1.2rem;">' + totTarget + '</td>';
-                footerHtml += '<td class="text-center text-white font-weight-bold" style="font-size:1.2rem;">' + totGet + '</td>';
-                footerHtml += '<td><div class="d-flex justify-content-between mb-1"><span class="percent-text text-white">' + totPersen + '%</span></div>';
-                footerHtml += '<div class="progress-track" style="background-color: #555;"><div class="progress-fill ' + totProgressClass + '" style="width: ' + totWidthStyle + '%"></div></div></td>';
-                footerHtml += '<td class="text-center text-success font-weight-bold" style="font-size:1.2rem;">+' + totHarian + '</td></tr>';
+                // PARSING DATA BARU (PB)
+                var target_pb = parseInt(item.target_pb) || 0;
+                var jml_pb = parseInt(item.jml_pb) || 0;
+                var rupiah_order = parseFloat(item.rupiah_order) || 0;
+                var persen_pb = parseFloat(item.persen_pb) || 0;
                 
-                $('#foot_target_mr').html(footerHtml);
+                // Format rupiah IDR
+                var formatRupiah = new Intl.NumberFormat('id-ID').format(rupiah_order);
 
-                renderDonutChart(chartLabels, chartData);
+                totTarget += target;
+                totGet += realisasi;
+                totHarian += harian;
+                
+                // SUM PB
+                totTargetPB += target_pb;
+                totJmlPB += jml_pb;
+                totRupiah += rupiah_order;
 
-            } else {
+                chartLabels.push(mrName);
+                chartData.push(totalAllTime); 
+
+                // Styling GET
+                var widthStyle = persen > 100 ? 100 : persen;
+                if (widthStyle < 0) widthStyle = 0;
+                var progressClass = persen >= 80 ? 'high' : ''; 
+                
+                // Styling PB Baru
+                var widthStylePb = persen_pb > 100 ? 100 : persen_pb;
+                if (widthStylePb < 0) widthStylePb = 0;
+
+                var harianSign = harian > 0 ? '+' : '';
+                var harianClass = harian > 0 ? 'text-success' : 'text-muted';
+
+                html += '<tr>';
+                html += '<td class="text-center text-muted">' + no++ + '</td>';
+                html += '<td><div class="font-weight-bold" style="color:#d1d1d1; font-size: 0.9rem;">' + mrName + '</div></td>';
+                html += '<td class="text-center"><span class="text-value-main">' + target + '</span></td>';
+                
+                html += '<td class="text-center col-clickable" onclick="showDetailMember(\'' + mrName + '\')" title="Klik untuk lihat detail member">';
+                html += '   <span class="text-value-main">' + realisasi + '</span></td>';
+                
+                html += '<td class="text-center text-muted"><span style="font-size: 1rem;">' + target_pb + '</span></td>';
+                html += '<td class="text-center font-weight-bold"><span class="text-info" style="font-size: 1.1rem;">' + jml_pb + '</span></td>';
+                html += '<td class="text-right font-weight-bold"><span class="text-success" style="font-size: 1rem;">Rp ' + formatRupiah + '</span></td>';
+                
+                // KOLOM ACHIEV PB (Warna kuning/orange biar beda)
+                html += '<td>';
+                html += '  <div class="d-flex justify-content-between mb-1"><span class="percent-text text-warning">' + persen_pb + '%</span></div>';
+                html += '  <div class="progress-track" style="background-color: rgba(255,193,7,0.1);"><div class="progress-fill" style="width: ' + widthStylePb + '%; background: linear-gradient(90deg, #ff9966, #ffc107);"></div></div></td>';
+                
+                // KOLOM ACHIEV GET DIPINDAH KE SINI
+                html += '<td>';
+                html += '  <div class="d-flex justify-content-between mb-1"><span class="percent-text">' + persen + '%</span></div>';
+                html += '  <div class="progress-track"><div class="progress-fill ' + progressClass + '" style="width: ' + widthStyle + '%"></div></div></td>';
+                
+                html += '<td class="highlight-column text-center ' + harianClass + '"><span style="font-size:1.1rem">' + harianSign + harian + '</span></td>';
+                html += '</tr>';
+            });
+
+            // Perhitungan Total (Grand Total)
+            var totPersen = totTarget > 0 ? Math.round((totGet / totTarget) * 100) : (totGet > 0 ? 100 : 0);
+            var totWidthStyle = totPersen > 100 ? 100 : totPersen;
+            var totProgressClass = totPersen >= 80 ? 'high' : '';
+            
+            // Perhitungan Total PB Baru
+            var totPersenPb = totTargetPB > 0 ? Math.round((totJmlPB / totTargetPB) * 100) : (totJmlPB > 0 ? 100 : 0);
+            var totWidthStylePb = totPersenPb > 100 ? 100 : totPersenPb;
+
+            var formatTotRupiah = new Intl.NumberFormat('id-ID').format(totRupiah);
+
+            $('#body_target_mr').html(html);
+            
+            // FOOTER BARU (GRAND TOTAL) SESUAI URUTAN
+            var footerHtml = '<tr class="footer-row" style="border-top: 2px solid #444; background-color: rgba(0,0,0,0.2); font-size:0.95rem;">';
+            footerHtml += '<td colspan="2" class="text-right text-white font-weight-bold" style="padding-right:20px;">TOTAL AREA</td>';
+            footerHtml += '<td class="text-center text-white font-weight-bold" style="font-size:1.1rem;">' + totTarget + '</td>';
+            footerHtml += '<td class="text-center text-white font-weight-bold" style="font-size:1.1rem;">' + totGet + '</td>';
+            
+            footerHtml += '<td class="text-center text-muted font-weight-bold" style="font-size:1.1rem;">' + totTargetPB + '</td>';
+            footerHtml += '<td class="text-center text-info font-weight-bold" style="font-size:1.1rem;">' + totJmlPB + '</td>';
+            footerHtml += '<td class="text-right text-success font-weight-bold" style="font-size:1.1rem;">Rp ' + formatTotRupiah + '</td>';
+
+            // FOOTER ACHIEV PB
+            footerHtml += '<td><div class="d-flex justify-content-between mb-1"><span class="percent-text text-warning">' + totPersenPb + '%</span></div>';
+            footerHtml += '<div class="progress-track" style="background-color: rgba(255,193,7,0.1);"><div class="progress-fill" style="width: ' + totWidthStylePb + '%; background: linear-gradient(90deg, #ff9966, #ffc107);"></div></div></td>';
+            
+            // FOOTER ACHIEV GET
+            footerHtml += '<td><div class="d-flex justify-content-between mb-1"><span class="percent-text text-white">' + totPersen + '%</span></div>';
+            footerHtml += '<div class="progress-track" style="background-color: #555;"><div class="progress-fill ' + totProgressClass + '" style="width: ' + totWidthStyle + '%"></div></div></td>';
+            
+            footerHtml += '<td class="text-center text-success font-weight-bold" style="font-size:1.1rem;">+' + totHarian + '</td></tr>';
+            
+            $('#foot_target_mr').html(footerHtml);
+
+            renderDonutChart(chartLabels, chartData);
+
+        } else {
                 $('#body_target_mr').html('<tr><td colspan="6" class="text-center text-muted p-5">Data tidak ditemukan untuk tanggal ini.</td></tr>');
                 $('#foot_target_mr').html('');
                 $('#info_total_member').text('0'); $('#info_target_bulanan').text('0');

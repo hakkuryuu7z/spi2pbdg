@@ -5,7 +5,13 @@ include '../connection/index.php';
 $filterTanggal = isset($_GET['tanggal']) ? $_GET['tanggal'] : date('Y-m-d');
 $filterBulan = date('Y-m', strtotime($filterTanggal));
 
-// 1. Baca File target bulanan (dari upload JSON)
+// Tanggal mulai (tanggal 1 bulan ini) dan selesai (berdasarkan filter) untuk kebutuhan filter PB
+$tanggal_mulai = $filterBulan . '-01';
+$tanggal_selesai = $filterTanggal;
+
+// ==========================================
+// 1. LOGIKA GET MEMBER (TIDAK DIUBAH SAMA SEKALI)
+// ==========================================
 $jsonFile = 'target_bulanan.json';
 $targetGoalDariJSON = 0;
 
@@ -20,7 +26,6 @@ if (file_exists($jsonFile)) {
     }
 }
 
-// 2. Query SQL (EXCLUDE ZAY)
 $sql = "
     SELECT 
         cus_nosalesman as mr,
@@ -34,7 +39,6 @@ $sql = "
         AND CUS_KODEIGR = '2P'
         AND CUS_NAMAKTP <> 'NEW'
         AND cus_kodemember != 'KLZVMJ'
-        -- AND cus_nosalesman != 'ZAY' 
     GROUP BY 
         cus_nosalesman
     ORDER BY 
@@ -59,22 +63,89 @@ while ($row = pg_fetch_assoc($result)) {
     $totalGetBulanIniArea += (int)$row['jmlh_get_bulan_ini'];
 }
 
-// 3. LOGIKA BARU: Hitung Total Member SEBELUM bulan ini dimulai
-// Tujuannya agar target yang didapat adalah FIX untuk satu bulan penuh
 $totalMemberSebelumBulanIni = $totalMemberAreaAllTime - $totalGetBulanIniArea;
-
 $targetAreaBulanIni = $targetGoalDariJSON - $totalMemberSebelumBulanIni;
 
 if ($targetAreaBulanIni < 0) {
     $targetAreaBulanIni = 0;
 }
 
-// 4. BAGI RATA TARGET (Sekarang angkanya akan statis selama sebulan)
 $targetPerMR = 0;
 if ($jumlahMR > 0 && $targetAreaBulanIni > 0) {
     $targetPerMR = ceil($targetAreaBulanIni / $jumlahMR);
 }
 
+
+$targetPbPerMR = 0;
+$fileTargetPb = 'target_pb_harian.json';
+if (file_exists($fileTargetPb)) {
+    $pbData = json_decode(file_get_contents($fileTargetPb), true);
+    if (isset($pbData['target_pb'])) {
+        $targetPbPerMR = (int)$pbData['target_pb'];
+    }
+}
+
+$sql_pb = "
+    WITH DataTransaksi AS (
+        SELECT 
+            h.obi_kdmember, 
+            h.obi_tglpb, 
+            h.obi_nopb, 
+            CASE 
+                WHEN h.obi_kdekspedisi = 'Ambil di Stock Point Indogrosir' THEN 'ADT'
+                ELSE 'COD'
+            END AS ekspedisi,
+            c.cus_nosalesman,
+            case 
+                WHEN dsp_totaldsp is null then sum(total)
+                else dsp_totaldsp
+            end totalbayar
+        FROM 
+            tbtr_obi_h AS h
+        LEFT JOIN 
+            tbtr_dsp_spi AS spi ON spi.dsp_nopb = h.obi_nopb
+        LEFT JOIN 
+            payment_klikigr AS k ON k.no_pb = h.obi_nopb
+        LEFT JOIN 
+            tbmaster_customer AS c ON h.obi_kdmember = c.cus_kodemember  
+        WHERE 
+            h.obi_tglpb::date = $1 
+            AND (obi_recid NOT LIKE 'B%' OR obi_recid IS NULL)
+        GROUP BY 
+            h.obi_kdmember, 
+            h.obi_tglpb, 
+            h.obi_nopb, 
+            h.obi_kdekspedisi, 
+            c.cus_nosalesman, 
+            spi.dsp_totaldsp
+    )
+    SELECT 
+        COALESCE(cus_nosalesman, 'Tanpa MR') AS cus_nosalesman,
+        COUNT(*) AS total_pb,
+        SUM(totalbayar) AS total_bayar_keseluruhan
+    FROM 
+        DataTransaksi
+    GROUP BY 
+        cus_nosalesman;
+";
+
+// Parameternya sekarang cuma tembak tanggal yg dipilih
+$params_pb = [$filterTanggal];
+$query_pb = pg_query_params($conn, $sql_pb, $params_pb);
+
+$dataPB = [];
+if ($query_pb) {
+    while ($rowPB = pg_fetch_assoc($query_pb)) {
+        $dataPB[$rowPB['cus_nosalesman']] = [
+            'total_pb' => (int)$rowPB['total_pb'],
+            'total_bayar' => (float)$rowPB['total_bayar_keseluruhan']
+        ];
+    }
+}
+
+// ==========================================
+// 3. GABUNGKAN DATA GET DENGAN DATA PB
+// ==========================================
 $finalData = [];
 foreach ($rawData as $row) {
     $mrName = $row['mr'];
@@ -88,17 +159,37 @@ foreach ($rawData as $row) {
         $persen = 100;
     }
 
+    // ...
+    $jml_pb = isset($dataPB[$mrName]) ? $dataPB[$mrName]['total_pb'] : 0;
+    $rupiah_order = isset($dataPB[$mrName]) ? $dataPB[$mrName]['total_bayar'] : 0;
+
+    // Set Target PB dari JSON file
+    $target_pb = $targetPbPerMR;
+
+    // ---- TAMBAHIN LOGIKA ACHIEV PB DI SINI ----
+    $persen_pb = 0;
+    if ($target_pb > 0) {
+        $persen_pb = round(($jml_pb / $target_pb) * 100);
+    } else if ($target_pb == 0 && $jml_pb > 0) {
+        $persen_pb = 100;
+    }
+    // -------------------------------------------
+
     $finalData[] = [
         'mr' => $mrName,
         'target' => $targetPerMR,
         'jmlh_get' => $realisasiBulanIni,
         'get_harian' => (int)$row['get_harian'],
         'persen' => $persen,
-        'total_all_time' => $totalAllTime
+        'total_all_time' => $totalAllTime,
+
+        'target_pb' => $target_pb,
+        'jml_pb' => $jml_pb,
+        'rupiah_order' => $rupiah_order,
+        'persen_pb' => $persen_pb // <-- Jangan lupa diselipin
     ];
 }
 
-// FORMAT JSON BARU (Ada Summary dan Data)
 echo json_encode([
     "summary" => [
         "target_bulan_ini" => $targetGoalDariJSON,

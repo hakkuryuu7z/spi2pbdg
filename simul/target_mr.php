@@ -18,6 +18,9 @@
             <button class="btn btn-sm btn-outline-warning mr-2 mb-2 mb-sm-0 btn-modern" onclick="document.getElementById('file_target').click()">
                 <i class="fas fa-upload"></i> Upload Target
             </button>
+            <button class="btn btn-sm btn-outline-danger mr-2 mb-2 mb-sm-0 btn-modern" onclick="bukaModalTargetPB()">
+                <i class="fas fa-bullseye"></i> Set Target PB
+            </button>
             <button class="btn btn-sm btn-outline-success mr-2 mb-2 mb-sm-0 btn-modern" onclick="exportToExcel()">
                 <i class="fas fa-file-excel"></i> Excel
             </button>
@@ -55,14 +58,20 @@
             <div class="col-xl-9 col-lg-8">
                 <div class="table-responsive" style="max-height: 450px; overflow-y: auto;">
                     <table class="table table-modern" id="table_target_mr">
-                        <thead style="position: sticky; top: 0; z-index: 2; background-color: #1e1e2d;">
+                        <thead style="position: sticky; top: 0; z-index: 2; background-color: #1e1e2d; font-size: 0.85rem;">
                             <tr class="text-left">
-                                <th width="5%">NO</th>
-                                <th width="20%">ADV (SALESMAN)</th>
-                                <th width="15%" class="text-center">TARGET</th>
-                                <th width="15%" class="text-center">GET MM</th>
-                                <th width="25%">ACHIEVEMENT</th>
-                                <th width="20%" class="text-center text-success" id="th_harian">GET HARI INI</th>
+                                <th width="3%">NO</th>
+                                <th width="12%">ADV (SALESMAN)</th>
+                                <th width="8%" class="text-center">TARGET GET</th>
+                                <th width="8%" class="text-center">GET MM</th>
+                                <th width="8%" class="text-center text-warning">TARGET PB</th>
+                                <th width="8%" class="text-center text-info">JML PB</th>
+                                <th width="13%" class="text-right text-success">RUPIAH ORDER</th>
+
+                                <th width="13%">ACHIEV PB</th>
+                                <th width="13%">ACHIEV GET</th>
+                                <th width="14%" class="text-center text-success" id="th_harian">GET HARI INI</th>
+
                             </tr>
                         </thead>
                         <tbody id="body_target_mr">

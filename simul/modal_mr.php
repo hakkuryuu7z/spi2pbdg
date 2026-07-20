@@ -43,3 +43,28 @@
         </div>
     </div>
 </div>
+
+<!-- Modal Set Target PB -->
+<div class="modal fade" id="modalTargetPB" tabindex="-1" role="dialog" aria-labelledby="modalTargetPBLabel" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+        <div class="modal-content" style="background-color: #252538; color: #d1d1d1; border: 1px solid #444;">
+            <div class="modal-header border-bottom-0">
+                <h5 class="modal-title text-white" id="modalTargetPBLabel"><i class="fas fa-bullseye text-danger"></i> Target PB Harian</h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="input_target_pb">Target PB (Per MR)</label>
+                    <input type="number" class="form-control bg-dark border-secondary text-white text-center" id="input_target_pb" placeholder="Contoh: 15" min="0">
+                    <small class="text-muted mt-2 d-block text-center">Angka ini akan jadi patokan target harian per individu.</small>
+                </div>
+            </div>
+            <div class="modal-footer border-top-0 justify-content-center">
+                <button type="button" class="btn btn-sm btn-secondary" data-dismiss="modal">Batal</button>
+                <button type="button" class="btn btn-sm btn-danger px-4" onclick="saveTargetPB()">Simpan</button>
+            </div>
+        </div>
+    </div>
+</div>

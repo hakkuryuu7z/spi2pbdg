@@ -181,6 +181,37 @@
             </div>
         </div>
     </div>
+
+    <div class="col-6 col-md-3 mb-3">
+        <div class="card stat-card h-100 bg-orange text-white" style="cursor: pointer; transition: transform 0.2s;" onclick="bukaModalPbPending()" onmouseover="this.style.transform='scale(1.03)'" onmouseout="this.style.transform='scale(1)'">
+            <div class="card-body d-flex align-items-center">
+                <div class="icon-circle bg-danger mr-3 text-white">
+                    <i class="fas fa-exclamation-triangle fa-lg"></i>
+                </div>
+                <div>
+                    <div class="text-white-50">PB ADT Pending</div>
+                    <div class="h4 font-weight-bold mb-0" id="total_pb_pending_card">0</div>
+                    <small class="text-warning"><i class="fas fa-hand-pointer"></i> Klik Rincian Per Bulan</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card PB Dikirim Pending -->
+    <div class="col-6 col-md-3 mb-3">
+        <div class="card stat-card h-100 bg-purple text-white" style="cursor: pointer; transition: transform 0.2s;" onclick="bukaModalPbPendingDikirim()" onmouseover="this.style.transform='scale(1.03)'" onmouseout="this.style.transform='scale(1)'">
+            <div class="card-body d-flex align-items-center">
+                <div class="icon-circle bg-primary mr-3 text-white">
+                    <i class="fas fa-truck fa-lg"></i>
+                </div>
+                <div>
+                    <div class="text-white-50">PB Dikirim Pending</div>
+                    <div class="h4 font-weight-bold mb-0" id="total_pb_pending_dikirim_card">0</div>
+                    <small class="text-light"><i class="fas fa-hand-pointer"></i> Klik Rincian Per Bulan</small>
+                </div>
+            </div>
+        </div>
+    </div>
     <div class="col-12 mt-2">
         <div class="card" id="filterCard">
             <div class="card-header">
@@ -549,6 +580,112 @@
                         </tbody>
                         <tfoot class="font-weight-bold" id="footerSalesPerPb" style="background-color: #1b1b29;">
                         </tfoot>
+                    </table>
+                </div>
+            </div>
+
+            <div class="modal-footer border-top border-secondary">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Tutup</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Alert & Detail PB Pending ADT -->
+<div class="modal fade" id="modalPbPendingAdt" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable" role="document">
+        <div class="modal-content shadow-lg" style="background-color: #1e1e2d; color: #fff; border: 1px solid #ff4757;">
+
+            <div class="modal-header border-bottom border-secondary bg-danger">
+                <h5 class="modal-title font-weight-bold text-white"><i class="fas fa-exclamation-circle mr-2"></i>Peringatan: Transaksi ADT Belum Selesai Struk</h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+
+            <div class="modal-body" style="background-color: #1e1e2d;">
+                <!-- Ringkasan Per Bulan -->
+                <div class="alert alert-warning text-dark font-weight-bold">
+                    <i class="fas fa-info-circle mr-1"></i> Ringkasan Total PB Pending Per Bulan:
+                    <div id="ringkasanBulanWrapper" class="d-flex flex-wrap gap-2 mt-2"></div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="mb-0 font-weight-bold text-light">Detail Transaksi ADT Pending</h6>
+                    <button class="btn btn-success btn-sm shadow-sm" onclick="exportTableToExcel('tabelDetailPbPending', 'Detail_PB_ADT_Pending')">
+                        <i class="fas fa-file-excel mr-1"></i> Export ke Excel
+                    </button>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover table-dark" id="tabelDetailPbPending" style="background-color: #2a2e35;">
+                        <thead class="text-center" style="background-color: #1b1b29;">
+                            <tr>
+                                <th>No</th>
+                                <th>Tgl PB</th>
+                                <th>No. PB</th>
+                                <th>Kode Member</th>
+                                <th>Status</th>
+                                <th>Ekspedisi</th>
+                                <th>Total Bayar</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bodyPbPending">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="modal-footer border-top border-secondary">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Tutup</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Detail PB Pending DIKIRIM -->
+<div class="modal fade" id="modalPbPendingDikirim" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable" role="document">
+        <div class="modal-content shadow-lg" style="background-color: #1e1e2d; color: #fff; border: 1px solid #6f42c1;">
+
+            <div class="modal-header border-bottom border-secondary" style="background-color: #6f42c1;">
+                <h5 class="modal-title font-weight-bold text-white"><i class="fas fa-truck-loading mr-2"></i>Peringatan: Transaksi DIKIRIM Belum Selesai Struk</h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+
+            <div class="modal-body" style="background-color: #1e1e2d;">
+                <!-- Ringkasan Per Bulan -->
+                <div class="alert alert-info text-dark font-weight-bold">
+                    <i class="fas fa-info-circle mr-1"></i> Ringkasan Total PB Pending (Dikirim) Per Bulan:
+                    <div id="ringkasanBulanDikirimWrapper" class="d-flex flex-wrap gap-2 mt-2"></div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="mb-0 font-weight-bold text-light">Detail Transaksi Dikirim Pending</h6>
+                    <button class="btn btn-success btn-sm shadow-sm" onclick="exportTableToExcel('tabelDetailPbPendingDikirim', 'Detail_PB_Dikirim_Pending')">
+                        <i class="fas fa-file-excel mr-1"></i> Export ke Excel
+                    </button>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover table-dark" id="tabelDetailPbPendingDikirim" style="background-color: #2a2e35;">
+                        <thead class="text-center" style="background-color: #1b1b29;">
+                            <tr>
+                                <th>No</th>
+                                <th>Tgl PB</th>
+                                <th>No. PB</th>
+                                <th>Kode Member</th>
+                                <th>RECID</th>
+                                <th>Ekspedisi</th>
+                                <th>Total Bayar</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bodyPbPendingDikirim">
+                        </tbody>
                     </table>
                 </div>
             </div>

@@ -5,6 +5,187 @@
 /**
  * Menampilkan modal rekap Sales per PB berdasarkan MR
  */
+
+// Variable Global untuk simpan cache data pending
+let globalPendingData = null;
+
+/**
+ * Fungsi Fetch Data PB Pending ADT (Alert & Card)
+ */
+function checkPbPendingAdt() {
+    $.ajax({
+        url: 'detailsales/api_alert_pbpending.php',
+        type: 'GET',
+        dataType: 'json',
+        success: function(response) {
+            if (response.status === 'success') {
+                globalPendingData = response;
+
+                // 1. Update Card Angka Total Pending
+                $('#total_pb_pending_card').text(Number(response.total_pending).toLocaleString('id-ID'));
+
+                // 2. Cek apakah Alert sudah pernah dibuka di sesi browser ini
+                const alertShown = sessionStorage.getItem('alert_pb_pending_shown');
+
+                if (!alertShown && response.total_pending > 0) {
+                    // Tandai bahwa alert sudah pernah muncul
+                    sessionStorage.setItem('alert_pb_pending_shown', 'true');
+                    
+                    // Tampilkan Modal secara otomatis pertama kali
+                    bukaModalPbPending();
+                }
+            }
+        },
+        error: function() {
+            console.error("Gagal memeriksa data PB Pending ADT");
+        }
+    });
+}
+
+/**
+ * Menampilkan Modal Detail PB Pending
+ */
+function bukaModalPbPending() {
+    if (!globalPendingData) return;
+
+    const data = globalPendingData;
+    const ringkasanWrapper = $('#ringkasanBulanWrapper');
+    const tbody = $('#bodyPbPending');
+
+    ringkasanWrapper.empty();
+    tbody.empty();
+
+    // Render Ringkasan Badges per Bulan
+    if (data.summary.length > 0) {
+        data.summary.forEach(item => {
+            ringkasanWrapper.append(`
+                <span class="badge badge-danger p-2 mr-2 mb-2" style="font-size: 13px;">
+                    <i class="far fa-calendar-alt mr-1"></i> Bulan ${item.bulan}: <strong>${item.pb_adt} PB</strong>
+                </span>
+            `);
+        });
+    } else {
+        ringkasanWrapper.html('<span class="text-success">Tidak ada PB Pending.</span>');
+    }
+
+    // Render Tabel Detail Transaksi
+    if (data.detail.length > 0) {
+        let html = '';
+        data.detail.forEach((item, index) => {
+            html += `
+                <tr>
+                    <td class="text-center">${index + 1}</td>
+                    <td class="text-center">${item.obi_tglpb || '-'}</td>
+                    <td class="font-weight-bold text-info">${item.obi_nopb || '-'}</td>
+                    <td class="text-center">${item.obi_kdmember || '-'}</td>
+                    <td class="text-center"><span class="badge badge-warning">${item.status || 'NULL'}</span></td>
+                    <td>${item.obi_kdekspedisi || '-'}</td>
+                    <td class="text-right font-weight-bold text-success">${formatRupiah(item.totalbayar)}</td>
+                    <td class="text-center">
+                        <button class="btn btn-sm btn-outline-info" onclick="lihatDetail('${item.obi_nopb}')">
+                            <i class="fas fa-eye"></i> Detail
+                        </button>
+                    </td>
+                </tr>
+            `;
+        });
+        tbody.html(html);
+    } else {
+        tbody.html('<tr><td colspan="8" class="text-center text-muted">Tidak ada detail PB Pending.</td></tr>');
+    }
+
+    // Tampilkan Modal
+    $('#modalPbPendingAdt').modal('show');
+}
+
+
+// Variable Global untuk simpan cache data pending dikirim
+let globalPendingDikirimData = null;
+
+/**
+ * Fungsi Fetch Data PB Pending Dikirim
+ */
+function checkPbPendingDikirim() {
+    $.ajax({
+        url: 'detailsales/api_alert_pbpending_dikirim.php',
+        type: 'GET',
+        dataType: 'json',
+        success: function(response) {
+            if (response.status === 'success') {
+                globalPendingDikirimData = response;
+                
+                // Update Card Angka
+                $('#total_pb_pending_dikirim_card').text(Number(response.total_pending).toLocaleString('id-ID'));
+                
+                // Cek alert popup sekali jalan (Optional, kalo pengen yg Dikirim juga popup otomatis di awal)
+                const alertDikirimShown = sessionStorage.getItem('alert_pb_dikirim_shown');
+                if (!alertDikirimShown && response.total_pending > 0) {
+                    sessionStorage.setItem('alert_pb_dikirim_shown', 'true');
+                    bukaModalPbPendingDikirim();
+                }
+            }
+        },
+        error: function() {
+            console.error("Gagal memeriksa data PB Pending Dikirim");
+        }
+    });
+}
+
+/**
+ * Menampilkan Modal Detail PB Pending Dikirim
+ */
+function bukaModalPbPendingDikirim() {
+    if (!globalPendingDikirimData) return;
+
+    const data = globalPendingDikirimData;
+    const ringkasanWrapper = $('#ringkasanBulanDikirimWrapper');
+    const tbody = $('#bodyPbPendingDikirim');
+
+    ringkasanWrapper.empty();
+    tbody.empty();
+
+    // Render Badges
+    if (data.summary.length > 0) {
+        data.summary.forEach(item => {
+            ringkasanWrapper.append(`
+                <span class="badge badge-primary p-2 mr-2 mb-2" style="font-size: 13px;">
+                    <i class="far fa-calendar-alt mr-1"></i> Bulan ${item.bulan}: <strong>${item.pb_dikirim} PB</strong>
+                </span>
+            `);
+        });
+    } else {
+        ringkasanWrapper.html('<span class="text-success">Tidak ada PB Dikirim Pending.</span>');
+    }
+
+    // Render Tabel Detail
+    if (data.detail.length > 0) {
+        let html = '';
+        data.detail.forEach((item, index) => {
+            html += `
+                <tr>
+                    <td class="text-center">${index + 1}</td>
+                    <td class="text-center">${item.obi_tglpb || '-'}</td>
+                    <td class="font-weight-bold text-info">${item.obi_nopb || '-'}</td>
+                    <td class="text-center">${item.obi_kdmember || '-'}</td>
+                    <td class="text-center"><span class="badge badge-warning">${item.status || 'NULL'}</span></td>
+                    <td>${item.obi_kdekspedisi || '-'}</td>
+                    <td class="text-right font-weight-bold text-success">${formatRupiah(item.totalbayar)}</td>
+                    <td class="text-center">
+                        <button class="btn btn-sm btn-outline-info" onclick="lihatDetail('${item.obi_nopb}')">
+                            <i class="fas fa-eye"></i> Detail
+                        </button>
+                    </td>
+                </tr>
+            `;
+        });
+        tbody.html(html);
+    } else {
+        tbody.html('<tr><td colspan="8" class="text-center text-muted">Tidak ada detail PB Dikirim Pending.</td></tr>');
+    }
+
+    $('#modalPbPendingDikirim').modal('show');
+}
+
 function lihatSalesPerPb() {
     let tglMulai = $('#filterTanggalMulai').val();
     let tglSelesai = $('#filterTanggalSelesai').val();
@@ -336,6 +517,25 @@ function lihatDetailAdt(bulan) {
 // ======================================================================
 $(document).ready(function() {
 
+    // ==========================================================
+    // --- FIX MODAL BERTUMPUK (MULTIPLE MODALS Z-INDEX) ---
+    // ==========================================================
+    $(document).on('show.bs.modal', '.modal', function () {
+        var zIndex = 1040 + (10 * $('.modal:visible').length);
+        $(this).css('z-index', zIndex);
+        setTimeout(function() {
+            $('.modal-backdrop').not('.modal-stack').css('z-index', zIndex - 1).addClass('modal-stack');
+        }, 0);
+    });
+
+    $(document).on('hidden.bs.modal', '.modal', function () {
+        // Mencegah halaman nge-freeze/gak bisa scroll pas modal atas ditutup
+        // sementara modal bawahnya masih terbuka
+        if ($('.modal:visible').length > 0) {
+            $('body').addClass('modal-open');
+        }
+    });
+
     // --- DEKLARASI VARIABEL ---
     let allData = [],
         currentPage = 1,
@@ -349,6 +549,7 @@ $(document).ready(function() {
     let allPbAdtData = [],
         currentPbAdtPage = 1,
         rowsPerPbAdtPage = 10;
+
 
     // ==========================================================
     // --- 1. CONFIG CHART ADT (Ambil Di Toko) ---
@@ -1115,6 +1316,8 @@ $(document).ready(function() {
     $('#filterTanggalSelesai').val(today);  
     runAllUpdates(today, today);            
 
+    checkPbPendingAdt();
+    checkPbPendingDikirim();
     // --- Interval Update ---
     setInterval(() => {
         let tglMulai = $('#filterTanggalMulai').val();
@@ -1131,6 +1334,9 @@ $(document).ready(function() {
         }
 
         runAllUpdates(tglMulai, tglSelesai);
+
+        checkPbPendingAdt();
+        checkPbPendingDikirim();
     }, 30000);
 
     // --- Tombol Terapkan Filter ---
