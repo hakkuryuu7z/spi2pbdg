@@ -84,7 +84,6 @@ if (file_exists($fileTargetPb)) {
         $targetPbPerMR = (int)$pbData['target_pb'];
     }
 }
-
 $sql_pb = "
     WITH DataTransaksi AS (
         SELECT 
@@ -122,6 +121,10 @@ $sql_pb = "
     SELECT 
         COALESCE(cus_nosalesman, 'Tanpa MR') AS cus_nosalesman,
         COUNT(*) AS total_pb,
+        COUNT(CASE WHEN ekspedisi = 'ADT' THEN 1 END) AS jml_adt,
+        COUNT(CASE WHEN ekspedisi = 'COD' THEN 1 END) AS jml_cod,
+        SUM(CASE WHEN ekspedisi = 'ADT' THEN totalbayar ELSE 0 END) AS rupiah_adt,
+        SUM(CASE WHEN ekspedisi = 'COD' THEN totalbayar ELSE 0 END) AS rupiah_cod,
         SUM(totalbayar) AS total_bayar_keseluruhan
     FROM 
         DataTransaksi
@@ -129,7 +132,6 @@ $sql_pb = "
         cus_nosalesman;
 ";
 
-// Parameternya sekarang cuma tembak tanggal yg dipilih
 $params_pb = [$filterTanggal];
 $query_pb = pg_query_params($conn, $sql_pb, $params_pb);
 
@@ -138,6 +140,10 @@ if ($query_pb) {
     while ($rowPB = pg_fetch_assoc($query_pb)) {
         $dataPB[$rowPB['cus_nosalesman']] = [
             'total_pb' => (int)$rowPB['total_pb'],
+            'jml_adt' => (int)$rowPB['jml_adt'],
+            'jml_cod' => (int)$rowPB['jml_cod'],
+            'rupiah_adt' => (float)$rowPB['rupiah_adt'],
+            'rupiah_cod' => (float)$rowPB['rupiah_cod'],
             'total_bayar' => (float)$rowPB['total_bayar_keseluruhan']
         ];
     }
@@ -149,6 +155,8 @@ if ($query_pb) {
 $finalData = [];
 foreach ($rawData as $row) {
     $mrName = $row['mr'];
+
+    // --- KODE YANG HILANG (DIKEMBALIKAN) ---
     $realisasiBulanIni = (int)$row['jmlh_get_bulan_ini'];
     $totalAllTime = (int)$row['total_member_all_time'];
 
@@ -158,22 +166,24 @@ foreach ($rawData as $row) {
     } else if ($targetPerMR == 0 && $realisasiBulanIni > 0) {
         $persen = 100;
     }
+    // ---------------------------------------
 
-    // ...
     $jml_pb = isset($dataPB[$mrName]) ? $dataPB[$mrName]['total_pb'] : 0;
+    $jml_adt = isset($dataPB[$mrName]) ? $dataPB[$mrName]['jml_adt'] : 0;
+    $jml_cod = isset($dataPB[$mrName]) ? $dataPB[$mrName]['jml_cod'] : 0;
+    $rupiah_adt = isset($dataPB[$mrName]) ? $dataPB[$mrName]['rupiah_adt'] : 0;
+    $rupiah_cod = isset($dataPB[$mrName]) ? $dataPB[$mrName]['rupiah_cod'] : 0;
     $rupiah_order = isset($dataPB[$mrName]) ? $dataPB[$mrName]['total_bayar'] : 0;
 
-    // Set Target PB dari JSON file
+    // --- KODE TARGET PB YANG HILANG (DIKEMBALIKAN) ---
     $target_pb = $targetPbPerMR;
-
-    // ---- TAMBAHIN LOGIKA ACHIEV PB DI SINI ----
     $persen_pb = 0;
     if ($target_pb > 0) {
         $persen_pb = round(($jml_pb / $target_pb) * 100);
     } else if ($target_pb == 0 && $jml_pb > 0) {
         $persen_pb = 100;
     }
-    // -------------------------------------------
+    // -------------------------------------------------
 
     $finalData[] = [
         'mr' => $mrName,
@@ -182,11 +192,14 @@ foreach ($rawData as $row) {
         'get_harian' => (int)$row['get_harian'],
         'persen' => $persen,
         'total_all_time' => $totalAllTime,
-
         'target_pb' => $target_pb,
         'jml_pb' => $jml_pb,
+        'jml_adt' => $jml_adt,
+        'jml_cod' => $jml_cod,
+        'rupiah_adt' => $rupiah_adt,
+        'rupiah_cod' => $rupiah_cod,
         'rupiah_order' => $rupiah_order,
-        'persen_pb' => $persen_pb // <-- Jangan lupa diselipin
+        'persen_pb' => $persen_pb
     ];
 }
 

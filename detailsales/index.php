@@ -633,11 +633,16 @@
                         </thead>
                         <tbody id="bodyPbPending">
                         </tbody>
+                        <!-- <tfoot id="footerPbPending" class="font-weight-bold" style="background-color: #1b1b29;">
+                        </tfoot> -->
                     </table>
                 </div>
             </div>
 
-            <div class="modal-footer border-top border-secondary">
+            <div class="modal-footer border-top border-secondary align-items-center">
+                <div class="mr-auto">
+                    <h5 class="mb-0 text-white">Grand Total: <span id="grandTotalAdt" class="text-warning font-weight-bold">Rp 0</span></h5>
+                </div>
                 <button type="button" class="btn btn-secondary" data-dismiss="modal">Tutup</button>
             </div>
         </div>
@@ -686,11 +691,16 @@
                         </thead>
                         <tbody id="bodyPbPendingDikirim">
                         </tbody>
+                        <!-- <tfoot id="footerPbPendingDikirim" class="font-weight-bold" style="background-color: #1b1b29;">
+                        </tfoot> -->
                     </table>
                 </div>
             </div>
 
-            <div class="modal-footer border-top border-secondary">
+            <div class="modal-footer border-top border-secondary align-items-center">
+                <div class="mr-auto">
+                    <h5 class="mb-0 text-white">Grand Total: <span id="grandTotalDikirim" class="text-warning font-weight-bold">Rp 0</span></h5>
+                </div>
                 <button type="button" class="btn btn-secondary" data-dismiss="modal">Tutup</button>
             </div>
         </div>

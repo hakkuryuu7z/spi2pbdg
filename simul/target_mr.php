@@ -61,17 +61,23 @@
                         <thead style="position: sticky; top: 0; z-index: 2; background-color: #1e1e2d; font-size: 0.85rem;">
                             <tr class="text-left">
                                 <th width="3%">NO</th>
-                                <th width="12%">ADV (SALESMAN)</th>
-                                <th width="8%" class="text-center">TARGET GET</th>
-                                <th width="8%" class="text-center">GET MM</th>
-                                <th width="8%" class="text-center text-warning">TARGET PB</th>
-                                <th width="8%" class="text-center text-info">JML PB</th>
-                                <th width="13%" class="text-right text-success">RUPIAH ORDER</th>
+                                <th width="10%">ADV (SALESMAN)</th>
+                                <th width="6%" class="text-center">TARGET GET</th>
+                                <th width="6%" class="text-center">GET MM</th>
+                                <th width="6%" class="text-center text-warning">TARGET PB</th>
+                                <th width="6%" class="text-center text-info">JML PB</th>
 
-                                <th width="13%">ACHIEV PB</th>
-                                <th width="13%">ACHIEV GET</th>
-                                <th width="14%" class="text-center text-success" id="th_harian">GET HARI INI</th>
+                                <!-- KOLOM BARU -->
+                                <th width="4%" class="text-center text-light">ADT</th>
+                                <th width="4%" class="text-center text-light">COD</th>
+                                <th width="9%" class="text-right text-light">RP ADT</th>
+                                <th width="9%" class="text-right text-light">RP COD</th>
+                                <!-- END KOLOM BARU -->
 
+                                <th width="11%" class="text-right text-success">TOTAL RUPIAH</th>
+                                <th width="12%">ACHIEV PB</th>
+                                <th width="12%">ACHIEV GET</th>
+                                <th width="12%" class="text-center text-success" id="th_harian">GET HARI INI</th>
                             </tr>
                         </thead>
                         <tbody id="body_target_mr">

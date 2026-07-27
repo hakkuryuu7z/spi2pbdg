@@ -217,6 +217,8 @@ function loadMemberData() {
         
         // VARIABEL BARU
         var totTargetPB = 0; var totJmlPB = 0; var totRupiah = 0;
+        var totJmlAdt = 0; var totJmlCod = 0; 
+        var totRupiahAdt = 0; var totRupiahCod = 0;
         
         var chartLabels = []; var chartData = [];
 
@@ -232,10 +234,16 @@ function loadMemberData() {
                 // PARSING DATA BARU (PB)
                 var target_pb = parseInt(item.target_pb) || 0;
                 var jml_pb = parseInt(item.jml_pb) || 0;
+                var jml_adt = parseInt(item.jml_adt) || 0;
+                var jml_cod = parseInt(item.jml_cod) || 0;
+                var rupiah_adt = parseFloat(item.rupiah_adt) || 0;
+                var rupiah_cod = parseFloat(item.rupiah_cod) || 0;
                 var rupiah_order = parseFloat(item.rupiah_order) || 0;
                 var persen_pb = parseFloat(item.persen_pb) || 0;
                 
                 // Format rupiah IDR
+                var formatRupiahAdt = new Intl.NumberFormat('id-ID').format(rupiah_adt);
+                var formatRupiahCod = new Intl.NumberFormat('id-ID').format(rupiah_cod);
                 var formatRupiah = new Intl.NumberFormat('id-ID').format(rupiah_order);
 
                 totTarget += target;
@@ -243,9 +251,13 @@ function loadMemberData() {
                 totHarian += harian;
                 
                 // SUM PB
-                totTargetPB += target_pb;
-                totJmlPB += jml_pb;
-                totRupiah += rupiah_order;
+            totTargetPB += target_pb;
+            totJmlPB += jml_pb;
+            totJmlAdt += jml_adt;
+            totJmlCod += jml_cod;
+            totRupiahAdt += rupiah_adt;
+            totRupiahCod += rupiah_cod;
+            totRupiah += rupiah_order;
 
                 chartLabels.push(mrName);
                 chartData.push(totalAllTime); 
@@ -266,24 +278,20 @@ function loadMemberData() {
                 html += '<td class="text-center text-muted">' + no++ + '</td>';
                 html += '<td><div class="font-weight-bold" style="color:#d1d1d1; font-size: 0.9rem;">' + mrName + '</div></td>';
                 html += '<td class="text-center"><span class="text-value-main">' + target + '</span></td>';
-                
-                html += '<td class="text-center col-clickable" onclick="showDetailMember(\'' + mrName + '\')" title="Klik untuk lihat detail member">';
-                html += '   <span class="text-value-main">' + realisasi + '</span></td>';
-                
+                html += '<td class="text-center col-clickable" onclick="showDetailMember(\'' + mrName + '\')" title="Klik untuk lihat detail member"><span class="text-value-main">' + realisasi + '</span></td>';
                 html += '<td class="text-center text-muted"><span style="font-size: 1rem;">' + target_pb + '</span></td>';
                 html += '<td class="text-center font-weight-bold"><span class="text-info" style="font-size: 1.1rem;">' + jml_pb + '</span></td>';
+                
+                // ELEMENT BARU YANG DI-RENDER KE TABEL:
+                html += '<td class="text-center text-light"><span style="font-size: 0.95rem;">' + jml_adt + '</span></td>';
+                html += '<td class="text-center text-light"><span style="font-size: 0.95rem;">' + jml_cod + '</span></td>';
+                html += '<td class="text-right text-light"><span style="font-size: 0.9rem;">Rp ' + formatRupiahAdt + '</span></td>';
+                html += '<td class="text-right text-light"><span style="font-size: 0.9rem;">Rp ' + formatRupiahCod + '</span></td>';
                 html += '<td class="text-right font-weight-bold"><span class="text-success" style="font-size: 1rem;">Rp ' + formatRupiah + '</span></td>';
                 
-                // KOLOM ACHIEV PB (Warna kuning/orange biar beda)
-                html += '<td>';
-                html += '  <div class="d-flex justify-content-between mb-1"><span class="percent-text text-warning">' + persen_pb + '%</span></div>';
-                html += '  <div class="progress-track" style="background-color: rgba(255,193,7,0.1);"><div class="progress-fill" style="width: ' + widthStylePb + '%; background: linear-gradient(90deg, #ff9966, #ffc107);"></div></div></td>';
-                
-                // KOLOM ACHIEV GET DIPINDAH KE SINI
-                html += '<td>';
-                html += '  <div class="d-flex justify-content-between mb-1"><span class="percent-text">' + persen + '%</span></div>';
-                html += '  <div class="progress-track"><div class="progress-fill ' + progressClass + '" style="width: ' + widthStyle + '%"></div></div></td>';
-                
+                // KOLOM ACHIEV PB & GET
+                html += '<td><div class="d-flex justify-content-between mb-1"><span class="percent-text text-warning">' + persen_pb + '%</span></div><div class="progress-track" style="background-color: rgba(255,193,7,0.1);"><div class="progress-fill" style="width: ' + widthStylePb + '%; background: linear-gradient(90deg, #ff9966, #ffc107);"></div></div></td>';
+                html += '<td><div class="d-flex justify-content-between mb-1"><span class="percent-text">' + persen + '%</span></div><div class="progress-track"><div class="progress-fill ' + progressClass + '" style="width: ' + widthStyle + '%"></div></div></td>';
                 html += '<td class="highlight-column text-center ' + harianClass + '"><span style="font-size:1.1rem">' + harianSign + harian + '</span></td>';
                 html += '</tr>';
             });
@@ -297,6 +305,8 @@ function loadMemberData() {
             var totPersenPb = totTargetPB > 0 ? Math.round((totJmlPB / totTargetPB) * 100) : (totJmlPB > 0 ? 100 : 0);
             var totWidthStylePb = totPersenPb > 100 ? 100 : totPersenPb;
 
+            var formatTotRupiahAdt = new Intl.NumberFormat('id-ID').format(totRupiahAdt);
+            var formatTotRupiahCod = new Intl.NumberFormat('id-ID').format(totRupiahCod);
             var formatTotRupiah = new Intl.NumberFormat('id-ID').format(totRupiah);
 
             $('#body_target_mr').html(html);
@@ -306,19 +316,18 @@ function loadMemberData() {
             footerHtml += '<td colspan="2" class="text-right text-white font-weight-bold" style="padding-right:20px;">TOTAL AREA</td>';
             footerHtml += '<td class="text-center text-white font-weight-bold" style="font-size:1.1rem;">' + totTarget + '</td>';
             footerHtml += '<td class="text-center text-white font-weight-bold" style="font-size:1.1rem;">' + totGet + '</td>';
-            
             footerHtml += '<td class="text-center text-muted font-weight-bold" style="font-size:1.1rem;">' + totTargetPB + '</td>';
             footerHtml += '<td class="text-center text-info font-weight-bold" style="font-size:1.1rem;">' + totJmlPB + '</td>';
+            
+            // FOOTER BARU
+            footerHtml += '<td class="text-center text-white font-weight-bold" style="font-size:1rem;">' + totJmlAdt + '</td>';
+            footerHtml += '<td class="text-center text-white font-weight-bold" style="font-size:1rem;">' + totJmlCod + '</td>';
+            footerHtml += '<td class="text-right text-white font-weight-bold" style="font-size:1rem;">Rp ' + formatTotRupiahAdt + '</td>';
+            footerHtml += '<td class="text-right text-white font-weight-bold" style="font-size:1rem;">Rp ' + formatTotRupiahCod + '</td>';
             footerHtml += '<td class="text-right text-success font-weight-bold" style="font-size:1.1rem;">Rp ' + formatTotRupiah + '</td>';
 
-            // FOOTER ACHIEV PB
-            footerHtml += '<td><div class="d-flex justify-content-between mb-1"><span class="percent-text text-warning">' + totPersenPb + '%</span></div>';
-            footerHtml += '<div class="progress-track" style="background-color: rgba(255,193,7,0.1);"><div class="progress-fill" style="width: ' + totWidthStylePb + '%; background: linear-gradient(90deg, #ff9966, #ffc107);"></div></div></td>';
-            
-            // FOOTER ACHIEV GET
-            footerHtml += '<td><div class="d-flex justify-content-between mb-1"><span class="percent-text text-white">' + totPersen + '%</span></div>';
-            footerHtml += '<div class="progress-track" style="background-color: #555;"><div class="progress-fill ' + totProgressClass + '" style="width: ' + totWidthStyle + '%"></div></div></td>';
-            
+            footerHtml += '<td><div class="d-flex justify-content-between mb-1"><span class="percent-text text-warning">' + totPersenPb + '%</span></div><div class="progress-track" style="background-color: rgba(255,193,7,0.1);"><div class="progress-fill" style="width: ' + totWidthStylePb + '%; background: linear-gradient(90deg, #ff9966, #ffc107);"></div></div></td>';
+            footerHtml += '<td><div class="d-flex justify-content-between mb-1"><span class="percent-text text-white">' + totPersen + '%</span></div><div class="progress-track" style="background-color: #555;"><div class="progress-fill ' + totProgressClass + '" style="width: ' + totWidthStyle + '%"></div></div></td>';
             footerHtml += '<td class="text-center text-success font-weight-bold" style="font-size:1.1rem;">+' + totHarian + '</td></tr>';
             
             $('#foot_target_mr').html(footerHtml);

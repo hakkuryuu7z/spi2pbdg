@@ -52,6 +52,8 @@ function bukaModalPbPending() {
     const ringkasanWrapper = $('#ringkasanBulanWrapper');
     const tbody = $('#bodyPbPending');
 
+    let grandTotalBayar = 0; // Siapkan variabel total
+
     ringkasanWrapper.empty();
     tbody.empty();
 
@@ -72,6 +74,9 @@ function bukaModalPbPending() {
     if (data.detail.length > 0) {
         let html = '';
         data.detail.forEach((item, index) => {
+            // Tambahkan nilai ke grand total
+            grandTotalBayar += parseFloat(item.totalbayar) || 0;
+
             html += `
                 <tr>
                     <td class="text-center">${index + 1}</td>
@@ -93,6 +98,9 @@ function bukaModalPbPending() {
     } else {
         tbody.html('<tr><td colspan="8" class="text-center text-muted">Tidak ada detail PB Pending.</td></tr>');
     }
+
+    // Update text Grand Total di footer modal
+    $('#grandTotalAdt').text(formatRupiah(grandTotalBayar));
 
     // Tampilkan Modal
     $('#modalPbPendingAdt').modal('show');
@@ -141,6 +149,8 @@ function bukaModalPbPendingDikirim() {
     const ringkasanWrapper = $('#ringkasanBulanDikirimWrapper');
     const tbody = $('#bodyPbPendingDikirim');
 
+    let grandTotalBayar = 0; // Siapkan variabel total
+
     ringkasanWrapper.empty();
     tbody.empty();
 
@@ -161,6 +171,9 @@ function bukaModalPbPendingDikirim() {
     if (data.detail.length > 0) {
         let html = '';
         data.detail.forEach((item, index) => {
+            // Tambahkan nilai ke grand total
+            grandTotalBayar += parseFloat(item.totalbayar) || 0;
+
             html += `
                 <tr>
                     <td class="text-center">${index + 1}</td>
@@ -182,6 +195,9 @@ function bukaModalPbPendingDikirim() {
     } else {
         tbody.html('<tr><td colspan="8" class="text-center text-muted">Tidak ada detail PB Dikirim Pending.</td></tr>');
     }
+
+    // Update text Grand Total di footer modal
+    $('#grandTotalDikirim').text(formatRupiah(grandTotalBayar));
 
     $('#modalPbPendingDikirim').modal('show');
 }
