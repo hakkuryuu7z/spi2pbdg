@@ -399,6 +399,10 @@
                     <label class="text-white mr-2">Sampai:</label>
                     <input type="month" id="sl_end_date" class="form-control form-control-sm mr-2" value="<?php echo date('Y-m'); ?>">
                     <button type="button" class="btn btn-warning btn-sm font-weight-bold" onclick="fetchServiceLevelSupplier()"><i class="fas fa-search"></i> Tampilkan</button>
+
+                    <button type="button" class="btn btn-success btn-sm font-weight-bold ml-2" onclick="exportExcelSL()">
+                        <i class="fas fa-file-excel mr-1"></i> Export Excel
+                    </button>
                 </div>
             </div>
             <div class="card-body p-0">

@@ -349,6 +349,46 @@ function lihatDetail(nomorPb) {
             if (response.status === 'success' && response.data.length > 0) {
                 const header = response.data[0];
                 
+                // ==========================================
+                // --- LOGIKA HITUNG TOTAL DURASI PICKING ---
+                // ==========================================
+                let globalMulai = null;
+                let globalSelesai = null;
+
+                response.data.forEach(item => {
+                    // Cari waktu paling awal (Mulai)
+                    if (item.mulai_pick) {
+                        let pickDate = new Date(item.mulai_pick.replace(' ', 'T')); // Replace spasi ke T biar support semua browser
+                        if (!globalMulai || pickDate < globalMulai) globalMulai = pickDate;
+                    }
+                    // Cari waktu paling akhir (Selesai)
+                    if (item.selesai_pick) {
+                        let closeDate = new Date(item.selesai_pick.replace(' ', 'T'));
+                        if (!globalSelesai || closeDate > globalSelesai) globalSelesai = closeDate;
+                    }
+                });
+
+                let durasiText = "-";
+                if (globalMulai && globalSelesai) {
+                    let diffMs = globalSelesai - globalMulai;
+                    let diffMenit = Math.floor(diffMs / 60000); // Convert miliseconds ke menit
+                    
+                    // Format jam:menit untuk visual
+                   let formatDateTime = (d) => {
+    let day = d.getDate().toString().padStart(2, '0');
+    let month = (d.getMonth() + 1).toString().padStart(2, '0'); // Bulan dimulai dari 0, makanya +1
+    let year = d.getFullYear();
+    let hours = d.getHours().toString().padStart(2, '0');
+    let minutes = d.getMinutes().toString().padStart(2, '0');
+    return `${day}-${month}-${year} ${hours}:${minutes}`;
+};
+
+durasiText = `${diffMenit} Menit (${formatDateTime(globalMulai)} s/d ${formatDateTime(globalSelesai)})`;
+                } else if (globalMulai) {
+                    durasiText = "Sedang diproses..."; // Kalau ada mulai_pick tapi belum ada selesai_pick
+                }
+                // ==========================================
+                
                 // Bagian Informasi Header (Atas Tabel)
                 let contentHtml = `
                     <div class="row mb-3">
@@ -359,7 +399,8 @@ function lihatDetail(nomorPb) {
                         </div>
                         <div class="col-md-6 text-md-right">
                             <strong>No. Transaksi:</strong> <span>${header.notrans || 'N/A'}</span><br>
-                            <strong>Tgl. Transaksi:</strong> <span>${header.tgltrans || 'N/A'}</span>
+                            <strong>Tgl. Transaksi:</strong> <span>${header.tgltrans || 'N/A'}</span><br>
+                            <strong>Durasi Picking:</strong> <span class="badge px-2 py-1 mt-1" style="font-size: 14px; background-color: rgba(23, 162, 184, 0.1); color: #17a2b8; border: 1px solid #17a2b8;">${durasiText}</span>
                         </div>
                     </div><hr>
                     
@@ -368,7 +409,8 @@ function lihatDetail(nomorPb) {
                         <table class="table table-sm table-bordered">
                             <thead class="thead-dark">
                                 <tr>
-                                    <th width="5%">No</th> <th>PLU</th>
+                                    <th width="5%">No</th> 
+                                    <th>PLU</th>
                                     <th>Nama Produk</th>
                                     <th class="text-right">Qty Order</th>
                                     <th class="text-right">Qty Real</th>
@@ -377,12 +419,12 @@ function lihatDetail(nomorPb) {
                             </thead>
                             <tbody>`;
                 
-                // Looping Data Barang
-                // Tambahkan parameter 'index' di sini
+                // Looping Data Barang (Kolom tabel kembali seperti semula)
                 response.data.forEach((item, index) => {
                     contentHtml += `
                         <tr>
-                            <td>${index + 1}</td> <td>${item.plu || 'N/A'}</td>
+                            <td>${index + 1}</td> 
+                            <td>${item.plu || 'N/A'}</td>
                             <td>${item.nama_produk || 'N/A'}</td>
                             <td class="text-right">${item.qty_order || 0}</td>
                             <td class="text-right">${item.qty_real || 0}</td>
@@ -635,7 +677,7 @@ $(document).ready(function() {
             if(response.status === 'success' && response.data.length > 0) {
                 let html = '';
                 response.data.forEach(item => {
-                    // Logic Warna Badge
+                    // Logic Warna Badge Status
                     let badgeClass = 'badge-secondary';
                     let statusUpper = (item.status || '').toUpperCase();
                     if (statusUpper.includes('SIAP')) badgeClass = 'badge-warning';
@@ -648,6 +690,38 @@ $(document).ready(function() {
                     let splitPb = rawPb.split('/');
                     let mainPb = splitPb[0]; 
                     let subPb = splitPb.length > 1 ? '/' + splitPb.slice(1).join('/') : ''; 
+
+                    // ==========================================
+                    // --- HITUNG DURASI PICKING PER TRANSAKSI ---
+                    // ==========================================
+                    let durasiBadgeHtml = ''; 
+                    
+                    if (item.mulai_pick && item.selesai_pick) {
+                        let globalMulai = new Date(item.mulai_pick.replace(' ', 'T'));
+                        let globalSelesai = new Date(item.selesai_pick.replace(' ', 'T'));
+                        
+                        let diffMs = globalSelesai - globalMulai;
+                        let diffMenit = Math.floor(diffMs / 60000); 
+
+                        let formatDateTime = (d) => {
+                            let day = d.getDate().toString().padStart(2, '0');
+                            let month = (d.getMonth() + 1).toString().padStart(2, '0'); 
+                            let year = d.getFullYear();
+                            let hours = d.getHours().toString().padStart(2, '0');
+                            let minutes = d.getMinutes().toString().padStart(2, '0');
+                            return `${day}-${month}-${year} ${hours}:${minutes}`;
+                        };
+                        
+                        let durasiText = `${diffMenit} Menit (${formatDateTime(globalMulai)} s/d ${formatDateTime(globalSelesai)})`;
+                        
+                        // Buat Badge transparan yang warnanya seger
+                        durasiBadgeHtml = `<div class="mt-2"><span class="badge px-2 py-1" style="font-size: 11px; background-color: rgba(23, 162, 184, 0.1); color: #17a2b8; border: 1px solid #17a2b8;">
+                            <i class="far fa-clock mr-1"></i> ${durasiText}
+                        </span></div>`;
+                    } else if (item.mulai_pick) {
+                        durasiBadgeHtml = `<div class="mt-2"><span class="badge px-2 py-1 text-muted" style="font-size: 11px; border: 1px dashed #6c757d;">Sedang diproses...</span></div>`;
+                    }
+                    // ==========================================
 
                     // --- RENDER HTML RESPONSIF (BOOTSTRAP GRID) ---
                     html += `
@@ -672,11 +746,15 @@ $(document).ready(function() {
                                 <div class="text-muted small text-truncate" style="max-width: 150px;">${subPb}</div>
                             </div>
 
-                            <div class="col-4 col-md-4 text-right">
-                                <span class="badge ${badgeClass} mb-2 d-block d-md-inline-block">${item.status}</span>
-                                <button class="btn btn-sm btn-outline-info rounded-circle" onclick="lihatDetail('${item.obi_nopb}')" style="width: 32px; height: 32px; padding: 0; line-height: 30px;">
-                                    <i class="fas fa-chevron-right"></i>
-                                </button>
+                            <div class="col-4 col-md-4 text-right d-flex flex-column align-items-end justify-content-center">
+                                <div>
+                                    <span class="badge ${badgeClass} mb-2 d-inline-block">${item.status}</span>
+                                    <button class="btn btn-sm btn-outline-info rounded-circle ml-2" onclick="lihatDetail('${item.obi_nopb}')" style="width: 32px; height: 32px; padding: 0; line-height: 30px;">
+                                        <i class="fas fa-chevron-right"></i>
+                                    </button>
+                                </div>
+                                <!-- TAMPILIN BADGE WAKTU DI BAWAH STATUS -->
+                                ${durasiBadgeHtml}
                             </div>
 
                         </div>

@@ -130,6 +130,8 @@ include "api_akses_all.php";
     <script src="dist/js/jquery.dataTables.min.js"></script>
     <script src="dist/js/dataTables.bootstrap4.min.js"></script>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- Library untuk Export Table ke Excel -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
     <script>
         function bukaPresentasi() {
             // 1. Ambil filter utama

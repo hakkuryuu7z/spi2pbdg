@@ -29,18 +29,14 @@ $sql = "
         d.obi_prdcd AS plu,
         d.obi_qtyrealisasi AS qty_real,
         d.obi_qtyorder AS qty_order,
-        
-        -- --- PENAMBAHAN KOLOM BARU (PICKER) ---
         d.obi_picker, 
-        -- --------------------------------------
-
+        MIN(d.obi_pick_dt) AS mulai_pick,
+        MAX(d.obi_close_dt) AS selesai_pick,
         h.obi_tipebayar AS tipebayar,
         h.obi_kdekspedisi AS ekspedisi,
-        
         sum(total) AS ttlorder,
         spi.dsp_totaldsp AS realorder, 
         h.obi_realdiskon,
-
         sum(k.ongkir) AS ongkir
 
     FROM 

@@ -22,7 +22,7 @@ tbtr_slp
 where 
 slp_flag is null
 order by 
-alamat
+slp_id desc
 ;";
 
     $result = pg_query($conn, $sql);

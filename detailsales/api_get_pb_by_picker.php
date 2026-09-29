@@ -34,7 +34,9 @@ $sql = "
             WHEN h.obi_recid = '6' THEN 'Selesai'
             WHEN h.obi_recid LIKE 'B%' THEN 'Batal'
             ELSE h.obi_recid
-        END AS status
+        END AS status,
+        MIN(d.obi_pick_dt) as mulai_pick,
+        MAX(d.obi_close_dt) as selesai_pick
     FROM
         tbtr_obi_h AS h
     JOIN
@@ -46,16 +48,16 @@ $sql = "
 ";
 
 // --- LOGIKA UTAMA PERBAIKAN ---
-// Cek apakah user mencari 'BELUM ADA PICKER' atau data kosong
 if ($picker === 'BELUM ADA PICKER' || empty($picker)) {
-    // Jika iya, cari yang NULL atau string kosong di database
     $sql .= " AND (d.obi_picker IS NULL OR d.obi_picker = '') ";
-    // Note: Kita TIDAK menambahkan $picker ke $params karena tidak pakai $3
 } else {
-    // Jika ada nama picker spesifik (misal: 'BUDI')
     $sql .= " AND d.obi_picker = $3 ";
-    $params[] = $picker; // Masukkan nama picker sebagai parameter ke-3
+    $params[] = $picker;
 }
+
+// --- TAMBAHIN BARIS GROUP BY INI WAJIB! ---
+$sql .= " GROUP BY h.obi_nopb, h.obi_notrans, h.obi_tgltrans, c.cus_namamember, h.obi_recid ";
+// -----------------------------------------
 
 $sql .= " ORDER BY h.obi_notrans DESC";
 

@@ -16,6 +16,45 @@
         fetchSalesProduk();
         fetchServiceLevelSupplier();
     });
+ // --- FUNGSI EXPORT EXCEL SERVICE LEVEL SUPPLIER (UPDATED FULL DATA) ---
+function exportExcelSL() {
+    // 1. Ambil instance DataTables dan simpan limit pagination saat ini (15)
+    let tableAPI = $('#tabelServiceLevel').DataTable();
+    let currentPageLength = tableAPI.page.len(); 
+
+    // 2. Tampilkan SEMUA data di tabel sementara (-1 artinya tampilkan semua)
+    tableAPI.page.len(-1).draw('page');
+
+    // 3. Proses Export (Sekarang semua baris udah ngerender di HTML)
+    let tabel = document.getElementById("tabelServiceLevel");
+    let sheet = XLSX.utils.table_to_sheet(tabel, { raw: true });
+    
+    // Setting lebar kolom biar gak mepet
+    sheet['!cols'] = [
+        { wch: 5 },   // NO
+        { wch: 10 },  // KODE
+        { wch: 45 },  // NAMA SUPPLIER
+        { wch: 15 }, { wch: 15 }, { wch: 10 },
+        { wch: 15 }, { wch: 15 }, { wch: 10 },
+        { wch: 15 }, { wch: 15 }, { wch: 10 },
+        { wch: 15 }, { wch: 15 }, { wch: 10 },
+        { wch: 15 }, { wch: 15 }, { wch: 10 },
+        { wch: 15 }, { wch: 15 }, { wch: 10 }
+    ];
+
+    let workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, sheet, "Data SL Supplier");
+    
+    let startDate = document.getElementById('sl_start_date').value;
+    let endDate = document.getElementById('sl_end_date').value;
+    let namaFile = `SL_Supplier_${startDate}_sd_${endDate}.xlsx`;
+    
+    // 4. Download file
+    XLSX.writeFile(workbook, namaFile);
+
+    // 5. Balikin lagi tampilan tabel ke 15 baris per halaman
+    tableAPI.page.len(currentPageLength).draw('page');
+}
     // --- FUNGSI UNTUK TABEL SERVICE LEVEL SUPPLIER DINAMIS ---
 function fetchServiceLevelSupplier() {
     let startDate = document.getElementById('sl_start_date').value;
