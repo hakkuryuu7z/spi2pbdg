@@ -231,6 +231,11 @@ label.form-label {
     background-color: #334155;
 }
 
+/* Penanganan Modal Bertumpuk (Nested Modal) - Ditangani secara dinamis via script.js */
+.modal {
+    background-color: transparent;
+}
+
 /* --- CUSTOM MODAL DARK PREMIUM --- */
 .modal-dark-premium .modal-content {
     background-color: #1e1e2d; /* Warna background gelap tapi tidak hitam pekat */

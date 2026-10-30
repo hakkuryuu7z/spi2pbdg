@@ -8,6 +8,19 @@
 
 // Variable Global untuk simpan cache data pending
 let globalPendingData = null;
+// Variable Global untuk antrean alert modal pertama kali
+let isAutoAlertActive = false;
+let autoAlertQueue = [];
+
+function queueAutoAlert(showFn) {
+    if (isAutoAlertActive || $('.modal.show, .modal:visible').length > 0) {
+        autoAlertQueue.push(showFn);
+    } else {
+        isAutoAlertActive = true;
+        showFn();
+    }
+}
+
 
 /**
  * Fungsi Fetch Data PB Pending ADT (Alert & Card)
@@ -31,8 +44,8 @@ function checkPbPendingAdt() {
                     // Tandai bahwa alert sudah pernah muncul
                     sessionStorage.setItem('alert_pb_pending_shown', 'true');
                     
-                    // Tampilkan Modal secara otomatis pertama kali
-                    bukaModalPbPending();
+                    // Tampilkan Modal secara otomatis pertama kali (via antrean aman)
+                    queueAutoAlert(bukaModalPbPending);
                 }
             }
         },
@@ -129,7 +142,7 @@ function checkPbPendingDikirim() {
                 const alertDikirimShown = sessionStorage.getItem('alert_pb_dikirim_shown');
                 if (!alertDikirimShown && response.total_pending > 0) {
                     sessionStorage.setItem('alert_pb_dikirim_shown', 'true');
-                    bukaModalPbPendingDikirim();
+                    queueAutoAlert(bukaModalPbPendingDikirim);
                 }
             }
         },
@@ -296,6 +309,315 @@ function lihatSalesPerPb() {
 }
 
 /**
+ * Helper badge status transaksi
+ */
+function getStatusBadge(status) {
+    const s = String(status || '').toUpperCase();
+    if (s.includes('SELESAI')) return '<span class="badge badge-success px-2 py-1">' + (status || 'SELESAI') + '</span>';
+    if (s.includes('BATAL')) return '<span class="badge badge-secondary px-2 py-1">' + (status || 'BATAL') + '</span>';
+    if (s.includes('STRUK')) return '<span class="badge badge-info px-2 py-1">' + (status || 'SIAP STRUK') + '</span>';
+    if (s.includes('BAYAR')) return '<span class="badge badge-danger px-2 py-1">' + (status || 'KONFIRMASI BAYAR') + '</span>';
+    if (s.includes('PACKING')) return '<span class="badge badge-warning text-dark px-2 py-1">' + (status || 'SIAP PACKING') + '</span>';
+    if (s.includes('PICKING')) return '<span class="badge badge-primary px-2 py-1">' + (status || 'SIAP PICKING') + '</span>';
+    if (s.includes('SEND')) return '<span class="badge badge-info px-2 py-1">' + (status || 'SIAP SEND HH') + '</span>';
+    return '<span class="badge badge-light px-2 py-1">' + (status || '-') + '</span>';
+}
+
+// Variables Global untuk Modal PB ADT, PB Kirim, dan PB Ongkir
+let globalPbAdtModalData = [];
+let globalPbKirimModalData = [];
+let globalPbOngkirModalData = [];
+
+/**
+ * Menampilkan Modal Daftar PB ADT
+ */
+function bukaModalPbAdt() {
+    let tglMulai = $('#filterTanggalMulai').val();
+    let tglSelesai = $('#filterTanggalSelesai').val();
+    const today = new Date().toISOString().split('T')[0];
+
+    if (!tglMulai && !tglSelesai) {
+        tglMulai = today;
+        tglSelesai = today;
+    } else if (!tglMulai) {
+        tglMulai = tglSelesai;
+    } else if (!tglSelesai) {
+        tglSelesai = tglMulai;
+    }
+
+    $('#periodePbAdtModal').text(`Periode: ${tglMulai} s/d ${tglSelesai}`);
+    $('#searchPbAdtModal').val('');
+    $('#modalPbAdtList').modal('show');
+    $('#loadingPbAdtModal').show();
+    $('#tabelPbAdtModal').hide();
+
+    $.ajax({
+        url: 'detailsales/api_get_pb_adt_list.php',
+        type: 'GET',
+        dataType: 'json',
+        data: {
+            tanggal_mulai: tglMulai,
+            tanggal_selesai: tglSelesai
+        },
+        success: function(response) {
+            $('#loadingPbAdtModal').hide();
+            $('#tabelPbAdtModal').show();
+
+            globalPbAdtModalData = (response.status === 'success' && response.data) ? response.data : [];
+            renderTablePbAdtModal(globalPbAdtModalData);
+        },
+        error: function() {
+            $('#loadingPbAdtModal').hide();
+            $('#tabelPbAdtModal').show();
+            $('#bodyPbAdtModal').html('<tr><td colspan="9" class="text-center text-danger">Gagal memuat data PB ADT.</td></tr>');
+            $('#summaryCountPbAdt').text('0 PB');
+            $('#grandTotalPbAdt').text('Rp 0');
+        }
+    });
+}
+
+function renderTablePbAdtModal(dataList) {
+    const tbody = $('#bodyPbAdtModal');
+    tbody.empty();
+
+    if (!dataList || dataList.length === 0) {
+        tbody.html('<tr><td colspan="9" class="text-center text-muted py-3">Tidak ada data PB ADT pada periode ini.</td></tr>');
+        $('#summaryCountPbAdt').text('0 PB');
+        $('#grandTotalPbAdt').text('Rp 0');
+        return;
+    }
+
+    let html = '';
+    let grandTotalBayar = 0;
+
+    dataList.forEach((item, index) => {
+        const totalBayar = parseFloat(item.totalbayar) || 0;
+        grandTotalBayar += totalBayar;
+
+        html += `
+            <tr>
+                <td class="text-center align-middle">${index + 1}</td>
+                <td class="text-center align-middle">${item.tgl_pb || '-'}</td>
+                <td class="font-weight-bold text-info align-middle">${item.obi_nopb || '-'}</td>
+                <td class="text-center align-middle">${item.obi_notrans || '-'}</td>
+                <td class="text-center align-middle">${item.obi_kdmember || '-'}</td>
+                <td class="align-middle">${item.cus_namamember || '-'}</td>
+                <td class="text-center align-middle">${getStatusBadge(item.status)}</td>
+                <td class="text-right font-weight-bold text-success align-middle">${formatRupiah(totalBayar)}</td>
+                <td class="text-center align-middle">
+                    <button class="btn btn-sm btn-outline-info" onclick="lihatDetail('${item.obi_nopb}')">
+                        <i class="fas fa-eye"></i> Detail
+                    </button>
+                </td>
+            </tr>
+        `;
+    });
+
+    tbody.html(html);
+    $('#summaryCountPbAdt').text(dataList.length + ' PB');
+    $('#grandTotalPbAdt').text(formatRupiah(grandTotalBayar));
+}
+
+/**
+ * Menampilkan Modal Daftar PB Kirim (Non-ADT)
+ */
+function bukaModalPbKirim() {
+    let tglMulai = $('#filterTanggalMulai').val();
+    let tglSelesai = $('#filterTanggalSelesai').val();
+    const today = new Date().toISOString().split('T')[0];
+
+    if (!tglMulai && !tglSelesai) {
+        tglMulai = today;
+        tglSelesai = today;
+    } else if (!tglMulai) {
+        tglMulai = tglSelesai;
+    } else if (!tglSelesai) {
+        tglSelesai = tglMulai;
+    }
+
+    $('#periodePbKirimModal').text(`Periode: ${tglMulai} s/d ${tglSelesai}`);
+    $('#searchPbKirimModal').val('');
+    $('#modalPbKirimList').modal('show');
+    $('#loadingPbKirimModal').show();
+    $('#tabelPbKirimModal').hide();
+
+    $.ajax({
+        url: 'detailsales/api_get_pb_kirim_list.php',
+        type: 'GET',
+        dataType: 'json',
+        data: {
+            tanggal_mulai: tglMulai,
+            tanggal_selesai: tglSelesai
+        },
+        success: function(response) {
+            $('#loadingPbKirimModal').hide();
+            $('#tabelPbKirimModal').show();
+
+            globalPbKirimModalData = (response.status === 'success' && response.data) ? response.data : [];
+            renderTablePbKirimModal(globalPbKirimModalData);
+        },
+        error: function() {
+            $('#loadingPbKirimModal').hide();
+            $('#tabelPbKirimModal').show();
+            $('#bodyPbKirimModal').html('<tr><td colspan="11" class="text-center text-danger">Gagal memuat data PB Kirim.</td></tr>');
+            $('#summaryCountPbKirim').text('0 PB');
+            $('#grandTotalPbKirim').text('Rp 0');
+        }
+    });
+}
+
+function renderTablePbKirimModal(dataList) {
+    const tbody = $('#bodyPbKirimModal');
+    tbody.empty();
+
+    if (!dataList || dataList.length === 0) {
+        tbody.html('<tr><td colspan="11" class="text-center text-muted py-3">Tidak ada data PB Kirim pada periode ini.</td></tr>');
+        $('#summaryCountPbKirim').text('0 PB');
+        $('#grandTotalPbKirim').text('Rp 0');
+        return;
+    }
+
+    let html = '';
+    let grandTotalBayar = 0;
+
+    dataList.forEach((item, index) => {
+        const totalBayar = parseFloat(item.totalbayar) || 0;
+        const ongkir = parseFloat(item.ongkir) || 0;
+        grandTotalBayar += totalBayar;
+
+        html += `
+            <tr>
+                <td class="text-center align-middle">${index + 1}</td>
+                <td class="text-center align-middle">${item.tgl_pb || '-'}</td>
+                <td class="font-weight-bold text-info align-middle">${item.obi_nopb || '-'}</td>
+                <td class="text-center align-middle">${item.obi_notrans || '-'}</td>
+                <td class="text-center align-middle">${item.obi_kdmember || '-'}</td>
+                <td class="align-middle">${item.cus_namamember || '-'}</td>
+                <td class="align-middle"><small class="text-light">${item.obi_kdekspedisi || '-'}</small></td>
+                <td class="text-center align-middle">${getStatusBadge(item.status)}</td>
+                <td class="text-right font-weight-bold text-warning align-middle">${formatRupiah(ongkir)}</td>
+                <td class="text-right font-weight-bold text-success align-middle">${formatRupiah(totalBayar)}</td>
+                <td class="text-center align-middle">
+                    <button class="btn btn-sm btn-outline-info" onclick="lihatDetail('${item.obi_nopb}')">
+                        <i class="fas fa-eye"></i> Detail
+                    </button>
+                </td>
+            </tr>
+        `;
+    });
+
+    tbody.html(html);
+    $('#summaryCountPbKirim').text(dataList.length + ' PB');
+    $('#grandTotalPbKirim').text(formatRupiah(grandTotalBayar));
+}
+
+/**
+ * Menampilkan Modal Daftar PB Ongkir > 0
+ */
+function bukaModalPbOngkir() {
+    let tglMulai = $('#filterTanggalMulai').val();
+    let tglSelesai = $('#filterTanggalSelesai').val();
+    const today = new Date().toISOString().split('T')[0];
+
+    if (!tglMulai && !tglSelesai) {
+        tglMulai = today;
+        tglSelesai = today;
+    } else if (!tglMulai) {
+        tglMulai = tglSelesai;
+    } else if (!tglSelesai) {
+        tglSelesai = tglMulai;
+    }
+
+    $('#periodePbOngkirModal').text(`Periode: ${tglMulai} s/d ${tglSelesai}`);
+    $('#searchPbOngkirModal').val('');
+    $('#modalPbOngkirList').modal('show');
+    $('#loadingPbOngkirModal').show();
+    $('#tabelPbOngkirModal').hide();
+
+    $.ajax({
+        url: 'detailsales/api_get_pb_ongkir_list.php',
+        type: 'GET',
+        dataType: 'json',
+        data: {
+            tanggal_mulai: tglMulai,
+            tanggal_selesai: tglSelesai
+        },
+        success: function(response) {
+            $('#loadingPbOngkirModal').hide();
+            $('#tabelPbOngkirModal').show();
+
+            globalPbOngkirModalData = (response.status === 'success' && response.data) ? response.data : [];
+            renderTablePbOngkirModal(globalPbOngkirModalData);
+        },
+        error: function() {
+            $('#loadingPbOngkirModal').hide();
+            $('#tabelPbOngkirModal').show();
+            $('#bodyPbOngkirModal').html('<tr><td colspan="11" class="text-center text-danger">Gagal memuat data PB Ongkir.</td></tr>');
+            $('#summaryCountPbOngkir').text('0 PB');
+            $('#summaryNominalOngkir').text('Rp 0');
+            $('#grandTotalPbOngkir').text('Rp 0');
+        }
+    });
+}
+
+function renderTablePbOngkirModal(dataList) {
+    const tbody = $('#bodyPbOngkirModal');
+    tbody.empty();
+
+    if (!dataList || dataList.length === 0) {
+        tbody.html('<tr><td colspan="11" class="text-center text-muted py-3">Tidak ada data PB dengan Ongkir > 0 pada periode ini.</td></tr>');
+        $('#summaryCountPbOngkir').text('0 PB');
+        $('#summaryNominalOngkir').text('Rp 0');
+        $('#grandTotalPbOngkir').text('Rp 0');
+        return;
+    }
+
+    let html = '';
+    let grandTotalBayar = 0;
+    let grandTotalOngkir = 0;
+
+    dataList.forEach((item, index) => {
+        const totalBayar = parseFloat(item.totalbayar) || 0;
+        const ongkir = parseFloat(item.ongkir) || 0;
+        grandTotalBayar += totalBayar;
+        grandTotalOngkir += ongkir;
+
+        html += `
+            <tr>
+                <td class="text-center align-middle">${index + 1}</td>
+                <td class="text-center align-middle">${item.tgl_pb || '-'}</td>
+                <td class="font-weight-bold text-info align-middle">${item.obi_nopb || '-'}</td>
+                <td class="text-center align-middle">${item.obi_notrans || '-'}</td>
+                <td class="text-center align-middle">${item.obi_kdmember || '-'}</td>
+                <td class="align-middle">${item.cus_namamember || '-'}</td>
+                <td class="align-middle"><small class="text-light">${item.obi_kdekspedisi || '-'}</small></td>
+                <td class="text-center align-middle">${getStatusBadge(item.status)}</td>
+                <td class="text-right font-weight-bold text-danger align-middle">${formatRupiah(ongkir)}</td>
+                <td class="text-right font-weight-bold text-success align-middle">${formatRupiah(totalBayar)}</td>
+                <td class="text-center align-middle">
+                    <button class="btn btn-sm btn-outline-info" onclick="lihatDetail('${item.obi_nopb}')">
+                        <i class="fas fa-eye"></i> Detail
+                    </button>
+                </td>
+            </tr>
+        `;
+    });
+
+    tbody.html(html);
+    $('#summaryCountPbOngkir').text(dataList.length + ' PB');
+    $('#summaryNominalOngkir').text(formatRupiah(grandTotalOngkir));
+    $('#grandTotalPbOngkir').text(formatRupiah(grandTotalBayar));
+}
+
+// Bind to window to guarantee availability
+window.bukaModalPbAdt = bukaModalPbAdt;
+window.bukaModalPbKirim = bukaModalPbKirim;
+window.bukaModalPbOngkir = bukaModalPbOngkir;
+window.renderTablePbAdtModal = renderTablePbAdtModal;
+window.renderTablePbKirimModal = renderTablePbKirimModal;
+window.renderTablePbOngkirModal = renderTablePbOngkirModal;
+
+/**
  * Fungsi untuk Export Tabel HTML langsung ke file XLSX Asli menggunakan SheetJS
  */
 function exportTableToExcel(tableID, filename = '') {
@@ -349,6 +671,17 @@ function lihatDetail(nomorPb) {
             if (response.status === 'success' && response.data.length > 0) {
                 const header = response.data[0];
                 
+                // Helper format jam:menit untuk visual
+                let formatDateTime = (d, withSeconds = false) => {
+                    let day = d.getDate().toString().padStart(2, '0');
+                    let month = (d.getMonth() + 1).toString().padStart(2, '0'); // Bulan dimulai dari 0, makanya +1
+                    let year = d.getFullYear();
+                    let hours = d.getHours().toString().padStart(2, '0');
+                    let minutes = d.getMinutes().toString().padStart(2, '0');
+                    let secStr = withSeconds ? ':' + d.getSeconds().toString().padStart(2, '0') : '';
+                    return `${day}-${month}-${year} ${hours}:${minutes}${secStr}`;
+                };
+
                 // ==========================================
                 // --- LOGIKA HITUNG TOTAL DURASI PICKING ---
                 // ==========================================
@@ -359,33 +692,63 @@ function lihatDetail(nomorPb) {
                     // Cari waktu paling awal (Mulai)
                     if (item.mulai_pick) {
                         let pickDate = new Date(item.mulai_pick.replace(' ', 'T')); // Replace spasi ke T biar support semua browser
-                        if (!globalMulai || pickDate < globalMulai) globalMulai = pickDate;
+                        if (!isNaN(pickDate.getTime()) && (!globalMulai || pickDate < globalMulai)) globalMulai = pickDate;
                     }
                     // Cari waktu paling akhir (Selesai)
                     if (item.selesai_pick) {
                         let closeDate = new Date(item.selesai_pick.replace(' ', 'T'));
-                        if (!globalSelesai || closeDate > globalSelesai) globalSelesai = closeDate;
+                        if (!isNaN(closeDate.getTime()) && (!globalSelesai || closeDate > globalSelesai)) globalSelesai = closeDate;
                     }
                 });
 
                 let durasiText = "-";
                 if (globalMulai && globalSelesai) {
-                    let diffMs = globalSelesai - globalMulai;
+                    let diffMs = Math.max(0, globalSelesai - globalMulai);
                     let diffMenit = Math.floor(diffMs / 60000); // Convert miliseconds ke menit
-                    
-                    // Format jam:menit untuk visual
-                   let formatDateTime = (d) => {
-    let day = d.getDate().toString().padStart(2, '0');
-    let month = (d.getMonth() + 1).toString().padStart(2, '0'); // Bulan dimulai dari 0, makanya +1
-    let year = d.getFullYear();
-    let hours = d.getHours().toString().padStart(2, '0');
-    let minutes = d.getMinutes().toString().padStart(2, '0');
-    return `${day}-${month}-${year} ${hours}:${minutes}`;
-};
-
-durasiText = `${diffMenit} Menit (${formatDateTime(globalMulai)} s/d ${formatDateTime(globalSelesai)})`;
+                    durasiText = `${diffMenit} Menit (${formatDateTime(globalMulai)} s/d ${formatDateTime(globalSelesai)})`;
                 } else if (globalMulai) {
                     durasiText = "Sedang diproses..."; // Kalau ada mulai_pick tapi belum ada selesai_pick
+                }
+                // ==========================================
+
+                // ==========================================
+                // --- LOGIKA HITUNG TOTAL DURASI PACKING ---
+                // ==========================================
+                let globalMulaiPack = null;
+                let globalSelesaiPack = null;
+
+                response.data.forEach(item => {
+                    let scanDt = item.obi_scan_dt || item.mulai_pack;
+                    let closeScanDt = item.obi_closescan_dt || item.selesai_pack;
+
+                    // Cari waktu scan paling awal (Mulai Packing)
+                    if (scanDt && scanDt !== 'null' && typeof scanDt === 'string' && scanDt.trim() !== '') {
+                        let scanDate = new Date(scanDt.replace(' ', 'T'));
+                        if (!isNaN(scanDate.getTime()) && (!globalMulaiPack || scanDate < globalMulaiPack)) {
+                            globalMulaiPack = scanDate;
+                        }
+                    }
+                    // Cari waktu closescan paling akhir (Selesai Packing)
+                    if (closeScanDt && closeScanDt !== 'null' && typeof closeScanDt === 'string' && closeScanDt.trim() !== '') {
+                        let closeScanDate = new Date(closeScanDt.replace(' ', 'T'));
+                        if (!isNaN(closeScanDate.getTime()) && (!globalSelesaiPack || closeScanDate > globalSelesaiPack)) {
+                            globalSelesaiPack = closeScanDate;
+                        }
+                    }
+                });
+
+                let durasiPackingText = "-";
+                if (globalMulaiPack && globalSelesaiPack) {
+                    let diffMsPack = Math.max(0, globalSelesaiPack - globalMulaiPack);
+                    let diffMenitPack = Math.floor(diffMsPack / 60000);
+                    let diffDetikPack = Math.floor((diffMsPack % 60000) / 1000);
+                    let durasiPackLabel = diffMenitPack > 0 ? `${diffMenitPack} Menit` : `${diffDetikPack} Detik`;
+                    let useSec = diffMenitPack === 0;
+                    durasiPackingText = `${durasiPackLabel} (${formatDateTime(globalMulaiPack, useSec)} s/d ${formatDateTime(globalSelesaiPack, useSec)})`;
+                } else if (globalMulaiPack) {
+                    durasiPackingText = "Sedang diproses...";
+                } else if (globalSelesaiPack) {
+                    durasiPackingText = `Selesai (${formatDateTime(globalSelesaiPack)})`;
                 }
                 // ==========================================
                 
@@ -400,7 +763,12 @@ durasiText = `${diffMenit} Menit (${formatDateTime(globalMulai)} s/d ${formatDat
                         <div class="col-md-6 text-md-right">
                             <strong>No. Transaksi:</strong> <span>${header.notrans || 'N/A'}</span><br>
                             <strong>Tgl. Transaksi:</strong> <span>${header.tgltrans || 'N/A'}</span><br>
-                            <strong>Durasi Picking:</strong> <span class="badge px-2 py-1 mt-1" style="font-size: 14px; background-color: rgba(23, 162, 184, 0.1); color: #17a2b8; border: 1px solid #17a2b8;">${durasiText}</span>
+                            <div class="mt-1">
+                                <strong>Durasi Picking:</strong> <span class="badge px-2 py-1" style="font-size: 13px; background-color: rgba(23, 162, 184, 0.1); color: #17a2b8; border: 1px solid #17a2b8;">${durasiText}</span>
+                            </div>
+                            <div class="mt-1">
+                                <strong>Durasi Packing:</strong> <span class="badge px-2 py-1" style="font-size: 13px; background-color: rgba(40, 167, 69, 0.1); color: #28a745; border: 1px solid #28a745;">${durasiPackingText}</span>
+                            </div>
                         </div>
                     </div><hr>
                     
@@ -576,21 +944,49 @@ function lihatDetailAdt(bulan) {
 $(document).ready(function() {
 
     // ==========================================================
-    // --- FIX MODAL BERTUMPUK (MULTIPLE MODALS Z-INDEX) ---
+    // --- FIX MODAL BERTUMPUK (MULTIPLE MODALS Z-INDEX & BACKDROP) ---
     // ==========================================================
+    let modalStackCount = 0;
+
     $(document).on('show.bs.modal', '.modal', function () {
-        var zIndex = 1040 + (10 * $('.modal:visible').length);
-        $(this).css('z-index', zIndex);
-        setTimeout(function() {
-            $('.modal-backdrop').not('.modal-stack').css('z-index', zIndex - 1).addClass('modal-stack');
+        const visibleModals = $('.modal.show, .modal:visible').not(this).length;
+        if (visibleModals === 0) {
+            modalStackCount = 0;
+        }
+        modalStackCount++;
+
+        const modalZIndex = 1050 + (modalStackCount * 20);
+        const backdropZIndex = modalZIndex - 5;
+
+        this.style.setProperty('z-index', modalZIndex.toString(), 'important');
+
+        setTimeout(() => {
+            $('.modal-backdrop').not('.modal-stack').each(function() {
+                this.style.setProperty('z-index', backdropZIndex.toString(), 'important');
+                $(this).addClass('modal-stack');
+            });
         }, 0);
     });
 
     $(document).on('hidden.bs.modal', '.modal', function () {
-        // Mencegah halaman nge-freeze/gak bisa scroll pas modal atas ditutup
-        // sementara modal bawahnya masih terbuka
-        if ($('.modal:visible').length > 0) {
+        this.style.removeProperty('z-index');
+        const remaining = $('.modal.show, .modal:visible').length;
+        if (remaining === 0) {
+            modalStackCount = 0;
+        } else {
             $('body').addClass('modal-open');
+        }
+    });
+
+    // Jalankan alert berikutnya yang mengantre saat alert pertama ditutup
+    $(document).on('hidden.bs.modal', '#modalPbPendingAdt, #modalPbPendingDikirim', function() {
+        isAutoAlertActive = false;
+        if (autoAlertQueue.length > 0) {
+            const nextAlert = autoAlertQueue.shift();
+            setTimeout(() => {
+                isAutoAlertActive = true;
+                nextAlert();
+            }, 350);
         }
     });
 
@@ -1043,6 +1439,9 @@ $(document).ready(function() {
                 $('#countpo').text(response.stats.total_po || '0');
                 $('#totalmember').text(response.stats.totalmember || '0');
                 $('#totalmemberdouble').text(response.stats.doublemember || '0');
+                $('#total_pb_adt_card').text(Number(response.stats.total_pb_adt || 0).toLocaleString('id-ID'));
+                $('#total_pb_kirim_card').text(Number(response.stats.total_pb_kirim || 0).toLocaleString('id-ID'));
+                $('#total_pb_ongkir_card').text(Number(response.stats.total_pb_ongkir || 0).toLocaleString('id-ID'));
             }
             if (response.status_counts) {
                 const statusMap = {
@@ -1517,6 +1916,52 @@ $(document).ready(function() {
         }
     });
 
-    
+    // --- Event Listener Search Filter Modal PB ADT ---
+    $('#searchPbAdtModal').on('keyup', function() {
+        const q = $(this).val().toLowerCase().trim();
+        const filtered = globalPbAdtModalData.filter(item => {
+            return String(item.obi_nopb || '').toLowerCase().includes(q) ||
+                   String(item.obi_kdmember || '').toLowerCase().includes(q) ||
+                   String(item.cus_namamember || '').toLowerCase().includes(q) ||
+                   String(item.obi_notrans || '').toLowerCase().includes(q) ||
+                   String(item.status || '').toLowerCase().includes(q);
+        });
+        renderTablePbAdtModal(filtered);
+    });
+
+    // --- Event Listener Search Filter Modal PB Kirim ---
+    $('#searchPbKirimModal').on('keyup', function() {
+        const q = $(this).val().toLowerCase().trim();
+        const filtered = globalPbKirimModalData.filter(item => {
+            return String(item.obi_nopb || '').toLowerCase().includes(q) ||
+                   String(item.obi_kdmember || '').toLowerCase().includes(q) ||
+                   String(item.cus_namamember || '').toLowerCase().includes(q) ||
+                   String(item.obi_notrans || '').toLowerCase().includes(q) ||
+                   String(item.obi_kdekspedisi || '').toLowerCase().includes(q) ||
+                   String(item.status || '').toLowerCase().includes(q);
+        });
+        renderTablePbKirimModal(filtered);
+    });
+
+    // --- Event Listener Search Filter Modal PB Ongkir ---
+    $('#searchPbOngkirModal').on('keyup', function() {
+        const q = $(this).val().toLowerCase().trim();
+        const filtered = globalPbOngkirModalData.filter(item => {
+            return String(item.obi_nopb || '').toLowerCase().includes(q) ||
+                   String(item.obi_kdmember || '').toLowerCase().includes(q) ||
+                   String(item.cus_namamember || '').toLowerCase().includes(q) ||
+                   String(item.obi_notrans || '').toLowerCase().includes(q) ||
+                   String(item.obi_kdekspedisi || '').toLowerCase().includes(q) ||
+                   String(item.status || '').toLowerCase().includes(q);
+        });
+        renderTablePbOngkirModal(filtered);
+    });
+
+    // Fix scroll bar issue when multiple/nested modals are closed
+    $(document).on('hidden.bs.modal', '#detailPbModal', function() {
+        if ($('.modal.show').length > 0) {
+            $('body').addClass('modal-open');
+        }
+    });
 
 });

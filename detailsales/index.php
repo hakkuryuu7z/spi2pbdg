@@ -1,5 +1,6 @@
 <div class="row">
-    <div class="col-6 col-md-4 mb-3">
+    <!-- ROW 1: Sales Kasir & 3 Tipe PB Fulfillment -->
+    <div class="col-6 col-md-3 mb-3">
         <div class="card stat-card h-100">
             <div class="card-body d-flex align-items-center">
                 <div class="icon-circle bg-info mr-3">
@@ -13,7 +14,56 @@
         </div>
     </div>
 
-    <div id="reset-filter-card" class="col-6 col-md-2 mb-3  status-filter-card">
+    <!-- Card PB ADT -->
+    <div class="col-6 col-md-3 mb-3">
+        <div class="card stat-card h-100" style="cursor: pointer; transition: transform 0.2s;" onclick="bukaModalPbAdt()" onmouseover="this.style.transform='scale(1.03)'" onmouseout="this.style.transform='scale(1)'">
+            <div class="card-body d-flex align-items-center">
+                <div class="icon-circle mr-3 text-white" style="background-color: #20c997; box-shadow: 0 0 20px 2px rgba(32, 201, 151, 0.5);">
+                    <i class="fas fa-store fa-lg"></i>
+                </div>
+                <div>
+                    <div class="text-muted">PB ADT</div>
+                    <div class="h4 font-weight-bold" id="total_pb_adt_card">Memuat...</div>
+                    <small class="text-info"><i class="fas fa-hand-pointer"></i> Klik Rincian</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card PB Kirim (Non-ADT) -->
+    <div class="col-6 col-md-3 mb-3">
+        <div class="card stat-card h-100" style="cursor: pointer; transition: transform 0.2s;" onclick="bukaModalPbKirim()" onmouseover="this.style.transform='scale(1.03)'" onmouseout="this.style.transform='scale(1)'">
+            <div class="card-body d-flex align-items-center">
+                <div class="icon-circle bg-primary mr-3 text-white" style="box-shadow: 0 0 20px 2px rgba(0, 123, 255, 0.5);">
+                    <i class="fas fa-truck fa-lg"></i>
+                </div>
+                <div>
+                    <div class="text-muted">PB Kirim</div>
+                    <div class="h4 font-weight-bold" id="total_pb_kirim_card">Memuat...</div>
+                    <small class="text-primary"><i class="fas fa-hand-pointer"></i> Klik Rincian</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card PB Ongkir > 0 -->
+    <div class="col-6 col-md-3 mb-3">
+        <div class="card stat-card h-100" style="cursor: pointer; transition: transform 0.2s;" onclick="bukaModalPbOngkir()" onmouseover="this.style.transform='scale(1.03)'" onmouseout="this.style.transform='scale(1)'">
+            <div class="card-body d-flex align-items-center">
+                <div class="icon-circle bg-warning mr-3 text-white" style="box-shadow: 0 0 20px 2px rgba(255, 193, 7, 0.5);">
+                    <i class="fas fa-shipping-fast fa-lg"></i>
+                </div>
+                <div>
+                    <div class="text-muted">PB Ongkir > 0</div>
+                    <div class="h4 font-weight-bold" id="total_pb_ongkir_card">Memuat...</div>
+                    <small class="text-warning"><i class="fas fa-hand-pointer"></i> Klik Rincian</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ROW 2: Statistik PO & Member & Sales per PB -->
+    <div id="reset-filter-card" class="col-6 col-md-2 mb-3 status-filter-card">
         <div class="card stat-card h-100">
             <div class="card-body d-flex align-items-center">
                 <div class="icon-circle bg-success mr-3">
@@ -69,6 +119,22 @@
         </div>
     </div>
 
+    <div class="col-12 col-md-4 mb-3">
+        <div class="card stat-card h-100" style="cursor: pointer; transition: transform 0.2s;" onclick="lihatSalesPerPb()" onmouseover="this.style.transform='scale(1.03)'" onmouseout="this.style.transform='scale(1)'">
+            <div class="card-body d-flex align-items-center">
+                <div class="icon-circle bg-primary mr-3">
+                    <i class="fas fa-chart-line fa-lg"></i>
+                </div>
+                <div>
+                    <div class="text-muted">Sales per PB</div>
+                    <div class="h4 font-weight-bold" id="sales_perpb">Memuat...</div>
+                    <small class="text-info"><i class="fas fa-hand-pointer"></i> Klik untuk Detail MR</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ROW 3: Pipeline Status Operasional -->
     <div class="col-6 col-md-2 mb-3 status-filter-card">
         <div class="card stat-card h-100">
             <div class="card-body d-flex align-items-center">
@@ -153,7 +219,8 @@
         </div>
     </div>
 
-    <div class="col-6 col-md-2 mb-3 status-filter-card">
+    <!-- ROW 4: Batal & Alert Pending Cards -->
+    <div class="col-12 col-md-2 mb-3 status-filter-card">
         <div class="card stat-card h-100">
             <div class="card-body d-flex align-items-center">
                 <div class="icon-circle bg-secondary mr-3">
@@ -167,22 +234,8 @@
         </div>
     </div>
 
-    <div class="col-6 col-md-3 mb-3">
-        <div class="card stat-card h-100" style="cursor: pointer; transition: transform 0.2s;" onclick="lihatSalesPerPb()" onmouseover="this.style.transform='scale(1.03)'" onmouseout="this.style.transform='scale(1)'">
-            <div class="card-body d-flex align-items-center">
-                <div class="icon-circle bg-primary mr-3">
-                    <i class="fas fa-chart-line fa-lg"></i>
-                </div>
-                <div>
-                    <div class="text-muted">Sales per PB</div>
-                    <div class="h4 font-weight-bold" id="sales_perpb">Memuat...</div>
-                    <small class="text-info"><i class="fas fa-hand-pointer"></i> Klik untuk Detail MR</small>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-6 col-md-3 mb-3">
+    <!-- Card PB ADT Pending -->
+    <div class="col-6 col-md-5 mb-3">
         <div class="card stat-card h-100 bg-orange text-white" style="cursor: pointer; transition: transform 0.2s;" onclick="bukaModalPbPending()" onmouseover="this.style.transform='scale(1.03)'" onmouseout="this.style.transform='scale(1)'">
             <div class="card-body d-flex align-items-center">
                 <div class="icon-circle bg-danger mr-3 text-white">
@@ -198,7 +251,7 @@
     </div>
 
     <!-- Card PB Dikirim Pending -->
-    <div class="col-6 col-md-3 mb-3">
+    <div class="col-6 col-md-5 mb-3">
         <div class="card stat-card h-100 bg-purple text-white" style="cursor: pointer; transition: transform 0.2s;" onclick="bukaModalPbPendingDikirim()" onmouseover="this.style.transform='scale(1.03)'" onmouseout="this.style.transform='scale(1)'">
             <div class="card-body d-flex align-items-center">
                 <div class="icon-circle bg-primary mr-3 text-white">
@@ -241,7 +294,6 @@
     </div>
 </div>
 
-</div>
 <div class="row mt-4">
 
 
@@ -707,9 +759,191 @@
     </div>
 </div>
 
+<!-- Modal Detail PB ADT List -->
+<div class="modal fade" id="modalPbAdtList" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable" role="document">
+        <div class="modal-content shadow-lg" style="background-color: #1e1e2d; color: #fff; border: 1px solid #20c997;">
+            <div class="modal-header border-bottom border-secondary" style="background-color: #178a6a;">
+                <h5 class="modal-title font-weight-bold text-white">
+                    <i class="fas fa-store mr-2"></i>Daftar PB ADT (Ambil di Stock Point Indogrosir)
+                </h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body" style="background-color: #1e1e2d;">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+                    <h6 class="mb-2 mb-md-0 font-weight-bold text-light" id="periodePbAdtModal">Periode: -</h6>
+                    <div class="d-flex align-items-center">
+                        <input type="text" id="searchPbAdtModal" class="form-control form-control-sm mr-2" placeholder="Cari PB / Member..." style="max-width: 220px; background-color: #2b3a50; color: #fff; border: 1px solid #475569;">
+                        <button class="btn btn-success btn-sm shadow-sm text-nowrap" onclick="exportTableToExcel('tabelPbAdtModal', 'Detail_PB_ADT')">
+                            <i class="fas fa-file-excel mr-1"></i> Export Excel
+                        </button>
+                    </div>
+                </div>
+
+                <div id="loadingPbAdtModal" class="text-center py-4" style="display:none;">
+                    <div class="spinner-border text-teal" style="color: #20c997;" role="status"></div>
+                    <p class="mt-2 text-muted">Memuat data PB ADT...</p>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover table-dark mb-0" id="tabelPbAdtModal" style="background-color: #2a2e35;">
+                        <thead class="text-center" style="background-color: #1b1b29;">
+                            <tr>
+                                <th>No</th>
+                                <th>Tgl PB</th>
+                                <th>No. PB</th>
+                                <th>No. Trans</th>
+                                <th>Kode Member</th>
+                                <th>Nama Member</th>
+                                <th>Status</th>
+                                <th>Total Bayar</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bodyPbAdtModal">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer border-top border-secondary align-items-center">
+                <div class="mr-auto d-flex flex-wrap align-items-center">
+                    <span class="mr-3 text-white">Total PB: <strong id="summaryCountPbAdt" class="text-info font-weight-bold">0 PB</strong></span>
+                    <span class="text-white">Grand Total: <strong id="grandTotalPbAdt" class="text-warning font-weight-bold">Rp 0</strong></span>
+                </div>
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Tutup</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Detail PB Ongkir > 0 List -->
+<div class="modal fade" id="modalPbOngkirList" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable" role="document">
+        <div class="modal-content shadow-lg" style="background-color: #1e1e2d; color: #fff; border: 1px solid #ffc107;">
+            <div class="modal-header border-bottom border-secondary" style="background-color: #856404;">
+                <h5 class="modal-title font-weight-bold text-white">
+                    <i class="fas fa-shipping-fast mr-2"></i>Daftar PB dengan Ongkir (Ongkir > 0)
+                </h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body" style="background-color: #1e1e2d;">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+                    <h6 class="mb-2 mb-md-0 font-weight-bold text-light" id="periodePbOngkirModal">Periode: -</h6>
+                    <div class="d-flex align-items-center">
+                        <input type="text" id="searchPbOngkirModal" class="form-control form-control-sm mr-2" placeholder="Cari PB / Member..." style="max-width: 220px; background-color: #2b3a50; color: #fff; border: 1px solid #475569;">
+                        <button class="btn btn-success btn-sm shadow-sm text-nowrap" onclick="exportTableToExcel('tabelPbOngkirModal', 'Detail_PB_Ongkir')">
+                            <i class="fas fa-file-excel mr-1"></i> Export Excel
+                        </button>
+                    </div>
+                </div>
+
+                <div id="loadingPbOngkirModal" class="text-center py-4" style="display:none;">
+                    <div class="spinner-border text-warning" role="status"></div>
+                    <p class="mt-2 text-muted">Memuat data PB Ongkir...</p>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover table-dark mb-0" id="tabelPbOngkirModal" style="background-color: #2a2e35;">
+                        <thead class="text-center" style="background-color: #1b1b29;">
+                            <tr>
+                                <th>No</th>
+                                <th>Tgl PB</th>
+                                <th>No. PB</th>
+                                <th>No. Trans</th>
+                                <th>Kode Member</th>
+                                <th>Nama Member</th>
+                                <th>Ekspedisi</th>
+                                <th>Status</th>
+                                <th>Biaya Ongkir</th>
+                                <th>Total Bayar</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bodyPbOngkirModal">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer border-top border-secondary align-items-center">
+                <div class="mr-auto d-flex flex-wrap align-items-center">
+                    <span class="mr-3 text-white">Total PB: <strong id="summaryCountPbOngkir" class="text-info font-weight-bold">0 PB</strong></span>
+                    <span class="mr-3 text-white">Total Ongkir: <strong id="summaryNominalOngkir" class="text-danger font-weight-bold">Rp 0</strong></span>
+                    <span class="text-white">Grand Total: <strong id="grandTotalPbOngkir" class="text-warning font-weight-bold">Rp 0</strong></span>
+                </div>
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Tutup</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Detail PB Kirim (Non-ADT) List -->
+<div class="modal fade" id="modalPbKirimList" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable" role="document">
+        <div class="modal-content shadow-lg" style="background-color: #1e1e2d; color: #fff; border: 1px solid #007bff;">
+            <div class="modal-header border-bottom border-secondary" style="background-color: #0056b3;">
+                <h5 class="modal-title font-weight-bold text-white">
+                    <i class="fas fa-truck mr-2"></i>Daftar PB Kirim (Pengiriman Non-ADT)
+                </h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body" style="background-color: #1e1e2d;">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+                    <h6 class="mb-2 mb-md-0 font-weight-bold text-light" id="periodePbKirimModal">Periode: -</h6>
+                    <div class="d-flex align-items-center">
+                        <input type="text" id="searchPbKirimModal" class="form-control form-control-sm mr-2" placeholder="Cari PB / Member..." style="max-width: 220px; background-color: #2b3a50; color: #fff; border: 1px solid #475569;">
+                        <button class="btn btn-success btn-sm shadow-sm text-nowrap" onclick="exportTableToExcel('tabelPbKirimModal', 'Detail_PB_Kirim')">
+                            <i class="fas fa-file-excel mr-1"></i> Export Excel
+                        </button>
+                    </div>
+                </div>
+
+                <div id="loadingPbKirimModal" class="text-center py-4" style="display:none;">
+                    <div class="spinner-border text-primary" role="status"></div>
+                    <p class="mt-2 text-muted">Memuat data PB Kirim...</p>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover table-dark mb-0" id="tabelPbKirimModal" style="background-color: #2a2e35;">
+                        <thead class="text-center" style="background-color: #1b1b29;">
+                            <tr>
+                                <th>No</th>
+                                <th>Tgl PB</th>
+                                <th>No. PB</th>
+                                <th>No. Trans</th>
+                                <th>Kode Member</th>
+                                <th>Nama Member</th>
+                                <th>Ekspedisi</th>
+                                <th>Status</th>
+                                <th>Ongkir</th>
+                                <th>Total Bayar</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bodyPbKirimModal">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer border-top border-secondary align-items-center">
+                <div class="mr-auto d-flex flex-wrap align-items-center">
+                    <span class="mr-3 text-white">Total PB: <strong id="summaryCountPbKirim" class="text-info font-weight-bold">0 PB</strong></span>
+                    <span class="text-white">Grand Total: <strong id="grandTotalPbKirim" class="text-warning font-weight-bold">Rp 0</strong></span>
+                </div>
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Tutup</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script src="jquery/jquery-3.7.1.min.js"></script>
 <script src="plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
 
 <script src="dist/chart/apexcharts.js"></script>
 <script src="dist/js/xlsx.full.min.js"></script>
-<script src="detailsales/script.js"></script>
+<script src="detailsales/script.js?v=<?= time() ?>"></script>

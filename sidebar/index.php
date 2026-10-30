@@ -81,7 +81,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
           $gudang_open = in_array($current_page, $gudang_pages) ? 'menu-open' : '';
 
           // Grup Evaluasi
-          $evaluasi_pages = ['ongkir_vs_margin.php', 'report.php', 'performance_member.php'];
+          $evaluasi_pages = ['ongkir_vs_margin.php', 'report.php', 'performance_member.php', 'performa_gudang.php'];
           $evaluasi_active = in_array($current_page, $evaluasi_pages) ? 'active' : '';
           $evaluasi_open = in_array($current_page, $evaluasi_pages) ? 'menu-open' : '';
 
@@ -116,6 +116,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
           $lppvsplano_active = ($current_page == 'lppvsplano.php') ? 'active' : '';
           $sertim_barcode_active = ($current_page == 'sertim_barcode.php') ? 'active' : '';
           $performance_member = ($current_page == 'performance_member.php') ? 'active' : '';
+          $performa_gudang = ($current_page == 'performa_gudang.php') ? 'active' : '';
           $monitoring_po_active = ($current_page == 'monitoring_po.php') ? 'active' : '';
         ?>
 
@@ -237,6 +238,12 @@ $current_page = basename($_SERVER['PHP_SELF']);
                 <a href="#" data-url="report.php" class="nav-link confirm-link <?php echo $report_spi; ?>">
                   <i class="fas fa-chart-bar nav-icon"></i>
                   <p>Report SPI</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="#" data-url="performa_gudang.php" class="nav-link confirm-link <?php echo $performa_gudang; ?>">
+                  <i class="fas fa-chart-bar nav-icon"></i>
+                  <p>Performance Gudang</p>
                 </a>
               </li>
               <li class="nav-item">

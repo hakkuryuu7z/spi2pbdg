@@ -21,6 +21,7 @@ if (!$tgl_mulai || !$tgl_selesai) {
 // Query Dasar
 $sql_base = "
     SELECT
+        TO_CHAR(h.obi_tglpb, 'YYYY-MM-DD') AS tgl_pb,
         CASE
             WHEN h.obi_recid IS NULL THEN 'Siap Send HH'
             WHEN h.obi_recid = '1' THEN 'Siap Picking'
@@ -29,24 +30,33 @@ $sql_base = "
             WHEN h.obi_recid = '4' THEN 'Konfirmasi Pembayaran'
             WHEN h.obi_recid = '5' THEN 'Siap Struk'
             WHEN h.obi_recid = '6' THEN 'Selesai Struk'
-            WHEN h.obi_recid = 'B' THEN 'Transaksi Batal'
-            WHEN h.obi_recid = 'B1' THEN 'Transaksi Batal'
-            WHEN h.obi_recid = 'B2' THEN 'Transaksi Batal'
-            WHEN h.obi_recid = 'B3' THEN 'Transaksi Batal'
+            WHEN h.obi_recid LIKE 'B%' THEN 'Transaksi Batal'
             ELSE h.obi_recid
         END AS status,
         h.obi_kdmember,
         h.obi_nopb,
         c.cus_namamember,
-        h.obi_notrans
+        h.obi_notrans,
+        h.obi_kdekspedisi,
+        CASE 
+            WHEN spi.dsp_totaldsp IS NULL THEN COALESCE(k.total_bayar, 0)
+            ELSE spi.dsp_totaldsp
+        END AS totalbayar
     FROM
         tbtr_obi_h AS h
     LEFT JOIN
         tbmaster_customer AS c ON h.obi_kdmember = c.cus_kodemember
+    LEFT JOIN (
+        SELECT 
+            no_pb, 
+            SUM(total) AS total_bayar
+        FROM payment_klikigr
+        GROUP BY no_pb
+    ) k ON h.obi_nopb = k.no_pb
+    LEFT JOIN tbtr_dsp_spi spi ON spi.dsp_nopb = h.obi_nopb
 ";
 
 // TAMBAHAN FILTER KHUSUS ADT
-// Kita tambahkan kondisi AND h.obi_kdekspedisi = '...'
 $sql_where = "WHERE (h.obi_tglpb::date BETWEEN $1 AND $2) 
               AND h.obi_kdekspedisi = 'Ambil di Stock Point Indogrosir'";
 
