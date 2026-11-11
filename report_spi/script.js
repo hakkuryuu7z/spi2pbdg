@@ -1636,6 +1636,12 @@ function renderChartKumulatif(realisasi, targetData, labels) {
                 lat: -6.7346867,
                 lng: 108.5733279, 
                 info: "SPI BDG 3 1V" 
+            },
+            {
+                nama: "Stock Point Indogrosir Sumedang", 
+                lat: -6.8357814,
+                lng: 107.9144058, 
+                info: "SPI BDG 11 4T" 
             }
             // { nama: "Cabang Lain", lat: -6.xxx, lng: 108.xxx, info: "Info tambahan" }
         ];

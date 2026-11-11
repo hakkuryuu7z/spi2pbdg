@@ -11,6 +11,8 @@ var sleeperItemsPerPage = 10;
 
 // --- VARIABEL CHART ---
 var mrDonutChart = null;
+var mrGetBarChart = null;
+var globalGetChartData = [];
 
 $(document).ready(function() {
     // 1. Setup Tanggal Default
@@ -26,6 +28,10 @@ $(document).ready(function() {
     $('#filter_tanggal').val(today);
 
     // Set Input Tanggal Filter PB (Bawah) - Default Awal Bulan s/d Hari Ini
+    $('#get_start_date').val(firstDay);
+    $('#get_end_date').val(today);
+
+    // Set Input Tanggal Filter PB (Bawah) - Default Awal Bulan s/d Hari Ini
     $('#pb_start_date').val(firstDay);
     $('#pb_end_date').val(today);
     
@@ -36,6 +42,7 @@ $(document).ready(function() {
 
     // 3. Load Data Awal
     loadMemberData();
+    loadGETComparison();
     loadPBComparison();
     loadMemberSleeper(); 
 });
@@ -352,6 +359,276 @@ function loadMemberData() {
 // KODE LAINNYA DIBAWAH SINI SAMA AJA KAYA SEBELUMNYA
 // ==========================================
 
+
+// ==========================================
+// 1.B LOGIKA PERBANDINGAN GET MEMBER PER MR
+// ==========================================
+function resetGETRangeThisMonth() {
+    var now = new Date();
+    var day = ("0" + now.getDate()).slice(-2);
+    var month = ("0" + (now.getMonth() + 1)).slice(-2);
+    var year = now.getFullYear();
+    
+    var today = year + "-" + month + "-" + day;
+    var firstDay = year + "-" + month + "-01";
+    
+    $('#get_start_date').val(firstDay);
+    $('#get_end_date').val(today);
+    loadGETComparison();
+}
+
+function loadGETComparison() {
+    var start = $('#get_start_date').val();
+    var end   = $('#get_end_date').val();
+
+    if (!start || !end) {
+        alert("Harap pilih tanggal awal dan akhir untuk filter range GET.");
+        return;
+    }
+
+    if (start > end) {
+        alert("Tanggal awal tidak boleh lebih besar dari tanggal akhir.");
+        return;
+    }
+
+    $('#body_rank_get_mr').html('<tr><td colspan="3" class="text-center p-3 text-muted"><div class="spinner-border spinner-border-sm text-info"></div> Memuat peringkat...</td></tr>');
+
+    $.ajax({
+        url: 'simul/api_get_perbandingan_get_mr.php',
+        type: 'GET',
+        data: { start: start, end: end },
+        dataType: 'json',
+        success: function(response) {
+            if (response.status === 'success') {
+                var summary = response.summary;
+                var list = response.data;
+                globalGetChartData = list;
+
+                // Update info cards / summary widgets
+                $('#widget_get_total').text(new Intl.NumberFormat('id-ID').format(summary.total_get));
+                $('#widget_get_top_mr').text(summary.top_salesman + ' (' + summary.top_get + ')');
+                $('#widget_get_avg').text(summary.avg_per_mr);
+                $('#widget_get_sales_count').text(summary.total_mr);
+                $('#badge_periode_range').text(summary.start_display + ' - ' + summary.end_display);
+
+                var subtitle = 'Grafik analisis perolehan member periode <span class="text-info font-weight-bold">' + summary.start_display + '</span> s/d <span class="text-info font-weight-bold">' + summary.end_display + '</span> (Total: ' + summary.total_get + ' Member)';
+                $('#get_chart_subtitle').html(subtitle);
+
+                // Siapkan data untuk Bar Chart
+                var chartLabels = [];
+                var chartValues = [];
+
+                $.each(list, function(idx, item) {
+                    chartLabels.push(item.salesman);
+                    chartValues.push(item.total_get);
+                });
+
+                renderGetBarChart(chartLabels, chartValues, list, summary);
+                renderRankGetTable(list, summary);
+            } else {
+                console.error("Error API GET:", response.message);
+                $('#body_rank_get_mr').html('<tr><td colspan="3" class="text-center text-danger p-3">' + response.message + '</td></tr>');
+            }
+        },
+        error: function(xhr, status, error) {
+            console.error("Gagal load perbandingan GET:", error);
+            $('#body_rank_get_mr').html('<tr><td colspan="3" class="text-center text-danger p-3">Gagal memuat data GET.</td></tr>');
+        }
+    });
+}
+
+function renderGetBarChart(labels, data, fullData, summary) {
+    var canvas = document.getElementById('barChartGetMR');
+    if (!canvas) return;
+    var ctx = canvas.getContext('2d');
+    if (mrGetBarChart != null) {
+        mrGetBarChart.destroy();
+    }
+
+    var maxVal = data.length > 0 ? Math.max.apply(null, data) : 0;
+    
+    // Warna batang: top performer warna Gold/Amber gradasi, lainnya Cyan/Teal
+    var bgColors = [];
+    var borderColors = [];
+
+    for (var i = 0; i < data.length; i++) {
+        if (data[i] === maxVal && maxVal > 0) {
+            bgColors.push('rgba(255, 193, 7, 0.85)');
+            borderColors.push('#ffc107');
+        } else {
+            bgColors.push('rgba(0, 201, 167, 0.75)');
+            borderColors.push('#00d2ff');
+        }
+    }
+
+    mrGetBarChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Jumlah GET Member',
+                data: data,
+                backgroundColor: bgColors,
+                borderColor: borderColors,
+                borderWidth: 1.5,
+                hoverBackgroundColor: 'rgba(0, 210, 255, 0.95)',
+                hoverBorderColor: '#ffffff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            legend: {
+                display: false
+            },
+            tooltips: {
+                backgroundColor: 'rgba(20, 20, 35, 0.95)',
+                titleFontColor: '#ffffff',
+                titleFontStyle: 'bold',
+                bodyFontColor: '#00d2ff',
+                borderColor: '#444',
+                borderWidth: 1,
+                cornerRadius: 8,
+                xPadding: 12,
+                yPadding: 10,
+                callbacks: {
+                    title: function(items, d) {
+                        return 'Salesman (MR): ' + items[0].xLabel;
+                    },
+                    label: function(item, d) {
+                        var val = item.yLabel;
+                        var mrItem = fullData[item.index];
+                        var kontribusi = mrItem ? mrItem.kontribusi : 0;
+                        return [
+                            ' GET Member: ' + val + ' Member',
+                            ' Kontribusi: ' + kontribusi + '%',
+                            ' (Klik batang untuk lihat detail)'
+                        ];
+                    }
+                }
+            },
+            scales: {
+                xAxes: [{
+                    gridLines: {
+                        display: false,
+                        color: 'rgba(255, 255, 255, 0.05)'
+                    },
+                    ticks: {
+                        fontColor: '#e2e2e2',
+                        fontStyle: 'bold',
+                        fontSize: 12
+                    }
+                }],
+                yAxes: [{
+                    gridLines: {
+                        color: 'rgba(255, 255, 255, 0.08)',
+                        zeroLineColor: 'rgba(255, 255, 255, 0.2)'
+                    },
+                    ticks: {
+                        fontColor: '#8f9bb3',
+                        beginAtZero: true,
+                        precision: 0,
+                        suggestedMax: maxVal > 0 ? maxVal + Math.ceil(maxVal * 0.15) + 1 : 5
+                    }
+                }]
+            },
+            onClick: function(evt, elements) {
+                if (elements && elements.length > 0) {
+                    var idx = elements[0]._index;
+                    var salesman = labels[idx];
+                    showDetailMemberRange(salesman);
+                }
+            },
+            hover: {
+                onHover: function(e, el) {
+                    var cvs = document.getElementById('barChartGetMR');
+                    if (cvs) cvs.style.cursor = el[0] ? 'pointer' : 'default';
+                }
+            }
+        },
+        plugins: [{
+            afterDatasetsDraw: function(chart) {
+                var c = chart.chart.ctx;
+                chart.data.datasets.forEach(function(dataset, i) {
+                    var meta = chart.getDatasetMeta(i);
+                    if (!meta.hidden) {
+                        meta.data.forEach(function(element, index) {
+                            var dataVal = dataset.data[index];
+                            var pos = element.tooltipPosition();
+                            c.save();
+                            c.font = "bold 12px Arial";
+                            c.fillStyle = "#ffffff";
+                            c.textAlign = "center";
+                            c.textBaseline = "bottom";
+                            c.shadowColor = "rgba(0, 0, 0, 0.9)";
+                            c.shadowBlur = 4;
+                            c.fillText(dataVal, pos.x, pos.y - 4);
+                            c.restore();
+                        });
+                    }
+                });
+            }
+        }]
+    });
+}
+
+function renderRankGetTable(list, summary) {
+    var html = '';
+    if (!list || list.length === 0) {
+        html = '<tr><td colspan="3" class="text-center text-muted p-4">Tidak ada data di periode ini.</td></tr>';
+        $('#body_rank_get_mr').html(html);
+        return;
+    }
+
+    $.each(list, function(idx, item) {
+        var rankNo = idx + 1;
+        var badgeClass = 'badge-dark text-muted';
+        var badgeText = '#' + rankNo;
+
+        if (rankNo === 1 && item.total_get > 0) {
+            badgeClass = 'badge-warning text-dark font-weight-bold';
+            badgeText = '<i class="fas fa-trophy mr-1"></i>#1';
+        } else if (rankNo === 2 && item.total_get > 0) {
+            badgeClass = 'badge-secondary text-white font-weight-bold';
+            badgeText = '#2';
+        } else if (rankNo === 3 && item.total_get > 0) {
+            badgeClass = 'badge-danger text-white font-weight-bold';
+            badgeText = '#3';
+        }
+
+        var barGradient = rankNo === 1 
+            ? 'linear-gradient(90deg, #ff9966, #ffc107)' 
+            : 'linear-gradient(90deg, #00c9a7, #00d2ff)';
+
+        html += '<tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">';
+        html += '  <td width="15%" class="align-middle" style="padding: 8px 4px;">';
+        html += '    <span class="badge ' + badgeClass + '" style="font-size:0.75rem;">' + badgeText + '</span>';
+        html += '  </td>';
+        html += '  <td width="55%" class="align-middle" style="padding: 8px 4px;">';
+        html += '    <div class="font-weight-bold text-white" style="font-size:0.9rem;">' + item.salesman + '</div>';
+        html += '    <div class="progress" style="height: 5px; background-color: rgba(255,255,255,0.1); border-radius: 4px; margin-top: 3px;">';
+        html += '      <div class="progress-bar" style="width: ' + item.kontribusi + '%; background: ' + barGradient + '; border-radius: 4px;"></div>';
+        html += '    </div>';
+        html += '    <small class="text-muted" style="font-size: 0.7rem;">' + item.kontribusi + '% kontribusi</small>';
+        html += '  </td>';
+        html += '  <td width="30%" class="text-right align-middle" style="padding: 8px 4px;">';
+        html += '    <span class="font-weight-bold text-info mr-2" style="font-size:1.1rem;">' + item.total_get + '</span>';
+        html += '    <button class="btn btn-xs btn-outline-info" style="padding: 2px 6px; font-size: 0.7rem;" onclick="showDetailMemberRange(\'' + item.salesman + '\')" title="Lihat detail member ' + item.salesman + '">';
+        html += '      <i class="fas fa-eye"></i>';
+        html += '    </button>';
+        html += '  </td>';
+        html += '</tr>';
+    });
+
+    $('#body_rank_get_mr').html(html);
+}
+
+function showDetailMemberRange(salesmanName) {
+    var start = $('#get_start_date').val();
+    var end   = $('#get_end_date').val();
+    showDetailMember(salesmanName, start, end);
+}
+
 function loadPBComparison() {
     var start = $('#pb_start_date').val();
     var end   = $('#pb_end_date').val();
@@ -522,10 +799,26 @@ function exportSleeperExcel() {
     XLSX.writeFile(wb, 'Laporan_Member_Sleeper_'+suffix+'_' + dateString + '.xlsx');
 }
 
-function showDetailMember(salesmanName) {
-    var tglLengkap = $('#filter_tanggal').val();
+function showDetailMember(salesmanName, startDate, endDate) {
+    var ajaxData = { salesman: salesmanName };
+    var labelPeriode = '';
+
+    if (startDate && endDate) {
+        ajaxData.start = startDate;
+        ajaxData.end = endDate;
+        var startFormatted = startDate.split('-').reverse().join('/');
+        var endFormatted   = endDate.split('-').reverse().join('/');
+        labelPeriode = ' (' + startFormatted + ' s/d ' + endFormatted + ')';
+    } else {
+        var tglLengkap = $('#filter_tanggal').val();
+        ajaxData.tanggal = tglLengkap;
+        if (tglLengkap) {
+            var parts = tglLengkap.split('-');
+            labelPeriode = ' (Bulan ' + parts[0] + '-' + parts[1] + ')';
+        }
+    }
     
-    $('#modalDetailTitle').text('Detail Member: ' + salesmanName);
+    $('#modalDetailTitle').text('Detail Member: ' + salesmanName + labelPeriode);
     $('#body_detail_member').html('<tr><td colspan="5" class="text-center p-3">Sedang memuat data... <div class="spinner-border spinner-border-sm" role="status"></div></td></tr>');
     $('#paginationControls').html(''); 
     $('#pageInfo').text(''); 
@@ -536,10 +829,7 @@ function showDetailMember(salesmanName) {
     $.ajax({
         url: 'simul/api_detail_getmember.php',
         type: 'GET',
-        data: { 
-            salesman: salesmanName,
-            tanggal: tglLengkap 
-        },
+        data: ajaxData,
         dataType: 'json',
         success: function(data) {
             globalDetailData = data;

@@ -89,128 +89,235 @@
 
         </div>
     </div>
+</div>
 
-
-    <div class="card card-modern mb-4">
-        <div class="card-header card-header-modern d-flex flex-row align-items-center justify-content-between">
-            <div>
-                <h5 class="m-0 font-weight-bold text-white">Perbandingan PB per MR</h5>
-                <small class="text-muted">Analisis Validasi vs Batal Order</small>
-            </div>
-
-            <div class="form-inline">
-                <small class="text-muted mr-2">Filter Range:</small>
-                <div class="input-group input-group-sm mr-2">
-                    <input type="date" id="pb_start_date" class="form-control bg-dark border-0 text-white" title="Dari Tanggal">
-                </div>
-                <span class="text-muted mr-2">s/d</span>
-                <div class="input-group input-group-sm mr-2">
-                    <input type="date" id="pb_end_date" class="form-control bg-dark border-0 text-white" title="Sampai Tanggal">
-                </div>
-                <button class="btn btn-sm btn-outline-info" onclick="loadPBComparison()">
-                    <i class="fas fa-search"></i> Cek
-                </button>
-            </div>
+<!-- ============================================================== -->
+<!-- CARD PERBANDINGAN GET PER MR (GRAFIK BATANG)                   -->
+<!-- ============================================================== -->
+<div class="card card-modern mb-4">
+    <div class="card-header card-header-modern d-flex flex-column flex-md-row align-items-center justify-content-between">
+        <div class="mb-3 mb-md-0">
+            <h5 class="m-0 font-weight-bold text-white">
+                <i class="fas fa-chart-bar text-info mr-2"></i>Perbandingan GET Member per MR
+            </h5>
+            <small class="text-muted" id="get_chart_subtitle">Grafik batang analisis perolehan member baru berdasarkan filter range tanggal</small>
         </div>
 
-        <div class="card-body p-4">
-            <div class="table-responsive">
-                <table class="table table-modern" id="table_pb_mr">
-                    <thead>
-                        <tr class="text-left">
-                            <th width="5%">NO</th>
-                            <th width="15%">SALESMAN</th>
-                            <th width="15%" class="text-center text-warning" style="border-right: 1px solid #444;">
-                                PB HARI INI <br><small style="font-size:0.6rem">(Selected End Date)</small>
-                            </th>
-                            <th width="12%" class="text-center text-info">TOTAL PB <br><small>(Range)</small></th>
-                            <th width="12%" class="text-center text-success">VALID <br><small>(Range)</small></th>
-                            <th width="12%" class="text-center text-danger">BATAL <br><small>(Range)</small></th>
-                            <th width="29%">SUCCESS RATE</th>
-                        </tr>
-                    </thead>
-                    <tbody id="body_pb_mr">
-                    </tbody>
-                </table>
+        <div class="form-inline justify-content-center">
+            <small class="text-muted mr-2">Filter Range:</small>
+            <div class="input-group input-group-sm mr-2 mb-2 mb-sm-0">
+                <input type="date" id="get_start_date" class="form-control bg-dark border-0 text-white" title="Dari Tanggal">
             </div>
+            <span class="text-muted mr-2 mb-2 mb-sm-0">s/d</span>
+            <div class="input-group input-group-sm mr-2 mb-2 mb-sm-0">
+                <input type="date" id="get_end_date" class="form-control bg-dark border-0 text-white" title="Sampai Tanggal">
+            </div>
+            <button class="btn btn-sm btn-outline-info mr-2 mb-2 mb-sm-0 btn-modern" onclick="loadGETComparison()">
+                <i class="fas fa-search"></i> Cek
+            </button>
+            <button class="btn btn-sm btn-outline-secondary mb-2 mb-sm-0 btn-modern" onclick="resetGETRangeThisMonth()" title="Reset ke Bulan Ini">
+                <i class="fas fa-calendar-check"></i> Bulan Ini
+            </button>
         </div>
     </div>
 
-    <div class="card card-modern mb-4">
-        <div class="card-header card-header-modern d-flex flex-row align-items-center justify-content-between">
-            <div>
-                <h5 class="m-0 font-weight-bold text-white">Member Sleeper</h5>
-                <small class="text-muted" id="sleeper_subtitle">Monitoring member tidak aktif belanja</small>
+    <div class="card-body p-4">
+        <!-- WIDGET STATISTIK SUMMARY -->
+        <div class="row mb-4">
+            <div class="col-6 col-md-3 mb-3 mb-md-0">
+                <div class="p-3 rounded" style="background-color: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);">
+                    <small class="text-muted d-block font-weight-bold" style="font-size:0.68rem; letter-spacing:0.5px;">TOTAL GET (RANGE)</small>
+                    <div class="d-flex align-items-center justify-content-between mt-1">
+                        <span class="font-weight-bold text-info" id="widget_get_total" style="font-size:1.5rem;">0</span>
+                        <i class="fas fa-user-plus text-info" style="font-size:1.4rem; opacity:0.6;"></i>
+                    </div>
+                </div>
             </div>
-
-            <div class="form-inline">
-                <small class="text-muted mr-2">Interval (Bulan):</small>
-                <div class="input-group input-group-sm mr-2">
-                    <input type="number" id="sleeper_interval" class="form-control bg-dark border-0 text-white text-center" value="2" min="1" style="width: 60px;">
+            <div class="col-6 col-md-3 mb-3 mb-md-0">
+                <div class="p-3 rounded" style="background-color: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);">
+                    <small class="text-muted d-block font-weight-bold" style="font-size:0.68rem; letter-spacing:0.5px;">TOP MR / SALESMAN</small>
+                    <div class="d-flex align-items-center justify-content-between mt-1">
+                        <span class="font-weight-bold text-warning" id="widget_get_top_mr" style="font-size:1.3rem;">-</span>
+                        <i class="fas fa-trophy text-warning" style="font-size:1.4rem; opacity:0.6;"></i>
+                    </div>
                 </div>
-
-                <small class="text-muted mr-2">Salesman:</small>
-                <div class="input-group input-group-sm mr-2">
-                    <select id="sleeper_salesman_filter" class="form-control bg-dark border-0 text-white" onchange="renderSleeperTable()">
-                        <option value="ALL">SEMUA</option>
-                    </select>
+            </div>
+            <div class="col-6 col-md-3 mb-3 mb-md-0">
+                <div class="p-3 rounded" style="background-color: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);">
+                    <small class="text-muted d-block font-weight-bold" style="font-size:0.68rem; letter-spacing:0.5px;">RATA-RATA / MR</small>
+                    <div class="d-flex align-items-center justify-content-between mt-1">
+                        <span class="font-weight-bold text-success" id="widget_get_avg" style="font-size:1.5rem;">0</span>
+                        <i class="fas fa-chart-line text-success" style="font-size:1.4rem; opacity:0.6;"></i>
+                    </div>
                 </div>
-                <button class="btn btn-sm btn-outline-danger mr-2" onclick="loadMemberSleeper()">
-                    <i class="fas fa-search"></i> Cek Data
-                </button>
-
-                <button class="btn btn-sm btn-outline-success" onclick="exportSleeperExcel()">
-                    <i class="fas fa-file-excel"></i> Excel
-                </button>
+            </div>
+            <div class="col-6 col-md-3 mb-3 mb-md-0">
+                <div class="p-3 rounded" style="background-color: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);">
+                    <small class="text-muted d-block font-weight-bold" style="font-size:0.68rem; letter-spacing:0.5px;">TOTAL SALESMAN</small>
+                    <div class="d-flex align-items-center justify-content-between mt-1">
+                        <span class="font-weight-bold text-light" id="widget_get_sales_count" style="font-size:1.5rem;">0</span>
+                        <i class="fas fa-users text-light" style="font-size:1.4rem; opacity:0.6;"></i>
+                    </div>
+                </div>
             </div>
         </div>
 
-        <div class="card-body p-4">
-            <div class="table-responsive">
-                <table class="table table-modern table-hover" id="table_sleeper">
-                    <thead>
-                        <tr class="text-left">
-                            <th width="5%" class="text-center">NO</th>
-                            <th width="10%">KODE</th>
-                            <th width="20%">NAMA MEMBER</th>
-                            <th width="30%">ALAMAT</th>
-                            <th width="15%" class="text-center text-danger">BELANJA TERAKHIR</th>
-                            <th width="10%" class="text-center">SALESMAN</th>
-                            <th width="10%" class="text-right">TOTAL SALES</th>
-                        </tr>
-                    </thead>
-                    <tbody id="body_sleeper">
-                    </tbody>
-                </table>
+        <!-- GRAFIK BATANG & PERINGKAT SALESMAN -->
+        <div class="row">
+            <div class="col-xl-8 col-lg-7 mb-4 mb-lg-0">
+                <div class="p-3 rounded" style="background-color: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.05);">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="text-white font-weight-bold" style="font-size: 0.9rem;">
+                            <i class="fas fa-signal mr-1 text-info"></i> Grafik Batang Realisasi GET Member
+                        </span>
+                        <small class="text-muted"><i class="fas fa-info-circle mr-1"></i>Klik batang untuk melihat detail member</small>
+                    </div>
+                    <div style="position: relative; height: 320px; width: 100%;">
+                        <canvas id="barChartGetMR"></canvas>
+                    </div>
+                </div>
             </div>
 
-            <div class="d-flex justify-content-between align-items-center mt-3">
-                <div class="text-muted small" id="sleeperPageInfo"></div>
-                <div id="sleeperPaginationControls"></div>
+            <div class="col-xl-4 col-lg-5">
+                <div class="p-3 rounded" style="background-color: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.05); height: 100%;">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="text-white font-weight-bold" style="font-size: 0.9rem;">
+                            <i class="fas fa-medal mr-1 text-warning"></i> Peringkat GET Salesman
+                        </span>
+                        <span class="badge badge-dark text-muted" id="badge_periode_range">-</span>
+                    </div>
+                    <div class="table-responsive" style="max-height: 290px; overflow-y: auto;">
+                        <table class="table table-sm table-borderless text-white mb-0" id="table_rank_get_mr">
+                            <tbody id="body_rank_get_mr">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
-    <?php
-    include "modal_mr.php";
+</div>
 
-    ?>
+<div class="card card-modern mb-4">
+    <div class="card-header card-header-modern d-flex flex-row align-items-center justify-content-between">
+        <div>
+            <h5 class="m-0 font-weight-bold text-white">Perbandingan PB per MR</h5>
+            <small class="text-muted">Analisis Validasi vs Batal Order</small>
+        </div>
 
-    <script src="plugins/jquery/jquery.min.js"></script>
-    <!-- Bootstrap -->
-    <script src="plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
-    <!-- overlayScrollbars -->
-    <script src="plugins/overlayScrollbars/js/jquery.overlayScrollbars.min.js"></script>
-    <!-- AdminLTE App -->
-    <script src="dist/js/adminlte.js"></script>
+        <div class="form-inline">
+            <small class="text-muted mr-2">Filter Range:</small>
+            <div class="input-group input-group-sm mr-2">
+                <input type="date" id="pb_start_date" class="form-control bg-dark border-0 text-white" title="Dari Tanggal">
+            </div>
+            <span class="text-muted mr-2">s/d</span>
+            <div class="input-group input-group-sm mr-2">
+                <input type="date" id="pb_end_date" class="form-control bg-dark border-0 text-white" title="Sampai Tanggal">
+            </div>
+            <button class="btn btn-sm btn-outline-info" onclick="loadPBComparison()">
+                <i class="fas fa-search"></i> Cek
+            </button>
+        </div>
+    </div>
 
-    <!-- PAGE PLUGINS -->
-    <!-- jQuery Mapael -->
-    <script src="plugins/jquery-mousewheel/jquery.mousewheel.js"></script>
-    <script src="plugins/raphael/raphael.min.js"></script>
-    <script src="plugins/jquery-mapael/jquery.mapael.min.js"></script>
-    <script src="plugins/jquery-mapael/maps/usa_states.min.js"></script>
-    <!-- ChartJS -->
-    <script src="plugins/chart.js/Chart.min.js"></script>
+    <div class="card-body p-4">
+        <div class="table-responsive">
+            <table class="table table-modern" id="table_pb_mr">
+                <thead>
+                    <tr class="text-left">
+                        <th width="5%">NO</th>
+                        <th width="15%">SALESMAN</th>
+                        <th width="15%" class="text-center text-warning" style="border-right: 1px solid #444;">
+                            PB HARI INI <br><small style="font-size:0.6rem">(Selected End Date)</small>
+                        </th>
+                        <th width="12%" class="text-center text-info">TOTAL PB <br><small>(Range)</small></th>
+                        <th width="12%" class="text-center text-success">VALID <br><small>(Range)</small></th>
+                        <th width="12%" class="text-center text-danger">BATAL <br><small>(Range)</small></th>
+                        <th width="29%">SUCCESS RATE</th>
+                    </tr>
+                </thead>
+                <tbody id="body_pb_mr">
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
 
-    <script src="dist/js/pages/dashboard2.js"></script>
-    <script src="simul/scriptmr.js"></script>
+<div class="card card-modern mb-4">
+    <div class="card-header card-header-modern d-flex flex-row align-items-center justify-content-between">
+        <div>
+            <h5 class="m-0 font-weight-bold text-white">Member Sleeper</h5>
+            <small class="text-muted" id="sleeper_subtitle">Monitoring member tidak aktif belanja</small>
+        </div>
+
+        <div class="form-inline">
+            <small class="text-muted mr-2">Interval (Bulan):</small>
+            <div class="input-group input-group-sm mr-2">
+                <input type="number" id="sleeper_interval" class="form-control bg-dark border-0 text-white text-center" value="2" min="1" style="width: 60px;">
+            </div>
+
+            <small class="text-muted mr-2">Salesman:</small>
+            <div class="input-group input-group-sm mr-2">
+                <select id="sleeper_salesman_filter" class="form-control bg-dark border-0 text-white" onchange="renderSleeperTable()">
+                    <option value="ALL">SEMUA</option>
+                </select>
+            </div>
+            <button class="btn btn-sm btn-outline-danger mr-2" onclick="loadMemberSleeper()">
+                <i class="fas fa-search"></i> Cek Data
+            </button>
+
+            <button class="btn btn-sm btn-outline-success" onclick="exportSleeperExcel()">
+                <i class="fas fa-file-excel"></i> Excel
+            </button>
+        </div>
+    </div>
+
+    <div class="card-body p-4">
+        <div class="table-responsive">
+            <table class="table table-modern table-hover" id="table_sleeper">
+                <thead>
+                    <tr class="text-left">
+                        <th width="5%" class="text-center">NO</th>
+                        <th width="10%">KODE</th>
+                        <th width="20%">NAMA MEMBER</th>
+                        <th width="30%">ALAMAT</th>
+                        <th width="15%" class="text-center text-danger">BELANJA TERAKHIR</th>
+                        <th width="10%" class="text-center">SALESMAN</th>
+                        <th width="10%" class="text-right">TOTAL SALES</th>
+                    </tr>
+                </thead>
+                <tbody id="body_sleeper">
+                </tbody>
+            </table>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mt-3">
+            <div class="text-muted small" id="sleeperPageInfo"></div>
+            <div id="sleeperPaginationControls"></div>
+        </div>
+    </div>
+</div>
+<?php
+include "modal_mr.php";
+
+?>
+
+<script src="plugins/jquery/jquery.min.js"></script>
+<!-- Bootstrap -->
+<script src="plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
+<!-- overlayScrollbars -->
+<script src="plugins/overlayScrollbars/js/jquery.overlayScrollbars.min.js"></script>
+<!-- AdminLTE App -->
+<script src="dist/js/adminlte.js"></script>
+
+<!-- PAGE PLUGINS -->
+<!-- jQuery Mapael -->
+<script src="plugins/jquery-mousewheel/jquery.mousewheel.js"></script>
+<script src="plugins/raphael/raphael.min.js"></script>
+<script src="plugins/jquery-mapael/jquery.mapael.min.js"></script>
+<script src="plugins/jquery-mapael/maps/usa_states.min.js"></script>
+<!-- ChartJS -->
+<script src="plugins/chart.js/Chart.min.js"></script>
+
+<script src="dist/js/pages/dashboard2.js"></script>
+<script src="simul/scriptmr.js"></script>

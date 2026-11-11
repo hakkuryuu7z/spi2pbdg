@@ -12,8 +12,16 @@ if (empty($salesman)) {
     exit;
 }
 
-// Ambil format Bulan (YYYY-MM) agar detailnya sesuai dengan Total Get Bulan itu
-$filterBulan = date('Y-m', strtotime($filterTanggal));
+// Cek apakah ada parameter filter range tanggal (start & end)
+if (isset($_GET['start']) && isset($_GET['end']) && !empty($_GET['start']) && !empty($_GET['end'])) {
+    $start_clean = pg_escape_string($conn, date('Y-m-d', strtotime($_GET['start'])));
+    $end_clean   = pg_escape_string($conn, date('Y-m-d', strtotime($_GET['end'])));
+    $dateCondition = "cus_tglregistrasi::date BETWEEN '$start_clean' AND '$end_clean'";
+} else {
+    // Ambil format Bulan (YYYY-MM) agar detailnya sesuai dengan Total Get Bulan itu
+    $filterBulan = date('Y-m', strtotime($filterTanggal));
+    $dateCondition = "TO_CHAR(cus_tglregistrasi::date, 'YYYY-MM') = '$filterBulan'";
+}
 
 // Sanitasi Input (Keamanan dasar)
 $salesmanEscaped = pg_escape_string($conn, $salesman);
@@ -41,7 +49,7 @@ $sql = "
         AND CUS_RECORDID IS NULL
         AND CUS_NAMAKTP <> 'NEW'
         AND cus_kodemember != 'KLZVMJ'
-        AND TO_CHAR(cus_tglregistrasi::date, 'YYYY-MM') = '$filterBulan'
+        AND $dateCondition
     ORDER BY 
         cus_tglregistrasi DESC
 ";
