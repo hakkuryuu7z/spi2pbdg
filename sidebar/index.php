@@ -71,7 +71,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
           $mr_open = in_array($current_page, $mr_pages) ? 'menu-open' : '';
 
           // Grup Kasir
-          $kasir_pages = ['cek_data_struk.php', 'cekhjk.php', 'monitoring_gift_struk.php'];
+          $kasir_pages = ['cek_data_struk.php', 'cekhjk.php', 'monitoring_gift_struk.php', 'monitoring_struk_hjk.php'];
           $kasir_active = in_array($current_page, $kasir_pages) ? 'active' : '';
           $kasir_open = in_array($current_page, $kasir_pages) ? 'menu-open' : '';
 
@@ -119,6 +119,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
           $performa_gudang = ($current_page == 'performa_gudang.php') ? 'active' : '';
           $monitoring_po_active = ($current_page == 'monitoring_po.php') ? 'active' : '';
           $monitoring_gift_active = ($current_page == 'monitoring_gift_struk.php') ? 'active' : '';
+          $monitoring_hjk_active = ($current_page == 'monitoring_struk_hjk.php') ? 'active' : '';
         ?>
 
           <li class="nav-item">
@@ -185,6 +186,12 @@ $current_page = basename($_SERVER['PHP_SELF']);
                 <a href="#" data-url="monitoring_gift_struk.php" class="nav-link confirm-link <?php echo $monitoring_gift_active; ?>">
                   <i class="fas fa-star nav-icon"></i>
                   <p>Monitoring Gift Struk</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="#" data-url="monitoring_struk_hjk.php" class="nav-link confirm-link <?php echo $monitoring_hjk_active; ?>">
+                  <i class="fas fa-star nav-icon"></i>
+                  <p>Monitoring Struk HJK</p>
                 </a>
               </li>
             </ul>
