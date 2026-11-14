@@ -184,7 +184,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
               </li>
               <li class="nav-item">
                 <a href="#" data-url="monitoring_gift_struk.php" class="nav-link confirm-link <?php echo $monitoring_gift_active; ?>">
-                  <i class="fas fa-star nav-icon"></i>
+                  <i class="nav-icon fas fa-gift"></i>
                   <p>Monitoring Gift Struk</p>
                 </a>
               </li>
