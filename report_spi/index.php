@@ -1,3 +1,30 @@
+<!-- Tab Navigasi Utama -->
+<div class="row mb-3">
+    <div class="col-12 d-flex justify-content-between align-items-center flex-wrap" style="gap: 10px;">
+        <ul class="nav nav-pills" id="reportMainTabs" role="tablist" style="background: rgba(255,255,255,0.06); padding: 5px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.12);">
+            <li class="nav-item">
+                <a class="nav-link active font-weight-bold" id="tab-data-link" data-toggle="pill" href="#tab-data-laporan" role="tab" aria-controls="tab-data-laporan" aria-selected="true">
+                    <i class="fas fa-chart-line mr-2"></i> Data &amp; Grafik Laporan
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link font-weight-bold" id="tab-editor-link" data-toggle="pill" href="#tab-editor-slide" role="tab" aria-controls="tab-editor-slide" aria-selected="false">
+                    <i class="fas fa-paint-brush mr-2"></i> Editor Desain Presentasi
+                </a>
+            </li>
+        </ul>
+
+        <div>
+            <button type="button" onclick="bukaPresentasi()" class="btn btn-success font-weight-bold shadow-sm" style="box-shadow: 0 4px 10px rgba(40, 167, 69, 0.3);">
+                <i class="fas fa-play mr-1"></i> Mulai Presentasi (PPT)
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="tab-content" id="reportMainTabContent">
+    <!-- TAB 1: DATA & GRAFIK LAPORAN -->
+    <div class="tab-pane fade show active" id="tab-data-laporan" role="tabpanel" aria-labelledby="tab-data-link">
 <div class="card">
     <div class="card-header">
         <h3 class="card-title"><i class="fas fa-filter mr-2"></i> Filter Laporan</h3>
@@ -418,5 +445,35 @@
         </div>
     </div>
 </div>
-<?php include "desain_report.php"
-?>
+    </div>
+    <!-- END TAB 1 -->
+
+    <!-- TAB 2: EDITOR DESAIN SLIDE -->
+    <div class="tab-pane fade" id="tab-editor-slide" role="tabpanel" aria-labelledby="tab-editor-link">
+        <?php include "desain_report.php"; ?>
+    </div>
+    <!-- END TAB 2 -->
+</div>
+
+<script>
+    // Tab event listener: trigger resize and invalidate Leaflet map size when switching back to Tab 1
+    document.addEventListener("DOMContentLoaded", function() {
+        if (window.jQuery) {
+            $('a[data-toggle="pill"]').on('shown.bs.tab', function(e) {
+                if (e.target.id === 'tab-data-link') {
+                    window.dispatchEvent(new Event('resize'));
+                    if (typeof mapMember !== 'undefined' && mapMember) {
+                        setTimeout(function() {
+                            mapMember.invalidateSize();
+                        }, 200);
+                    }
+                }
+            });
+
+            // Check if URL contains #editor or #tab-editor-slide
+            if (window.location.hash === '#editor' || window.location.hash === '#tab-editor-slide') {
+                $('#tab-editor-link').tab('show');
+            }
+        }
+    });
+</script>

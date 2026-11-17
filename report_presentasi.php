@@ -143,6 +143,7 @@ function getHtmlLaporan($tipe, $labelMulai, $labelSelesai, $customData = null)
     <meta charset="UTF-8">
     <title>Dashboard SPI - Interactive Presentasi</title>
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="plugins/fontawesome-free/css/all.min.css">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="stylesheet" href="plugins/revealjs/dist/reveal.css">
     <link rel="stylesheet" href="plugins/revealjs/dist/theme/night.css">
@@ -339,7 +340,7 @@ function getHtmlLaporan($tipe, $labelMulai, $labelSelesai, $customData = null)
 
         .reveal .slides section {
             height: 100%;
-            padding: 25px 30px;
+            padding: 20px 30px;
             overflow: hidden;
             background: rgba(0, 0, 0, 0.3) !important;
             backdrop-filter: blur(8px);
@@ -358,6 +359,7 @@ function getHtmlLaporan($tipe, $labelMulai, $labelSelesai, $customData = null)
         .reveal table th {
             border: 1px solid rgba(0, 0, 0, 0.2) !important;
             font-weight: bold;
+            padding: 3px 5px !important;
         }
 
         .text-dark th,
@@ -368,7 +370,7 @@ function getHtmlLaporan($tipe, $labelMulai, $labelSelesai, $customData = null)
         }
 
         .reveal table td {
-            padding: 4px 6px !important;
+            padding: 2.5px 5px !important;
             vertical-align: middle !important;
             border: 1px solid rgba(255, 255, 255, 0.1) !important;
             line-height: 1.2;
@@ -384,25 +386,74 @@ function getHtmlLaporan($tipe, $labelMulai, $labelSelesai, $customData = null)
         }
 
         .table-slide-container {
-            max-height: 75vh;
+            width: 100% !important;
+            max-height: 78vh;
             overflow-y: auto;
             scrollbar-width: thin;
             scrollbar-color: rgba(0, 210, 255, 0.5) transparent;
         }
 
         .table-slide-container::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
+            width: 5px;
+            height: 5px;
         }
 
         .table-slide-container::-webkit-scrollbar-thumb {
-            background: rgba(0, 210, 255, 0.5);
+            background: rgba(0, 210, 255, 0.4);
             border-radius: 10px;
+        }
+
+        /* 🔹 Khusus tabel Sales Dept agar 24 departemen + Grand Total pas 1 layar tanpa scroll */
+        #tabelSalesDept {
+            font-size: 0.35em !important;
+        }
+        #tabelSalesDept td,
+        #tabelSalesDept th {
+            padding: 1.5px 4px !important;
+            line-height: 1.1 !important;
+        }
+
+        /* 🔹 Khusus tabel Item Turun Naik 1 Halaman Atas-Bawah */
+        .ppt-produk-container {
+            width: 100% !important;
+            max-height: 86vh !important;
+        }
+        .ppt-produk-container .card-table-wrapper {
+            background: rgba(15, 23, 42, 0.65) !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            border-radius: 8px;
+            padding: 3px 6px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.35);
+            width: 100% !important;
+        }
+        .ppt-produk-container table {
+            font-size: 0.34em !important;
+            width: 100% !important;
+        }
+        .ppt-produk-container table th {
+            padding: 2px 4px !important;
+            font-weight: 800 !important;
+            line-height: 1.15 !important;
+        }
+        .ppt-produk-container table td {
+            padding: 1.8px 4px !important;
+            line-height: 1.15 !important;
+            font-weight: 600 !important;
+        }
+        .ppt-produk-container .text-truncate {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
         .dataTables_wrapper .dataTables_length,
         .dataTables_wrapper .dataTables_info,
         .reveal .dataTables_wrapper .pagination {
+            display: none !important;
+        }
+
+        /* 🔹 Sembunyikan toolbar zoom/pan/download bawaan ApexCharts agar grafik presentasi bersih */
+        .apexcharts-toolbar {
             display: none !important;
         }
 
@@ -443,15 +494,156 @@ function getHtmlLaporan($tipe, $labelMulai, $labelSelesai, $customData = null)
         }
 
         .slide-title {
-            color: #00d2ff !important;
+            color: #00d2ff;
             font-weight: 800;
-            margin-bottom: 20px;
+            margin-bottom: 12px;
             text-transform: uppercase;
             text-align: center;
             text-shadow: 0 0 15px rgba(0, 210, 255, 0.5);
             font-size: 1.8em;
             letter-spacing: 2px;
             opacity: 0;
+        }
+
+        .slide-subtitle {
+            font-size: 1.0em;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            margin-top: -6px;
+            margin-bottom: 15px;
+            text-align: center;
+            opacity: 0;
+            color: #94a3b8;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+        }
+
+        /* 🔹 KURSOR BULATAN LASER POINTER PRESENTASI */
+        body.laser-mode,
+        body.laser-mode * {
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="8" fill="%23ff1744" stroke="%23ffffff" stroke-width="2"/><circle cx="14" cy="14" r="3" fill="%23ffffff"/></svg>') 14 14, default !important;
+        }
+
+        .laser-pointer {
+            position: fixed;
+            top: -100px;
+            left: -100px;
+            pointer-events: none;
+            z-index: 9999999;
+            transform: translate(-50%, -50%);
+            opacity: 1;
+            transition: opacity 0.2s ease;
+        }
+
+        body.laser-mode .laser-pointer {
+            opacity: 1;
+        }
+
+        .laser-dot {
+            width: 14px;
+            height: 14px;
+            background: #ff1744;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #ff1744, 0 0 20px #ff1744, 0 0 35px rgba(255, 23, 68, 0.9);
+            transition: transform 0.1s ease, background 0.3s, box-shadow 0.3s;
+        }
+
+        .laser-ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 32px;
+            height: 32px;
+            border: 2px solid rgba(255, 23, 68, 0.5);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            animation: laserPulse 1.4s infinite ease-in-out;
+            transition: border-color 0.3s;
+        }
+
+        .laser-pointer.laser-click .laser-dot {
+            transform: scale(1.6);
+            box-shadow: 0 0 15px #ff1744, 0 0 30px #ff1744, 0 0 50px rgba(255, 23, 68, 1);
+        }
+
+        .laser-pointer.laser-click .laser-ring {
+            animation: none;
+            transform: translate(-50%, -50%) scale(1.8);
+            border-color: rgba(255, 23, 68, 0.9);
+            opacity: 1;
+        }
+
+        @keyframes laserPulse {
+            0% {
+                transform: translate(-50%, -50%) scale(0.8);
+                opacity: 0.9;
+            }
+            50% {
+                transform: translate(-50%, -50%) scale(1.4);
+                opacity: 0.25;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(0.8);
+                opacity: 0.9;
+            }
+        }
+
+        /* Floating Toolbar Laser Pointer */
+        .laser-toolbar {
+            position: fixed;
+            bottom: 18px;
+            left: 20px;
+            z-index: 99999;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 30px;
+            padding: 5px 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6);
+            transition: opacity 0.3s ease;
+            opacity: 0.35;
+        }
+
+        .laser-toolbar:hover {
+            opacity: 1;
+        }
+
+        .laser-btn {
+            background: transparent;
+            border: none;
+            color: #fff;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 8px;
+            border-radius: 20px;
+            transition: all 0.2s ease;
+        }
+
+        .laser-btn.active {
+            background: rgba(255, 23, 68, 0.25);
+            color: #ff1744;
+            border: 1px solid #ff1744;
+        }
+
+        .laser-color-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: transform 0.2s;
+        }
+
+        .laser-color-dot:hover,
+        .laser-color-dot.active {
+            transform: scale(1.3);
+            border-color: #fff;
         }
 
         .anim-element,
@@ -462,6 +654,11 @@ function getHtmlLaporan($tipe, $labelMulai, $labelSelesai, $customData = null)
         section.present .slide-title {
             animation: dropDown 0.8s cubic-bezier(0.25, 1, 0.5, 1) forwards;
             animation-delay: 0.2s;
+        }
+
+        section.present .slide-subtitle {
+            animation: dropDown 0.8s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+            animation-delay: 0.3s;
         }
 
         section.present .anim-cover {
@@ -481,6 +678,24 @@ function getHtmlLaporan($tipe, $labelMulai, $labelSelesai, $customData = null)
 </head>
 
 <body>
+    <!-- 🔹 LASER POINTER ELEMENT (BULETAN PRESENTASI) -->
+    <div id="laser-pointer" class="laser-pointer">
+        <div class="laser-dot"></div>
+        <div class="laser-ring"></div>
+    </div>
+
+    <!-- 🔹 FLOATING PRESENTATION TOOLBAR -->
+    <div class="laser-toolbar" id="laserToolbar">
+        <button type="button" class="laser-btn active" id="btnToggleLaser" onclick="toggleLaserPointer()" title="Shortcut: Tekan tombol L di keyboard">
+            <i class="fas fa-bullseye"></i> <span>Laser ON</span>
+        </button>
+        <div style="height: 14px; width: 1px; background: rgba(255,255,255,0.2);"></div>
+        <div class="laser-color-dot active" style="background:#ff1744;" onclick="setLaserColor('#ff1744')" title="Merah Laser"></div>
+        <div class="laser-color-dot" style="background:#00d2ff;" onclick="setLaserColor('#00d2ff')" title="Cyan Neon"></div>
+        <div class="laser-color-dot" style="background:#ffc107;" onclick="setLaserColor('#ffc107')" title="Gold / Kuning"></div>
+        <div class="laser-color-dot" style="background:#00e396;" onclick="setLaserColor('#00e396')" title="Hijau Neon"></div>
+    </div>
+
     <div id="cloud-transition" class="cloud-transition"></div>
 
     <div class="cloud c1"></div>
@@ -509,11 +724,40 @@ function getHtmlLaporan($tipe, $labelMulai, $labelSelesai, $customData = null)
         <div class="slides">
             <?php
             foreach ($slides as $slide) {
+                // Parameter warna & kustomisasi (dengan fallback default elegan)
+                $warnaJudul = !empty($slide['warna_judul']) ? $slide['warna_judul'] : '#00d2ff';
+                $warnaSub   = !empty($slide['warna_subjudul']) ? $slide['warna_subjudul'] : '#94a3b8';
+                $warnaBg    = !empty($slide['warna_bg']) ? $slide['warna_bg'] : '';
+                $warnaTeks  = !empty($slide['warna_teks']) ? $slide['warna_teks'] : '#ffffff';
+                $warnaAksen = !empty($slide['warna_aksen']) ? $slide['warna_aksen'] : $warnaJudul;
+                $subjudul   = !empty($slide['subjudul']) ? $slide['subjudul'] : '';
+
+                // Styling section per slide
+                $styleSection = "";
+                if (!empty($warnaBg)) {
+                    $styleSection .= "background: {$warnaBg} !important;";
+                }
+                if (!empty($warnaTeks)) {
+                    $styleSection .= "color: {$warnaTeks} !important;";
+                }
+                $styleSectionAttr = !empty($styleSection) ? " style='{$styleSection}'" : "";
+
                 if ($slide['tipe'] == 'produk_naik_turun') {
-                    $kategori_list = [['id' => 'food', 'title' => 'DIVISI 1 : FOOD'], ['id' => 'nonfood', 'title' => 'DIVISI 2 : NON FOOD'], ['id' => 'gms', 'title' => 'DIVISI 3 : GMS'], ['id' => 'perishable', 'title' => 'DIVISI 4 : PERISHABLE'], ['id' => 'tobacco', 'title' => 'KHUSUS : TOBACCO']];
+                    $kategori_list = [
+                        ['id' => 'food', 'title' => 'DIVISI 1 : FOOD'],
+                        ['id' => 'nonfood', 'title' => 'DIVISI 2 : NON FOOD'],
+                        ['id' => 'gms', 'title' => 'DIVISI 3 : GMS'],
+                        ['id' => 'perishable', 'title' => 'DIVISI 4 : PERISHABLE'],
+                        ['id' => 'tobacco', 'title' => 'KHUSUS : TOBACCO']
+                    ];
                     foreach ($kategori_list as $kat) {
-                        echo "<section data-transition='convex'>";
-                        echo "<h2 class='slide-title'>" . htmlspecialchars($slide['judul']) . "</h2><div id='containerProdukNaikTurun_{$kat['id']}' class='table-slide-container ppt-produk-container anim-element' data-kategori='{$kat['id']}'></div></section>";
+                        echo "<section data-transition='convex'{$styleSectionAttr}>";
+                        echo "<h2 class='slide-title' style='color: {$warnaJudul} !important; text-shadow: 0 0 15px {$warnaJudul}80; margin-bottom: 6px !important;'>" . htmlspecialchars($slide['judul']) . "</h2>";
+                        if (!empty($subjudul)) {
+                            echo "<div class='slide-subtitle' style='color: {$warnaSub} !important; margin-bottom: 6px !important;'>" . htmlspecialchars($subjudul) . "</div>";
+                        }
+                        echo "<div id='containerProdukNaikTurun_{$kat['id']}' class='table-slide-container ppt-produk-container anim-element' data-kategori='{$kat['id']}'></div>";
+                        echo "</section>";
                     }
                     continue;
                 }
@@ -521,29 +765,42 @@ function getHtmlLaporan($tipe, $labelMulai, $labelSelesai, $customData = null)
                 // 🔹 Cover dan Penutup pakai efek transisi ZOOM biar megah
                 $transition = ($slide['tipe'] == 'cover' || $slide['tipe'] == 'closing') ? "zoom" : "convex";
 
-                echo "<section data-transition='$transition'>";
+                echo "<section data-transition='$transition'{$styleSectionAttr}>";
 
                 // Jangan nampilin judul standar kalau itu slide cover atau penutup
                 if ($slide['tipe'] != 'cover' && $slide['tipe'] != 'closing') {
-                    echo "<h2 class='slide-title'>" . htmlspecialchars($slide['judul']) . "</h2>";
+                    echo "<h2 class='slide-title' style='color: {$warnaJudul} !important; text-shadow: 0 0 15px {$warnaJudul}80;'>" . htmlspecialchars($slide['judul']) . "</h2>";
+                    if (!empty($subjudul)) {
+                        echo "<div class='slide-subtitle' style='color: {$warnaSub} !important;'>" . htmlspecialchars($subjudul) . "</div>";
+                    }
                 }
 
                 if ($slide['tipe'] == 'cover') {
+                    $judulCover = !empty($slide['judul']) ? htmlspecialchars($slide['judul']) : "RAKOR SPI BDG 2P";
+                    $subjudulCover = !empty($subjudul) ? htmlspecialchars($subjudul) : "PERIODE: $labelBulanDari - $labelBulanSampai";
+                    $warnaCoverJudul = !empty($slide['warna_judul']) ? $slide['warna_judul'] : '#ffffff';
+                    $warnaCoverSub = !empty($slide['warna_subjudul']) ? $slide['warna_subjudul'] : '#00d2ff';
+                    $aksenCover = !empty($slide['warna_aksen']) ? $slide['warna_aksen'] : $warnaCoverSub;
+
                     echo "<div class='d-flex flex-column justify-content-center align-items-center anim-cover' style='height: 100%;'>
-                            <h1 style='color: #fff; font-size: 3.5em; font-weight: 900; text-shadow: 0 0 20px rgba(0,210,255,0.6);'>" . htmlspecialchars($slide['judul']) . "</h1>
-                            <h3 style='color: #00d2ff; font-weight: bold; letter-spacing: 2px;' class='mt-3'>PERIODE: $labelBulanDari - $labelBulanSampai</h3>
-                            <div style='margin-top: 40px; width: 60px; height: 4px; background: #00d2ff; border-radius: 5px; box-shadow: 0 0 10px #00d2ff;'></div>
+                            <h1 style='color: {$warnaCoverJudul}; font-size: 3.5em; font-weight: 900; text-shadow: 0 0 20px {$aksenCover}80;'>" . $judulCover . "</h1>
+                            <h3 style='color: {$warnaCoverSub}; font-weight: bold; letter-spacing: 2px;' class='mt-3'>{$subjudulCover}</h3>
+                            <div style='margin-top: 40px; width: 60px; height: 4px; background: {$aksenCover}; border-radius: 5px; box-shadow: 0 0 10px {$aksenCover};'></div>
                           </div>";
                 } else if ($slide['tipe'] == 'closing') {
-
                     $judul_tutup = !empty($slide['judul']) ? htmlspecialchars($slide['judul']) : "TERIMA KASIH";
+                    $subjudul_tutup = !empty($subjudul) ? htmlspecialchars($subjudul) : "REPORT PERIODE: $labelBulanDari - $labelBulanSampai";
+                    $warnaTutupJudul = !empty($slide['warna_judul']) ? $slide['warna_judul'] : '#ffffff';
+                    $warnaTutupSub = !empty($slide['warna_subjudul']) ? $slide['warna_subjudul'] : '#00e396';
+                    $aksenTutup = !empty($slide['warna_aksen']) ? $slide['warna_aksen'] : $warnaTutupSub;
+
                     echo "<div class='d-flex flex-column justify-content-center align-items-center anim-cover' style='height: 100%;'>
-                            <i class='fas fa-check-circle mb-4' style='font-size: 5em; color: #00e396; filter: drop-shadow(0 0 15px rgba(0,227,150,0.5));'></i>
-                            <h1 style='color: #fff; font-size: 4em; font-weight: 900; text-shadow: 0 0 20px rgba(0,210,255,0.6); letter-spacing: 3px; text-transform: uppercase;'>" . $judul_tutup . "</h1>
+                            <i class='fas fa-check-circle mb-4' style='font-size: 5em; color: {$aksenTutup}; filter: drop-shadow(0 0 15px {$aksenTutup}80);'></i>
+                            <h1 style='color: {$warnaTutupJudul}; font-size: 4em; font-weight: 900; text-shadow: 0 0 20px {$aksenTutup}80; letter-spacing: 3px; text-transform: uppercase;'>" . $judul_tutup . "</h1>
                             
-                            <h3 style='color: #00e396; font-weight: bold; letter-spacing: 2px;' class='mt-3'>REPORT PERIODE: $labelBulanDari - $labelBulanSampai</h3>
+                            <h3 style='color: {$warnaTutupSub}; font-weight: bold; letter-spacing: 2px;' class='mt-3'>{$subjudul_tutup}</h3>
                             
-                            <div style='margin-top: 30px; width: 80px; height: 4px; background: #00e396; border-radius: 5px; box-shadow: 0 0 10px #00e396;'></div>
+                            <div style='margin-top: 30px; width: 80px; height: 4px; background: {$aksenTutup}; border-radius: 5px; box-shadow: 0 0 10px {$aksenTutup};'></div>
                           </div>";
                 } else {
                     $custom1 = isset($slide['custom1']) ? $slide['custom1'] : null;
@@ -585,7 +842,7 @@ function getHtmlLaporan($tipe, $labelMulai, $labelSelesai, $customData = null)
     <script src="report_spi/script.js"></script>
 
     <script>
-        // 🔹 FUNGSI RENDER TABEL PRODUK (UNTUK PRESENTASI)
+        // 🔹 FUNGSI RENDER TABEL PRODUK (UNTUK PRESENTASI - 1 HALAMAN ATAS BAWAH)
         window.renderTabelProduk = function() {
             let dataRaw = [];
             try {
@@ -594,6 +851,7 @@ function getHtmlLaporan($tipe, $labelMulai, $labelSelesai, $customData = null)
 
             document.querySelectorAll('.ppt-produk-container').forEach(container => {
                 const catId = container.getAttribute('data-kategori');
+
                 let divTitle = '';
                 if (catId === 'food') divTitle = 'DIVISI 1 : FOOD';
                 else if (catId === 'nonfood') divTitle = 'DIVISI 2 : NON FOOD';
@@ -615,60 +873,65 @@ function getHtmlLaporan($tipe, $labelMulai, $labelSelesai, $customData = null)
                 const worst = filtered.filter(i => i.grow_sales < 0).sort((a, b) => a.grow_sales - b.grow_sales).slice(0, 10);
                 const best = filtered.filter(i => i.grow_sales > 0).sort((a, b) => b.grow_sales - a.grow_sales).slice(0, 10);
 
-                const mk = (d, t, c, icon) => {
+                const mkTable = (d, t, c, icon) => {
                     let rows = d.map(i => {
-                        // Kalkulasi persentase
                         let pctSales = i.sales_p1 != 0 ? (i.grow_sales / i.sales_p1) * 100 : (i.grow_sales > 0 ? 100 : 0);
                         let pctMargin = i.margin_p1 != 0 ? (i.grow_margin / i.margin_p1) * 100 : (i.grow_margin > 0 ? 100 : 0);
 
-                        let iconS = i.grow_sales > 0 ? '🔼 ' : (i.grow_sales < 0 ? '🔻 ' : '');
-                        let iconM = i.grow_margin > 0 ? '🔼 ' : (i.grow_margin < 0 ? '🔻 ' : '');
-
                         return `<tr>
-                            <td class='text-left'>${i.dept_nama || '-'}</td>
-                            <td class='text-center'>${i.plu || i.prdcd || '-'}</td>
-                            <td class='text-left'>${i.nama_barang || '-'}</td>
+                            <td class='text-left text-truncate' style='max-width: 110px;' title='${i.dept_nama || '-'}'>${i.dept_nama || '-'}</td>
+                            <td class='text-center' style='width: 80px;'>${i.plu || i.prdcd || '-'}</td>
+                            <td class='text-left text-truncate font-weight-bold text-white' style='max-width: 260px;' title='${i.nama_barang || '-'}'>${i.nama_barang || '-'}</td>
                             <td class='text-right'>${Math.round(i.sales_p1 || 0).toLocaleString('id-ID')}</td>
                             <td class='text-right'>${Math.round(i.margin_p1 || 0).toLocaleString('id-ID')}</td>
                             <td class='text-right'>${Math.round(i.sales_p2 || 0).toLocaleString('id-ID')}</td>
                             <td class='text-right'>${Math.round(i.margin_p2 || 0).toLocaleString('id-ID')}</td>
-                            <td class='text-right ${c}'>${Math.round(i.grow_sales || 0).toLocaleString('id-ID')}</td>
-                            <td class='text-right ${c}'>${Math.abs(pctSales).toFixed(2)}%</td>
-                            <td class='text-right ${c}'>${Math.round(i.grow_margin || 0).toLocaleString('id-ID')}</td>
-                            <td class='text-right ${c}'>${Math.abs(pctMargin).toFixed(2)}%</td>
+                            <td class='text-right ${c} font-weight-bold'>${Math.round(i.grow_sales || 0).toLocaleString('id-ID')}</td>
+                            <td class='text-right ${c} font-weight-bold'>${Math.abs(pctSales).toFixed(1)}%</td>
+                            <td class='text-right ${c} font-weight-bold'>${Math.round(i.grow_margin || 0).toLocaleString('id-ID')}</td>
+                            <td class='text-right ${c} font-weight-bold'>${Math.abs(pctMargin).toFixed(1)}%</td>
                         </tr>`;
                     }).join('');
 
                     return `
-                    <div style="background-color: #3b5998; border-radius: 5px; padding: 8px; margin-bottom: 10px; color: white;">
-                        <h4 style="margin:0; font-size: 1.2em; text-align: left; font-weight: bold;"><i class="fas fa-layer-group"></i> ${divTitle}</h4>
-                    </div>
-                    <h6 class='${c} m-0 font-weight-bold text-left' style='font-size:1.1em; margin-bottom: 5px !important;'>${icon} ${t}</h6>
-                    <table class='table table-bordered mb-4'>
-                        <thead class='text-dark'>
-                            <tr>
-                                <th rowspan='2' class='align-middle text-center' style='background-color: #f8f9fa;'>NAMA DEPT</th>
-                                <th rowspan='2' class='align-middle text-center' style='background-color: #f8f9fa;'>PLU</th>
-                                <th rowspan='2' class='align-middle text-center' style='background-color: #f8f9fa;'>NAMA BARANG</th>
-                                <th colspan='2' class='text-center' style='background-color: #ffff00;'>${window.namaBulanP1}</th>
-                                <th colspan='2' class='text-center' style='background-color: #00b050; color:#fff !important;'>${window.namaBulanP2}</th>
-                                <th colspan='4' class='text-center' style='background-color: #5b9bd5; color:#fff !important;'>GROWTH</th>
-                            </tr>
-                            <tr>
-                                <th class='text-center' style='background-color: #fff2cc;'>SALES</th>
-                                <th class='text-center' style='background-color: #fff2cc;'>MARGIN</th>
-                                <th class='text-center' style='background-color: #e2efda;'>SALES</th>
-                                <th class='text-center' style='background-color: #e2efda;'>MARGIN</th>
-                                <th class='text-center' style='background-color: #ddebf7;'>Rp SALES</th>
-                                <th class='text-center' style='background-color: #ddebf7;'>% SALES</th>
-                                <th class='text-center' style='background-color: #ddebf7;'>Rp MARGIN</th>
-                                <th class='text-center' style='background-color: #ddebf7;'>% MARGIN</th>
-                            </tr>
-                        </thead>
-                        <tbody>${rows || `<tr><td colspan="11" class="text-center text-white">No Data</td></tr>`}</tbody>
-                    </table>`;
+                    <div class="card-table-wrapper mb-2">
+                        <div class="d-flex align-items-center justify-content-between mb-1">
+                            <span class='${c} font-weight-bold text-left' style='font-size: 0.78em; letter-spacing: 0.5px;'>${icon} ${t}</span>
+                            <span class="badge badge-dark text-muted" style="font-size: 0.52em; border: 1px solid rgba(255,255,255,0.15); padding: 2px 5px;">Top 10</span>
+                        </div>
+                        <table class='table table-bordered m-0 w-100'>
+                            <thead class='text-dark'>
+                                <tr>
+                                    <th rowspan='2' class='align-middle text-center' style='background-color: #f8f9fa;'>DEPT</th>
+                                    <th rowspan='2' class='align-middle text-center' style='background-color: #f8f9fa;'>PLU</th>
+                                    <th rowspan='2' class='align-middle text-center' style='background-color: #f8f9fa;'>BARANG</th>
+                                    <th colspan='2' class='text-center' style='background-color: #ffff00;'>${window.namaBulanP1}</th>
+                                    <th colspan='2' class='text-center' style='background-color: #00b050; color:#fff !important;'>${window.namaBulanP2}</th>
+                                    <th colspan='4' class='text-center' style='background-color: #5b9bd5; color:#fff !important;'>GROWTH</th>
+                                </tr>
+                                <tr>
+                                    <th class='text-center' style='background-color: #fff2cc;'>SALES</th>
+                                    <th class='text-center' style='background-color: #fff2cc;'>MARG</th>
+                                    <th class='text-center' style='background-color: #e2efda;'>SALES</th>
+                                    <th class='text-center' style='background-color: #e2efda;'>MARG</th>
+                                    <th class='text-center' style='background-color: #ddebf7;'>Rp SLS</th>
+                                    <th class='text-center' style='background-color: #ddebf7;'>% SLS</th>
+                                    <th class='text-center' style='background-color: #ddebf7;'>Rp MRG</th>
+                                    <th class='text-center' style='background-color: #ddebf7;'>% MRG</th>
+                                </tr>
+                            </thead>
+                            <tbody>${rows || `<tr><td colspan="11" class="text-center text-white py-2">No Data</td></tr>`}</tbody>
+                        </table>
+                    </div>`;
                 };
-                container.innerHTML = mk(worst, 'ITEM TURUN (Worst Growth)', 'text-danger', '↓') + mk(best, 'ITEM NAIK (Best Growth)', 'text-success', '↑');
+
+                container.innerHTML = `
+                    <div style="background: linear-gradient(90deg, #1e293b, #2b395d, #1e293b); border: 1px solid rgba(0, 210, 255, 0.35); border-radius: 6px; padding: 4px 14px; margin-bottom: 6px; color: white; width: 100%; box-shadow: 0 3px 8px rgba(0,0,0,0.3); display: flex; align-items: center; justify-content: space-between;">
+                        <h5 style="margin:0; font-size: 0.95em; font-weight: bold; letter-spacing: 1.2px; color: #00d2ff;"><i class="fas fa-layer-group mr-2"></i> ${divTitle}</h5>
+                        <span class="badge badge-dark text-muted" style="font-size: 0.58em; border: 1px solid rgba(255,255,255,0.15);">Top 10 Item Turun & Naik</span>
+                    </div>
+                    ${mkTable(worst, 'ITEM TURUN (Worst Growth)', 'text-danger', '🔻')}
+                    ${mkTable(best, 'ITEM NAIK (Best Growth)', 'text-success', '🔼')}`;
             });
         };
 
@@ -799,6 +1062,103 @@ function getHtmlLaporan($tipe, $labelMulai, $labelSelesai, $customData = null)
             setTimeout(() => {
                 window.dispatchEvent(new Event('resize'));
             }, 500);
+        });
+
+        // ================= LASER POINTER CONTROLLER =================
+        let laserActive = true;
+        let currentLaserColor = '#ff1744';
+
+        function getSvgCursor(hex) {
+            let encodedHex = encodeURIComponent(hex);
+            return `url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="8" fill="${encodedHex}" stroke="%23ffffff" stroke-width="2"/><circle cx="14" cy="14" r="3" fill="%23ffffff"/></svg>') 14 14, default`;
+        }
+
+        // Set default laser mode on load
+        document.body.classList.add('laser-mode');
+        document.body.style.cursor = getSvgCursor(currentLaserColor);
+
+        window.addEventListener('mousemove', (e) => {
+            if (!laserActive) return;
+            const lp = document.getElementById('laser-pointer');
+            if (lp) {
+                lp.style.left = e.clientX + 'px';
+                lp.style.top = e.clientY + 'px';
+            }
+        });
+
+        window.addEventListener('mousedown', () => {
+            const lp = document.getElementById('laser-pointer');
+            if (lp) lp.classList.add('laser-click');
+        });
+
+        window.addEventListener('mouseup', () => {
+            const lp = document.getElementById('laser-pointer');
+            if (lp) lp.classList.remove('laser-click');
+        });
+
+        function toggleLaserPointer() {
+            laserActive = !laserActive;
+            const lp = document.getElementById('laser-pointer');
+            const laserBtn = document.getElementById('btnToggleLaser');
+
+            if (laserActive) {
+                document.body.classList.add('laser-mode');
+                document.body.style.cursor = getSvgCursor(currentLaserColor);
+                if (laserBtn) {
+                    laserBtn.classList.add('active');
+                    laserBtn.innerHTML = '<i class="fas fa-bullseye"></i> <span>Laser ON</span>';
+                    laserBtn.style.color = currentLaserColor;
+                    laserBtn.style.borderColor = currentLaserColor;
+                    laserBtn.style.background = `${currentLaserColor}25`;
+                }
+                if (lp) lp.style.display = 'block';
+            } else {
+                document.body.classList.remove('laser-mode');
+                document.body.style.cursor = 'default';
+                if (laserBtn) {
+                    laserBtn.classList.remove('active');
+                    laserBtn.innerHTML = '<i class="fas fa-mouse-pointer"></i> <span>Laser OFF</span>';
+                    laserBtn.style.color = '#fff';
+                    laserBtn.style.borderColor = 'transparent';
+                    laserBtn.style.background = 'transparent';
+                }
+                if (lp) lp.style.display = 'none';
+            }
+        }
+
+        function setLaserColor(hex) {
+            currentLaserColor = hex;
+            document.body.style.cursor = getSvgCursor(hex);
+
+            const lp = document.getElementById('laser-pointer');
+            const laserBtn = document.getElementById('btnToggleLaser');
+            const dot = lp ? lp.querySelector('.laser-dot') : null;
+            const ring = lp ? lp.querySelector('.laser-ring') : null;
+
+            if (dot) {
+                dot.style.background = hex;
+                dot.style.boxShadow = `0 0 10px ${hex}, 0 0 20px ${hex}, 0 0 35px ${hex}E6`;
+            }
+            if (ring) {
+                ring.style.borderColor = `${hex}80`;
+            }
+            if (laserBtn && laserActive) {
+                laserBtn.style.color = hex;
+                laserBtn.style.borderColor = hex;
+                laserBtn.style.background = `${hex}25`;
+            }
+            document.querySelectorAll('.laser-color-dot').forEach(el => {
+                let isMatch = el.style.background.includes(hex) || el.getAttribute('style').includes(hex);
+                el.classList.toggle('active', isMatch);
+            });
+        }
+
+        // Shortcut Keyboard: Tekan 'L' untuk On/Off Laser
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'l' || e.key === 'L') {
+                if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+                toggleLaserPointer();
+            }
         });
     </script>
 </body>
