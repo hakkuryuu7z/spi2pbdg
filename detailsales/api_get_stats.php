@@ -47,7 +47,15 @@ $sql_stats = "
              SELECT no_pb, MAX(ongkir) AS ongkir FROM payment_klikigr GROUP BY no_pb
          ) k ON h.obi_nopb = k.no_pb
          WHERE h.obi_tgltrans::date BETWEEN $1 AND $2 
-           AND GREATEST(COALESCE(h.obi_ekspedisi, 0), COALESCE(k.ongkir, 0)) > 0) AS total_pb_ongkir
+           AND GREATEST(COALESCE(h.obi_ekspedisi, 0), COALESCE(k.ongkir, 0)) > 0) AS total_pb_ongkir,
+        (SELECT COALESCE(SUM(p.pot_ongkir), 0) FROM payment_klikigr p 
+         LEFT JOIN tbtr_obi_h h ON p.no_pb = h.obi_nopb 
+         WHERE h.obi_tglpb::date BETWEEN $1 AND $2 
+           AND (h.obi_recid NOT LIKE '%B%' OR h.obi_recid IS NULL) ) AS total_nominal_pot_ongkir,
+        (SELECT COUNT(DISTINCT CASE WHEN p.pot_ongkir > 0 THEN h.obi_nopb END) FROM payment_klikigr p 
+         LEFT JOIN tbtr_obi_h h ON p.no_pb = h.obi_nopb 
+         WHERE h.obi_tglpb::date BETWEEN $1 AND $2 
+           AND (h.obi_recid NOT LIKE '%B%' OR h.obi_recid IS NULL) ) AS total_pb_pot_ongkir
 ";
 // --- PERUBAHAN PARAMETER: Kirim kedua tanggal ---
 $queryResult_stats = pg_query_params($conn, $sql_stats, [$tgl_mulai, $tgl_selesai]);
@@ -60,7 +68,9 @@ $response['stats'] = [
     'doublemember' => $result_stats['double_member_order'] ?? '0',
     'total_pb_adt' => $result_stats['total_pb_adt'] ?? '0',
     'total_pb_kirim' => $result_stats['total_pb_kirim'] ?? '0',
-    'total_pb_ongkir' => $result_stats['total_pb_ongkir'] ?? '0'
+    'total_pb_ongkir' => $result_stats['total_pb_ongkir'] ?? '0',
+    'total_nominal_pot_ongkir' => $result_stats['total_nominal_pot_ongkir'] ?? '0',
+    'total_pb_pot_ongkir' => $result_stats['total_pb_pot_ongkir'] ?? '0'
 ];
 
 

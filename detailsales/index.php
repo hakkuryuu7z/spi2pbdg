@@ -62,7 +62,7 @@
         </div>
     </div>
 
-    <!-- ROW 2: Statistik PO & Member & Sales per PB -->
+    <!-- ROW 2: Statistik PO & Member, Sales per PB & Pot. Ongkir PB -->
     <div id="reset-filter-card" class="col-6 col-md-2 mb-3 status-filter-card">
         <div class="card stat-card h-100">
             <div class="card-body d-flex align-items-center">
@@ -119,16 +119,33 @@
         </div>
     </div>
 
-    <div class="col-12 col-md-4 mb-3">
+    <!-- Sales per PB -->
+    <div class="col-6 col-md-2 mb-3">
         <div class="card stat-card h-100" style="cursor: pointer; transition: transform 0.2s;" onclick="lihatSalesPerPb()" onmouseover="this.style.transform='scale(1.03)'" onmouseout="this.style.transform='scale(1)'">
-            <div class="card-body d-flex align-items-center">
-                <div class="icon-circle bg-primary mr-3">
+            <div class="card-body d-flex align-items-center p-2 p-md-3">
+                <div class="icon-circle bg-primary mr-2 flex-shrink-0">
                     <i class="fas fa-chart-line fa-lg"></i>
                 </div>
-                <div>
-                    <div class="text-muted">Sales per PB</div>
-                    <div class="h4 font-weight-bold" id="sales_perpb">Memuat...</div>
-                    <small class="text-info"><i class="fas fa-hand-pointer"></i> Klik untuk Detail MR</small>
+                <div style="min-width: 0; overflow: hidden;">
+                    <div class="text-muted text-truncate" style="font-size: 0.82rem;">Sales per PB</div>
+                    <div class="font-weight-bold text-truncate" id="sales_perpb" style="font-size: 1.15rem; color: var(--text-primary-color);">Memuat...</div>
+                    <small class="text-info text-truncate d-block"><i class="fas fa-hand-pointer"></i> Detail MR</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pot. Ongkir PB (di samping Sales per PB) -->
+    <div class="col-6 col-md-2 mb-3">
+        <div class="card stat-card h-100" style="cursor: pointer; transition: transform 0.2s;" onclick="bukaModalPbPotOngkir()" onmouseover="this.style.transform='scale(1.03)'" onmouseout="this.style.transform='scale(1)'">
+            <div class="card-body d-flex align-items-center p-2 p-md-3">
+                <div class="icon-circle bg-success mr-2 text-white flex-shrink-0" style="box-shadow: 0 0 20px 2px rgba(40, 167, 69, 0.5);">
+                    <i class="fas fa-tags fa-lg"></i>
+                </div>
+                <div style="min-width: 0; overflow: hidden;">
+                    <div class="text-muted text-truncate" style="font-size: 0.82rem;">Pot. Ongkir PB</div>
+                    <div class="font-weight-bold text-truncate" id="total_nominal_pot_ongkir_card" style="font-size: 1.15rem; color: var(--text-primary-color);">Memuat...</div>
+                    <small class="text-success text-truncate d-block"><i class="fas fa-hand-pointer"></i> <span id="total_pb_pot_ongkir_card">0</span> PB (Rincian)</small>
                 </div>
             </div>
         </div>
@@ -934,6 +951,69 @@
                 <div class="mr-auto d-flex flex-wrap align-items-center">
                     <span class="mr-3 text-white">Total PB: <strong id="summaryCountPbKirim" class="text-info font-weight-bold">0 PB</strong></span>
                     <span class="text-white">Grand Total: <strong id="grandTotalPbKirim" class="text-warning font-weight-bold">Rp 0</strong></span>
+                </div>
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Tutup</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Detail PB Potongan Ongkir List -->
+<div class="modal fade" id="modalPbPotOngkirList" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable" role="document">
+        <div class="modal-content shadow-lg" style="background-color: #1e1e2d; color: #fff; border: 1px solid #28a745;">
+            <div class="modal-header border-bottom border-secondary" style="background-color: #1e7e34;">
+                <h5 class="modal-title font-weight-bold text-white">
+                    <i class="fas fa-tags mr-2"></i>Daftar PB dengan Potongan Ongkir
+                </h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body" style="background-color: #1e1e2d;">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+                    <h6 class="mb-2 mb-md-0 font-weight-bold text-light" id="periodePbPotOngkirModal">Periode: -</h6>
+                    <div class="d-flex align-items-center">
+                        <input type="text" id="searchPbPotOngkirModal" class="form-control form-control-sm mr-2" placeholder="Cari PB / Member..." style="max-width: 220px; background-color: #2b3a50; color: #fff; border: 1px solid #475569;">
+                        <button class="btn btn-success btn-sm shadow-sm text-nowrap" onclick="exportTableToExcel('tabelPbPotOngkirModal', 'Detail_PB_Potongan_Ongkir')">
+                            <i class="fas fa-file-excel mr-1"></i> Export Excel
+                        </button>
+                    </div>
+                </div>
+
+                <div id="loadingPbPotOngkirModal" class="text-center py-4" style="display:none;">
+                    <div class="spinner-border text-success" role="status"></div>
+                    <p class="mt-2 text-muted">Memuat data PB Potongan Ongkir...</p>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover table-dark mb-0" id="tabelPbPotOngkirModal" style="background-color: #2a2e35;">
+                        <thead class="text-center" style="background-color: #1b1b29;">
+                            <tr>
+                                <th>No</th>
+                                <th>Tgl PB</th>
+                                <th>No. PB</th>
+                                <th>No. Trans</th>
+                                <th>Kode Member</th>
+                                <th>Nama Member</th>
+                                <th>Ekspedisi</th>
+                                <th>Status</th>
+                                <th>Pot. Ongkir</th>
+                                <th>Ongkir</th>
+                                <th>Total Bayar</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bodyPbPotOngkirModal">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer border-top border-secondary align-items-center">
+                <div class="mr-auto d-flex flex-wrap align-items-center">
+                    <span class="mr-3 text-white">Total PB: <strong id="summaryCountPbPotOngkir" class="text-info font-weight-bold">0 PB</strong></span>
+                    <span class="mr-3 text-white">Total Pot. Ongkir: <strong id="summaryNominalPotOngkir" class="text-success font-weight-bold">Rp 0</strong></span>
+                    <span class="text-white">Grand Total: <strong id="grandTotalPbPotOngkir" class="text-warning font-weight-bold">Rp 0</strong></span>
                 </div>
                 <button type="button" class="btn btn-secondary" data-dismiss="modal">Tutup</button>
             </div>

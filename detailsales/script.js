@@ -327,6 +327,7 @@ function getStatusBadge(status) {
 let globalPbAdtModalData = [];
 let globalPbKirimModalData = [];
 let globalPbOngkirModalData = [];
+let globalPbPotOngkirModalData = [];
 
 /**
  * Menampilkan Modal Daftar PB ADT
@@ -609,6 +610,106 @@ function renderTablePbOngkirModal(dataList) {
     $('#grandTotalPbOngkir').text(formatRupiah(grandTotalBayar));
 }
 
+/**
+ * Menampilkan Modal Daftar PB Potongan Ongkir
+ */
+function bukaModalPbPotOngkir() {
+    let tglMulai = $('#filterTanggalMulai').val();
+    let tglSelesai = $('#filterTanggalSelesai').val();
+    const today = new Date().toISOString().split('T')[0];
+
+    if (!tglMulai && !tglSelesai) {
+        tglMulai = today;
+        tglSelesai = today;
+    } else if (!tglMulai) {
+        tglMulai = tglSelesai;
+    } else if (!tglSelesai) {
+        tglSelesai = tglMulai;
+    }
+
+    $('#periodePbPotOngkirModal').text(`Periode: ${tglMulai} s/d ${tglSelesai}`);
+    $('#searchPbPotOngkirModal').val('');
+    $('#modalPbPotOngkirList').modal('show');
+    $('#loadingPbPotOngkirModal').show();
+    $('#tabelPbPotOngkirModal').hide();
+
+    $.ajax({
+        url: 'detailsales/api_get_pb_pot_ongkir_list.php',
+        type: 'GET',
+        dataType: 'json',
+        data: {
+            tanggal_mulai: tglMulai,
+            tanggal_selesai: tglSelesai
+        },
+        success: function(response) {
+            $('#loadingPbPotOngkirModal').hide();
+            $('#tabelPbPotOngkirModal').show();
+
+            globalPbPotOngkirModalData = (response.status === 'success' && response.data) ? response.data : [];
+            renderTablePbPotOngkirModal(globalPbPotOngkirModalData);
+        },
+        error: function() {
+            $('#loadingPbPotOngkirModal').hide();
+            $('#tabelPbPotOngkirModal').show();
+            $('#bodyPbPotOngkirModal').html('<tr><td colspan="12" class="text-center text-danger">Gagal memuat data PB Potongan Ongkir.</td></tr>');
+            $('#summaryCountPbPotOngkir').text('0 PB');
+            $('#summaryNominalPotOngkir').text('Rp 0');
+            $('#grandTotalPbPotOngkir').text('Rp 0');
+        }
+    });
+}
+
+function renderTablePbPotOngkirModal(dataList) {
+    const tbody = $('#bodyPbPotOngkirModal');
+    tbody.empty();
+
+    if (!dataList || dataList.length === 0) {
+        tbody.html('<tr><td colspan="12" class="text-center text-muted py-3">Tidak ada data PB dengan Potongan Ongkir pada periode ini.</td></tr>');
+        $('#summaryCountPbPotOngkir').text('0 PB');
+        $('#summaryNominalPotOngkir').text('Rp 0');
+        $('#grandTotalPbPotOngkir').text('Rp 0');
+        return;
+    }
+
+    let html = '';
+    let grandTotalBayar = 0;
+    let grandTotalPotOngkir = 0;
+
+    dataList.forEach((item, index) => {
+        const totalBayar = parseFloat(item.totalbayar) || 0;
+        const potOngkir = parseFloat(item.pot_ongkir) || 0;
+        const ongkir = parseFloat(item.ongkir) || 0;
+        grandTotalBayar += totalBayar;
+        grandTotalPotOngkir += potOngkir;
+
+        html += `
+            <tr>
+                <td class="text-center align-middle">${index + 1}</td>
+                <td class="text-center align-middle">${item.tgl_pb || '-'}</td>
+                <td class="font-weight-bold text-info align-middle">${item.obi_nopb || '-'}</td>
+                <td class="text-center align-middle">${item.obi_notrans || '-'}</td>
+                <td class="text-center align-middle">${item.obi_kdmember || '-'}</td>
+                <td class="align-middle">${item.cus_namamember || '-'}</td>
+                <td class="align-middle"><small class="text-light">${item.obi_kdekspedisi || '-'}</small></td>
+                <td class="text-center align-middle">${getStatusBadge(item.status)}</td>
+                <td class="text-right font-weight-bold text-success align-middle">${formatRupiah(potOngkir)}</td>
+                <td class="text-right font-weight-bold text-danger align-middle">${formatRupiah(ongkir)}</td>
+                <td class="text-right font-weight-bold text-info align-middle">${formatRupiah(totalBayar)}</td>
+                <td class="text-center align-middle">
+                    <button class="btn btn-sm btn-outline-info" onclick="lihatDetail('${item.obi_nopb}')">
+                        <i class="fas fa-eye"></i> Detail
+                    </button>
+                </td>
+            </tr>
+        `;
+    });
+
+    tbody.html(html);
+    $('#summaryCountPbPotOngkir').text(dataList.length + ' PB');
+    $('#summaryNominalPotOngkir').text(formatRupiah(grandTotalPotOngkir));
+    $('#grandTotalPbPotOngkir').text(formatRupiah(grandTotalBayar));
+}
+
 // Bind to window to guarantee availability
 window.bukaModalPbAdt = bukaModalPbAdt;
 window.bukaModalPbKirim = bukaModalPbKirim;
@@ -616,6 +717,8 @@ window.bukaModalPbOngkir = bukaModalPbOngkir;
 window.renderTablePbAdtModal = renderTablePbAdtModal;
 window.renderTablePbKirimModal = renderTablePbKirimModal;
 window.renderTablePbOngkirModal = renderTablePbOngkirModal;
+window.bukaModalPbPotOngkir = bukaModalPbPotOngkir;
+window.renderTablePbPotOngkirModal = renderTablePbPotOngkirModal;
 
 /**
  * Fungsi untuk Export Tabel HTML langsung ke file XLSX Asli menggunakan SheetJS
@@ -1442,6 +1545,8 @@ $(document).ready(function() {
                 $('#total_pb_adt_card').text(Number(response.stats.total_pb_adt || 0).toLocaleString('id-ID'));
                 $('#total_pb_kirim_card').text(Number(response.stats.total_pb_kirim || 0).toLocaleString('id-ID'));
                 $('#total_pb_ongkir_card').text(Number(response.stats.total_pb_ongkir || 0).toLocaleString('id-ID'));
+                $('#total_nominal_pot_ongkir_card').text(formatRupiah(response.stats.total_nominal_pot_ongkir || 0));
+                $('#total_pb_pot_ongkir_card').text(Number(response.stats.total_pb_pot_ongkir || 0).toLocaleString('id-ID'));
             }
             if (response.status_counts) {
                 const statusMap = {
@@ -1955,6 +2060,20 @@ $(document).ready(function() {
                    String(item.status || '').toLowerCase().includes(q);
         });
         renderTablePbOngkirModal(filtered);
+    });
+
+    // --- Event Listener Search Filter Modal PB Potongan Ongkir ---
+    $('#searchPbPotOngkirModal').on('keyup', function() {
+        const q = $(this).val().toLowerCase().trim();
+        const filtered = globalPbPotOngkirModalData.filter(item => {
+            return String(item.obi_nopb || '').toLowerCase().includes(q) ||
+                   String(item.obi_kdmember || '').toLowerCase().includes(q) ||
+                   String(item.cus_namamember || '').toLowerCase().includes(q) ||
+                   String(item.obi_notrans || '').toLowerCase().includes(q) ||
+                   String(item.obi_kdekspedisi || '').toLowerCase().includes(q) ||
+                   String(item.status || '').toLowerCase().includes(q);
+        });
+        renderTablePbPotOngkirModal(filtered);
     });
 
     // Fix scroll bar issue when multiple/nested modals are closed
