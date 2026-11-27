@@ -47,11 +47,78 @@ body {
     letter-spacing: 1px;
 }
 
+/* --- Strip Info TBMASTER_PERUSAHAAN & DB Switcher --- */
+.perusahaan-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.78rem;
+    color: var(--label-color);
+    background: rgba(17, 24, 39, 0.7);
+    border: 1px solid rgba(0, 170, 255, 0.25);
+    border-radius: 6px;
+    padding: 0.35rem 0.75rem;
+}
+
+.perusahaan-strip strong {
+    color: #e2e8f0;
+}
+
+.prs-sep {
+    color: #475569;
+}
+
+.db-switcher-wrap {
+    display: flex;
+    align-items: center;
+}
+
+.db-switch-btn {
+    background-color: #161b22;
+    border: 1px solid #30363d;
+    color: #8b949e;
+    font-family: var(--font-main);
+    font-size: 0.78rem;
+    padding: 0.35rem 0.75rem;
+    transition: all 0.2s ease;
+}
+
+.db-switch-btn:hover {
+    color: #ffffff;
+    border-color: var(--secondary-glow);
+}
+
+.db-switch-btn.active[data-db="prod"] {
+    background-color: rgba(0, 191, 165, 0.15);
+    border-color: #00bfa5;
+    color: #1de9b6;
+    box-shadow: 0 0 10px rgba(0, 191, 165, 0.35);
+}
+
+.db-switch-btn.active[data-db="simulasi"] {
+    background-color: rgba(245, 158, 11, 0.15);
+    border-color: #f59e0b;
+    color: #fbbf24;
+    box-shadow: 0 0 10px rgba(245, 158, 11, 0.35);
+}
+
+.btn-refresh-edp {
+    background-color: #161b22;
+    border: 1px solid #30363d;
+    color: var(--primary-glow);
+}
+
+.btn-refresh-edp:hover {
+    border-color: var(--primary-glow);
+    color: #ffffff;
+}
+
 /* --- Style Kartu Monitoring --- */
 .stat-card {
-    background-color: transparent;
-    border: 1px solid var(--border-color);
-    border-radius: 4px; /* Sedikit lengkungan agar tidak terlalu kaku */
+    background-color: #2c3e50;
+    border: 1px solid #4a6fa5;
+    border-radius: 8px;
     position: relative;
     overflow: hidden;
     transition: all 0.3s ease;
@@ -78,71 +145,205 @@ body {
 }
 
 .stat-card:hover::before {
-    left: 100%; /* Animasi garis bergerak saat hover */
+    left: 100%;
+}
+
+.stat-card.card-clickable {
+    cursor: pointer;
 }
 
 .stat-card .card-body {
     display: flex;
     align-items: center;
-    padding: 1rem 1.25rem;
+    padding: 1rem 1.15rem;
 }
 
 /* --- Ikon & Teks di Dalam Kartu --- */
 .card-icon {
-    font-size: 2rem;
+    font-size: 1.85rem;
     color: var(--primary-glow);
     text-shadow: 0 0 8px var(--primary-glow);
-    margin-right: 1rem;
+    margin-right: 0.9rem;
+    flex-shrink: 0;
 }
 
 .info-text {
     line-height: 1.2;
+    min-width: 0;
 }
 
 .text-label {
     color: var(--label-color);
-    font-size: 0.75rem;
+    font-size: 0.72rem;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.4px;
     margin-bottom: 0.25rem;
 }
 
 .data-value {
     color: #ffffff;
-    font-size: 1.5rem;
+    font-size: 1.45rem;
     font-weight: 600;
     margin-bottom: 0;
 }
-/* -- GAYA DASAR KARTU MONITORING -- */
-.stat-card {
-    background-color: #2c3e50; /* Warna dasar kartu (sesuaikan jika perlu) */
-    border: 1px solid #4a6fa5;
-    border-radius: 8px;
-    transition: all 0.3s ease; /* Transisi halus untuk semua perubahan */
-    /* Hapus border-left agar digantikan oleh glow */
+
+.click-hint {
+    margin-top: 0.35rem;
+    font-size: 0.65rem;
+    letter-spacing: 0.5px;
+    color: #94a3b8;
+    opacity: 0.85;
 }
 
 /* -- DANGER STATE (Value > 0) -- */
 .stat-card.card-danger {
-    border-color: #e53935; /* Border Merah Tegas */
-    box-shadow: 0 0 15px rgba(229, 57, 53, 0.6); /* EFEK GLOW MERAH */
+    border-color: #e53935;
+    box-shadow: 0 0 15px rgba(229, 57, 53, 0.6);
 }
 
 .stat-card.card-danger .card-icon,
 .stat-card.card-danger .data-value,
 .stat-card.card-danger .text-label {
-    color: #ef5350; /* Warna Ikon & Teks Merah Terang */
+    color: #ef5350;
 }
-
 
 /* -- SUCCESS STATE (Value = 0) -- */
 .stat-card.card-success {
-    border-color: #00bfa5; /* Border Teal/Hijau Cerah */
-    box-shadow: 0 0 15px rgba(0, 191, 165, 0.6); /* EFEK GLOW HIJAU */
+    border-color: #00bfa5;
+    box-shadow: 0 0 15px rgba(0, 191, 165, 0.6);
 }
 
 .stat-card.card-success .card-icon,
 .stat-card.card-success .data-value,
 .stat-card.card-success .text-label {
-    color: #1de9b6; /* Warna Ikon & Teks Hijau Terang */
+    color: #1de9b6;
+}
+
+/* -- WARNING STATE (e.g. FMFLCS aktif/terisi) -- */
+.stat-card.card-warning {
+    border-color: #f59e0b;
+    box-shadow: 0 0 15px rgba(245, 158, 11, 0.55);
+}
+
+.stat-card.card-warning .card-icon,
+.stat-card.card-warning .data-value,
+.stat-card.card-warning .text-label {
+    color: #fbbf24;
+}
+
+/* --- MODAL HACKER STYLE (untuk modalMarginMinus & modalMonthendDetail) --- */
+.hacker-modal .modal-content {
+    background-color: #111827;
+    border: 1px solid #00ffc3;
+    box-shadow: 0 0 25px rgba(0, 255, 195, 0.2);
+    color: #d1d5db;
+}
+
+.hacker-modal .modal-header {
+    border-bottom: 2px solid #374151;
+    background-color: #1f2937;
+}
+
+.hacker-modal .modal-title {
+    color: #a3e635;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.hacker-modal .close {
+    color: #a3e635;
+    text-shadow: 0 0 5px #a3e635;
+    opacity: 1;
+}
+
+.hacker-modal .close:hover {
+    color: #ffffff;
+}
+
+.hacker-search-input {
+    width: 240px;
+    background-color: #1f2937 !important;
+    border: 1px solid #374151 !important;
+    color: #e5e7eb !important;
+    font-size: 0.78rem;
+}
+
+.hacker-search-input:focus {
+    border-color: #00ffc3 !important;
+    box-shadow: 0 0 8px rgba(0, 255, 195, 0.25) !important;
+}
+
+.table-responsive-hacker {
+    max-height: 62vh;
+    overflow-y: auto;
+}
+
+.hacker-modal .table-hacker {
+    font-family: 'Fira Code', 'Consolas', monospace;
+    font-size: 0.8rem;
+}
+
+.hacker-modal .table-hacker thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background-color: #1f2937;
+    border-color: #374151 !important;
+    vertical-align: middle !important;
+}
+
+.hacker-modal .th-group-cyan {
+    border-top: 3px solid #06b6d4 !important;
+    color: #22d3ee;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+}
+
+.hacker-modal .th-group-lime {
+    border-top: 3px solid #a3e635 !important;
+    color: #a3e635;
+    text-transform: uppercase;
+}
+
+.hacker-modal .th-group-white {
+    border-top: 3px solid #e5e7eb !important;
+    color: #e5e7eb;
+    text-transform: uppercase;
+}
+
+.hacker-modal .th-group-orange {
+    border-top: 3px solid #f97316 !important;
+    color: #fb923c;
+    text-transform: uppercase;
+}
+
+.hacker-modal tbody tr:hover {
+    background-color: rgba(0, 255, 195, 0.08) !important;
+}
+
+.hacker-modal tbody tr.row-alert-danger {
+    background-color: rgba(229, 57, 53, 0.16) !important;
+}
+
+.hacker-modal tbody td {
+    border-color: #374151 !important;
+    color: #cbd5e1;
+    vertical-align: middle;
+}
+
+.hacker-modal .val-white { color: #f8fafc; font-weight: 600; }
+.hacker-modal .val-orange { color: #fb923c; font-weight: 600; }
+
+.badge-cocok {
+    background-color: rgba(16, 185, 129, 0.2);
+    border: 1px solid #10b981;
+    color: #34d399;
+    padding: 0.25rem 0.55rem;
+}
+
+.badge-selisih {
+    background-color: rgba(239, 68, 68, 0.25);
+    border: 1px solid #ef4444;
+    color: #fca5a5;
+    padding: 0.25rem 0.55rem;
 }

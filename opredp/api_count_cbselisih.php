@@ -1,15 +1,14 @@
 <?php
-// Set header agar output menjadi format JSON
 header('Content-Type: application/json');
+require_once __DIR__ . '/db_connect.php';
 
-// Memanggil file koneksi database
-require_once "../connection/index.php";
-
-// Inisialisasi array response
 $response = [];
+$conn = null;
 
 try {
-    // Query SQL untuk menghitung jumlah selisih cashback di bulan berjalan
+    $conn = getOprEdpConnection();
+    $prs = getActivePerusahaanInfo($conn);
+
     $sql = "
         SELECT 
             COUNT(*) AS total 
@@ -39,7 +38,8 @@ try {
                             TO_CHAR(tgl_trans::date, 'yyyy-mm-dd') AS tgl_trans,
                             SUM(cashback) AS smph_cashback
                         FROM m_promosi_h
-                        WHERE DATE_TRUNC('month', tgl_trans) = DATE_TRUNC('month', CURRENT_DATE)
+                        WHERE date_trunc('day', tgl_trans) >= $1::date
+                          AND date_trunc('day', tgl_trans) <= $2::date
                         GROUP BY tgl_trans
                     ) AS finalq 
                     GROUP BY tgl_trans
@@ -49,7 +49,8 @@ try {
                         trp_transactiondate::date AS trp_transactiondate,
                         SUM(trp_cashback) AS strp_cashback
                     FROM tbtr_transaksi_promosi
-                    WHERE DATE_TRUNC('month', trp_transactiondate) = DATE_TRUNC('month', CURRENT_DATE)
+                    WHERE date_trunc('day', trp_transactiondate) >= $1::date
+                      AND date_trunc('day', trp_transactiondate) <= $2::date
                     GROUP BY trp_transactiondate
                 ) AS ab ON ac.tgl_trans = ab.trp_transactiondate
                 ORDER BY ac.tgl_trans ASC
@@ -58,34 +59,23 @@ try {
         ) AS main;
     ";
 
-    // Eksekusi query
-    $result = pg_query($conn, $sql);
-
-    // Cek jika query gagal dieksekusi
+    $result = @pg_query_params($conn, $sql, [$prs['month_start'], $prs['month_end']]);
     if (!$result) {
         throw new Exception("Eksekusi query gagal: " . pg_last_error($conn));
     }
 
-    // Ambil hasil query (satu baris data) sebagai associative array
     $data = pg_fetch_assoc($result);
-
-    // Set status response sukses
     $response['status'] = 'success';
-
-    // Masukkan data hasil count ke dalam response
     $response['data'] = [
         'total' => isset($data['total']) ? (int)$data['total'] : 0
     ];
 } catch (Exception $e) {
-    // Jika terjadi error, set status response menjadi error
     $response['status'] = 'error';
     $response['message'] = $e->getMessage();
 } finally {
-    // Selalu tutup koneksi database setelah selesai
     if ($conn) {
         pg_close($conn);
     }
 }
 
-// Tampilkan response dalam format JSON
 echo json_encode($response);

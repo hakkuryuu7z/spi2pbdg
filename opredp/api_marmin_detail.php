@@ -1,11 +1,13 @@
 <?php
 // opredp/api_marmin_detail.php
 header('Content-Type: application/json');
-require_once "../connection/index.php";
+require_once __DIR__ . '/db_connect.php';
 
 $response = [];
+$conn = null;
 
 try {
+    $conn = getOprEdpConnection();
     // Query Detail Baru dari Anda
     $sql = <<<SQL
     SELECT * FROM (

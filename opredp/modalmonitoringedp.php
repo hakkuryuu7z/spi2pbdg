@@ -1,9 +1,9 @@
-<div class="modal fade" id="modalMarginMinus" tabindex="-1" role="dialog" aria-hidden="true">
+<div class="modal fade hacker-modal" id="modalMarginMinus" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-xl" role="document" style="max-width: 95%;">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title glitch-text" data-text=">> SYSTEM_ALERT: MARGIN_ANOMALY_DETECTED">
-                    <i class="fas fa-terminal mr-2"></i> >> SYSTEM_ALERT: MARGIN_ANOMALY_DETECTED
+                    <i class="fas fa-terminal mr-2"></i> &gt;&gt; SYSTEM_ALERT: MARGIN_ANOMALY_DETECTED
                 </h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
@@ -11,7 +11,7 @@
             </div>
 
             <div class="modal-body" style="background-color: #111827;">
-                <div class="table-responsive">
+                <div class="table-responsive table-responsive-hacker">
                     <table class="table table-bordered table-sm table-hacker" id="tableMarginMinus">
                         <thead>
                             <tr class="text-center">
@@ -47,7 +47,43 @@
                     </table>
                 </div>
             </div>
-            <div class="modal-footer" style="border-top: 1px solid #374151;">
+            <div class="modal-footer" style="border-top: 1px solid #374151; background-color: #1f2937;">
+                <button type="button" class="btn btn-primary btn-sm" data-dismiss="modal">[ CLOSE_TERMINAL ]</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Detail Dinamis untuk Cek Monthend & Cashback -->
+<div class="modal fade hacker-modal" id="modalMonthendDetail" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-xl" role="document" style="max-width: 92%;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title mb-1" id="monthendModalTitle">
+                        <i class="fas fa-terminal mr-2"></i> &gt;&gt; LOADING_DETAIL...
+                    </h5>
+                    <small class="text-info d-block" id="monthendModalSubtitle">-</small>
+                </div>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+
+            <div class="modal-body" style="background-color: #111827;">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-2">
+                    <span class="badge badge-dark border border-info px-2 py-1" id="monthendRowCount">0 ROWS</span>
+                    <input type="text" class="form-control form-control-sm hacker-search-input" id="monthendDetailSearch" placeholder="Cari data dalam tabel...">
+                </div>
+                <div class="table-responsive table-responsive-hacker">
+                    <table class="table table-bordered table-sm table-hacker mb-0" id="tableMonthendDetail">
+                        <thead></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="modal-footer" style="border-top: 1px solid #374151; background-color: #1f2937;">
                 <button type="button" class="btn btn-primary btn-sm" data-dismiss="modal">[ CLOSE_TERMINAL ]</button>
             </div>
         </div>

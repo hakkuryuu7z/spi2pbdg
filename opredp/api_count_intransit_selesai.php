@@ -2,13 +2,15 @@
 // Set header agar output menjadi format JSON
 header('Content-Type: application/json');
 
-// Memanggil file koneksi database
-require_once "../connection/index.php";
+// Memanggil file koneksi database (support PROD / SIMULASI)
+require_once __DIR__ . '/db_connect.php';
 
 // Inisialisasi array response
 $response = [];
+$conn = null;
 
 try {
+    $conn = getOprEdpConnection();
     // Query SQL untuk menghitung intransit yang sudah selesai
     $sql = "
         SELECT
