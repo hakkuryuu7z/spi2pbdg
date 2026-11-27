@@ -26,7 +26,7 @@ $end_display   = date('d/m/Y', strtotime($end_clean));
 // 2. Query agregasi GET member per salesman/MR
 $sql = "
     SELECT 
-        COALESCE(NULLIF(TRIM(cus_nosalesman), ''), 'NON MR') AS salesman,
+        COALESCE(NULLIF(TRIM(cus_pic_member), ''), 'NON MR') AS salesman,
         COUNT(cus_kodemember) AS total_member_all_time,
         COUNT(CASE WHEN cus_tglregistrasi::date BETWEEN '$start_clean' AND '$end_clean' THEN 1 END) AS total_get
     FROM 
@@ -37,7 +37,7 @@ $sql = "
         AND CUS_NAMAKTP <> 'NEW'
         AND cus_kodemember != 'KLZVMJ'
     GROUP BY 
-        COALESCE(NULLIF(TRIM(cus_nosalesman), ''), 'NON MR')
+        COALESCE(NULLIF(TRIM(cus_pic_member), ''), 'NON MR')
     ORDER BY 
         total_get DESC, total_member_all_time DESC
 ";

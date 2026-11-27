@@ -35,7 +35,7 @@ if ($status_filter == 'valid') {
 // 3. QUERY UTAMA
 $sql = "
 SELECT
-    COALESCE(c.cus_nosalesman, 'NA') as salesman,
+    COALESCE(c.cus_pic_member, 'NA') as salesman,
     
     -- Total Dokumen
     COUNT(CASE WHEN 

@@ -20,7 +20,7 @@ SELECT
     b.cus_kodemember,
     b.cus_namamember,
     a.crm_kecamatan_usaha as cus_kecamatan,
-    b.cus_nosalesman,
+    b.cus_pic_member,
     a.crm_koordinat 
 FROM tbmaster_customer as b
 LEFT JOIN tbmaster_customercrm as a 

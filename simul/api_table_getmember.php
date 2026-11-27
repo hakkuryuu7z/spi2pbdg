@@ -28,7 +28,7 @@ if (file_exists($jsonFile)) {
 
 $sql = "
     SELECT 
-        cus_nosalesman as mr,
+        cus_pic_member as mr,
         COUNT(cus_kodemember) as total_member_all_time,
         COUNT(CASE WHEN TO_CHAR(cus_tglregistrasi::date, 'YYYY-MM') = '$filterBulan' THEN 1 END) as jmlh_get_bulan_ini,
         COUNT(CASE WHEN cus_tglregistrasi::date = '$filterTanggal' THEN 1 END) as get_harian
@@ -40,7 +40,7 @@ $sql = "
         AND CUS_NAMAKTP <> 'NEW'
         AND cus_kodemember != 'KLZVMJ'
     GROUP BY 
-        cus_nosalesman
+        cus_pic_member
     ORDER BY 
         COUNT(cus_kodemember) DESC
 ";
@@ -94,7 +94,7 @@ $sql_pb = "
                 WHEN h.obi_kdekspedisi = 'Ambil di Stock Point Indogrosir' THEN 'ADT'
                 ELSE 'COD'
             END AS ekspedisi,
-            c.cus_nosalesman,
+            c.cus_pic_member,
             case 
                 WHEN dsp_totaldsp is null then sum(total)
                 else dsp_totaldsp
@@ -115,11 +115,11 @@ $sql_pb = "
             h.obi_tglpb, 
             h.obi_nopb, 
             h.obi_kdekspedisi, 
-            c.cus_nosalesman, 
+            c.cus_pic_member, 
             spi.dsp_totaldsp
     )
     SELECT 
-        COALESCE(cus_nosalesman, 'Tanpa MR') AS cus_nosalesman,
+        COALESCE(cus_pic_member, 'Tanpa MR') AS cus_pic_member,
         COUNT(*) AS total_pb,
         COUNT(CASE WHEN ekspedisi = 'ADT' THEN 1 END) AS jml_adt,
         COUNT(CASE WHEN ekspedisi = 'COD' THEN 1 END) AS jml_cod,
@@ -129,7 +129,7 @@ $sql_pb = "
     FROM 
         DataTransaksi
     GROUP BY 
-        cus_nosalesman;
+        cus_pic_member;
 ";
 
 $params_pb = [$filterTanggal];
@@ -138,7 +138,7 @@ $query_pb = pg_query_params($conn, $sql_pb, $params_pb);
 $dataPB = [];
 if ($query_pb) {
     while ($rowPB = pg_fetch_assoc($query_pb)) {
-        $dataPB[$rowPB['cus_nosalesman']] = [
+        $dataPB[$rowPB['cus_pic_member']] = [
             'total_pb' => (int)$rowPB['total_pb'],
             'jml_adt' => (int)$rowPB['jml_adt'],
             'jml_cod' => (int)$rowPB['jml_cod'],

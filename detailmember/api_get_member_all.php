@@ -44,7 +44,7 @@ SELECT
     C.cus_namamember,
     C.cus_tlpmember,
     R.crm_email,
-    C.cus_nosalesman,
+    C.cus_pic_member,
     C.cus_tglregistrasi,
     C.cus_tglmulai,
     COALESCE(SUM(D.dtl_netto), 0) AS sales
@@ -63,7 +63,7 @@ GROUP BY
     C.cus_namamember,
     C.cus_tlpmember,
     R.crm_email,
-    C.cus_nosalesman,
+    C.cus_pic_member,
     C.cus_tglregistrasi,
     C.cus_tglmulai
 ORDER BY

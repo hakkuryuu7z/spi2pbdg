@@ -18,7 +18,7 @@ $sql = "
     SELECT 
         c.CUS_KODEMEMBER,
         c.CUS_NAMAMEMBER,
-        c.cus_nosalesman,
+        c.cus_pic_member,
         c.cus_alamatemail,
         CASE
             WHEN c.cus_tglmulai IS NULL THEN 'Non-Transaksi'

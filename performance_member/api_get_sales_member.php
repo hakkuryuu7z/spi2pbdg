@@ -37,7 +37,7 @@ try {
                 round(SUM(dtl_margin) / SUM(dtl_netto) * 100, 2)            AS dtl_margin_persen,
                 MIN(dtl_belanja_pertama)                                    AS dtl_belanja_pertama,
                 MAX(dtl_belanja_terakhir)                                   AS dtl_belanja_terakhir,
-                cus_nosalesman as mr,
+                cus_pic_member as mr,
                 cus_jarak as jarak,
                 SUM(CASE WHEN dtl_seqno = 1 THEN pot_ongkir ELSE 0 END)     as ongkir
             FROM
@@ -85,7 +85,7 @@ try {
                         sup_namasupplier     AS dtl_namasupplier,
                         jh_belanja_pertama   AS dtl_belanja_pertama,
                         jh_belanja_terakhir  AS dtl_belanja_terakhir,
-                        cus_nosalesman,
+                        cus_pic_member,
                         cus_jarak,
                         obi_recid,         
                         obi_kdekspedisi,   
@@ -189,7 +189,7 @@ try {
                                     ELSE
                                         ( trjd_quantity / CASE WHEN prd_unit = 'KG' THEN 1000 ELSE 1 END ) * trjd_baseprice
                                 END AS dtl_hpp,
-                                cus_nosalesman as cus_nosalesman,
+                                cus_pic_member as cus_pic_member,
                                 cus_jarak,
                                 obi_nopb,
                                 obi_recid,
@@ -231,7 +231,7 @@ try {
                 z.dtl_suboutlet,
                 z.dtl_cusno,
                 z.dtl_namamember,
-                z.cus_nosalesman,
+                z.cus_pic_member,
                 z.cus_jarak
             HAVING coalesce(SUM(dtl_netto),0) <> 0 
             ORDER BY 

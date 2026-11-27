@@ -29,7 +29,7 @@ try {
     $sql = "SELECT 
                 cus_kodemember,
                 cus_namamember,
-                cus_nosalesman,
+                cus_pic_member,
                 gfh_kodepromosi,
                 gfh_kethadiah,
                 gfh_namapromosi,

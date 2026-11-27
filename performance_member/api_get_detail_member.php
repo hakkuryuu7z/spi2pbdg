@@ -77,7 +77,7 @@ try {
                     sup_namasupplier     AS dtl_namasupplier,
                     jh_belanja_pertama   AS dtl_belanja_pertama,
                     jh_belanja_terakhir  AS dtl_belanja_terakhir,
-                    cus_nosalesman,
+                    cus_pic_member,
                     cus_jarak,
                     obi_recid,         
                     obi_kdekspedisi,   
@@ -181,7 +181,7 @@ try {
                                 ELSE
                                     ( trjd_quantity / CASE WHEN prd_unit = 'KG' THEN 1000 ELSE 1 END ) * trjd_baseprice
                             END AS dtl_hpp,
-                            cus_nosalesman as cus_nosalesman,
+                            cus_pic_member as cus_pic_member,
                             cus_jarak,
                             obi_nopb,
                             obi_recid,

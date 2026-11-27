@@ -18,7 +18,7 @@ $sql = "SELECT
             CUS_NAMAMEMBER as nama,
             to_char(CUS_TGLMULAI, 'DD-MM-YYYY') as tgl_aktif,
             cus_alamatmember1 as alamat,
-            cus_nosalesman as adv
+            cus_pic_member as adv
         FROM TBMASTER_CUSTOMER
         WHERE CUS_RECORDID is null
         AND CUS_KODEIGR = '2P'

@@ -1,10 +1,10 @@
 <?php
 header('Content-Type: application/json');
-include "../connection/index.php";
+include __DIR__ . "/../connection/index.php";
 
 if (!isset($_GET['mr']) || empty($_GET['mr'])) {
     http_response_code(400);
-    echo json_encode(['error' => 'Parameter MR (CUS_NOSALESMAN) dibutuhkan.']);
+    echo json_encode(['error' => 'Parameter MR (CUS_PIC_MEMBER) dibutuhkan.']);
     exit();
 }
 
@@ -41,22 +41,28 @@ SELECT
     C.CUS_KODEMEMBER,
     C.CUS_NAMAMEMBER,
     C.CUS_TLPMEMBER,
-    C.CUS_ALAMATMEMBER6 || ' ' || C.CUS_ALAMATMEMBER7 || ' ' || C.CUS_ALAMATMEMBER8 AS ALAMAT,
+    COALESCE(
+        'Desa:' || COALESCE(crm.crm_alamatusaha4, '') || ', Kec:' || COALESCE(crm.crm_kecamatan_usaha, '') || ', Kab:' || COALESCE(crm.crm_alamatusaha2, ''),
+        C.CUS_ALAMATMEMBER6 || ' ' || C.CUS_ALAMATMEMBER7 || ' ' || C.CUS_ALAMATMEMBER8,
+        '-'
+    ) AS ALAMAT,
     CASE 
         WHEN C.CUS_TGLMULAI IS NULL THEN 'NO TRANSAKSI'
         ELSE 'AKTIF'
     END AS STATUS,
     C.CUS_TGLREGISTRASI,
-    C.CUS_NOSALESMAN,
+    C.CUS_PIC_MEMBER,
     C.CUS_NAMAKTP,
-    COALESCE(SUM(S.dtl_netto), 0) as sales, -- Tambahkan COALESCE agar jika null jadi 0
+    COALESCE(SUM(S.dtl_netto), 0) as sales,
     MAX(S.dtl_tanggal) AS tgl_terakhir_belanja
 FROM
     TBMASTER_CUSTOMER AS C 
+LEFT JOIN
+    TBMASTER_CUSTOMERCRM AS crm ON C.CUS_KODEMEMBER = crm.crm_kodemember AND crm.crm_kodeigr = '2P'
 LEFT JOIN 
     detail_struk_cte AS S ON C.CUS_KODEMEMBER = S.DTL_CUSNO
 WHERE 
-    C.CUS_NOSALESMAN = $1 
+    C.CUS_PIC_MEMBER = $1 
     AND C.CUS_KODEIGR = '2P'
 GROUP BY 
     C.CUS_KODEMEMBER,
@@ -65,7 +71,7 @@ GROUP BY
     ALAMAT, 
     STATUS, 
     C.CUS_TGLREGISTRASI,
-    C.CUS_NOSALESMAN,
+    C.CUS_PIC_MEMBER,
     C.CUS_NAMAKTP
 ORDER BY
     tgl_terakhir_belanja ASC;

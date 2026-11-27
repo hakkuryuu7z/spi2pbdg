@@ -290,18 +290,24 @@
             <div class="card-body">
                 <form id="filterForm">
                     <div class="row align-items-end">
-                        <div class="col-md-4 col-lg-3 mb-2 mb-md-0">
+                        <div class="col-md-3 col-lg-3 mb-2 mb-md-0">
                             <label for="filterTanggalMulai" class="form-label font-weight-bold">Tanggal Mulai</label>
                             <input type="date" id="filterTanggalMulai" class="form-control">
                         </div>
-                        <div class="col-md-4 col-lg-3 mb-2 mb-md-0">
+                        <div class="col-md-3 col-lg-3 mb-2 mb-md-0">
                             <label for="filterTanggalSelesai" class="form-label font-weight-bold">Tanggal Selesai</label>
                             <input type="date" id="filterTanggalSelesai" class="form-control">
                         </div>
-                        <div class="col-md-3 col-lg-2">
+                        <div class="col-md-3 col-lg-2 mb-2 mb-md-0">
                             <button type="button" id="applyFilterBtn" class="btn btn-primary btn-block">
                                 <i class="fas fa-paper-plane mr-1"></i>
                                 <span>Terapkan</span>
+                            </button>
+                        </div>
+                        <div class="col-md-3 col-lg-2 mb-2 mb-md-0">
+                            <button type="button" id="btnExportXlsx" class="btn btn-success btn-block shadow-sm">
+                                <i class="fas fa-file-excel mr-1"></i>
+                                <span>Export XLSX</span>
                             </button>
                         </div>
                     </div>
@@ -316,8 +322,11 @@
 
     <div class="col-12">
         <div class="card">
-            <div class="card-header">
-                <h4 class="card-title">PB List</h4>
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h4 class="card-title mb-0">PB List</h4>
+                <button type="button" class="btn btn-success btn-sm btn-export-pb shadow-sm">
+                    <i class="fas fa-file-excel mr-1"></i> Export to XLSX
+                </button>
             </div>
 
             <div class="card-body">

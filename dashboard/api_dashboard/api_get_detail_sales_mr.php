@@ -29,9 +29,9 @@ $prev_start = $prevStartObj->format('Y-m-d');
 $prev_end   = $prevEndObj->format('Y-m-d');
 
 if ($salesman === 'HJK' || $salesman === 'Cabang Lain') {
-    $filter_salesman = "(cus_nosalesman IS NULL OR cus_nosalesman = '')";
+    $filter_salesman = "(cus_pic_member IS NULL OR cus_pic_member = '')";
 } else {
-    $filter_salesman = "cus_nosalesman = '$salesman'";
+    $filter_salesman = "cus_pic_member = '$salesman'";
 }
 
 // --- RUMUS MARGIN (Sama seperti file grafik) ---
@@ -56,7 +56,7 @@ $sql = "
 select
     TRJD_CUS_KODEMEMBER as MEMBERS,
     CUS_NAMAMEMBER as NAMA_MEMBER,
-    cus_nosalesman as MR,
+    cus_pic_member as MR,
     
     count(distinct CASE WHEN DATE(TRJD_TRANSACTIONDATE) BETWEEN '$start_date' AND '$end_date' THEN TRJD_PRDCD END) as PRODUK_BELI,
     count(distinct CASE WHEN DATE(TRJD_TRANSACTIONDATE) BETWEEN '$start_date' AND '$end_date' THEN TRJD_TRANSACTIONTYPE || TRJD_CREATE_DT || TRJD_CREATE_BY || TRJD_CASHIERSTATION || TRJD_TRANSACTIONNO END) as STD,
@@ -110,7 +110,7 @@ where
 GROUP BY
     TRJD_CUS_KODEMEMBER,    
     CUS_NAMAMEMBER,
-    cus_nosalesman
+    cus_pic_member
 HAVING 
     SUM(CASE WHEN DATE(TRJD_TRANSACTIONDATE) BETWEEN '$start_date' AND '$end_date' THEN TRJD_NOMINALAMT ELSE 0 END) <> 0
     OR

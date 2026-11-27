@@ -24,7 +24,7 @@ $mr_filter = $_GET['mr'];
 $filename = "kodemember_mr_" . $mr_filter . ".xlsx";
 
 // 5. Query untuk mengambil data
-$sql = "SELECT cus_kodemember FROM tbmaster_customer WHERE cus_kodeigr = '2P' AND cus_nosalesman = $1";
+$sql = "SELECT cus_kodemember FROM tbmaster_customer WHERE cus_kodeigr = '2P' AND cus_pic_member = $1";
 $queryResult = pg_query_params($conn, $sql, [$mr_filter]);
 
 // Jika query gagal, tampilkan error

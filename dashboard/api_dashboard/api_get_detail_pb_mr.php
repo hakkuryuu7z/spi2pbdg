@@ -36,7 +36,7 @@ SELECT
         ELSE h.obi_recid
     END AS status,
     h.obi_kdmember,
-    c.cus_nosalesman,
+    c.cus_pic_member,
     h.obi_nopb,
     c.cus_namamember,
     h.obi_notrans,
@@ -47,7 +47,7 @@ LEFT JOIN
     tbmaster_customer AS c ON h.obi_kdmember = c.cus_kodemember
 WHERE
     h.obi_tglpb::date BETWEEN '$start_date' AND '$end_date'
-    AND c.cus_nosalesman = '$salesman'
+    AND c.cus_pic_member = '$salesman'
 ORDER BY h.obi_tglpb DESC
 ";
 

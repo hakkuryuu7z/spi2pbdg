@@ -139,7 +139,7 @@ $(document).ready(function() {
                         <td>${m.cus_namamember || '-'}</td>
                         <td>${m.cus_tlpmember || '-'}</td>
                         <td>${m.crm_email || '-'}</td>
-                        <td><span class="badge badge-soft-info">${m.cus_nosalesman || '-'}</span></td>
+                        <td><span class="badge badge-soft-info">${m.cus_pic_member || '-'}</span></td>
                         <td>
                             <span class="badge ${badgeClass}">
                                 <i class="fas ${icon} mr-1"></i>${m.status}
@@ -232,7 +232,7 @@ $(document).ready(function() {
                             <td><span class="text-white">${m.cus_kodemember}</span></td>
                             <td>${m.cus_namamember}</td>
                             ${extraCol}
-                            <td>${m.cus_nosalesman || '-'}</td>
+                            <td>${m.cus_pic_member || '-'}</td>
                             <td>${badge}</td>
                             <td>${m.cus_tglmulai || '-'}</td>
                         </tr>
@@ -303,9 +303,9 @@ $(document).ready(function() {
             $('#tabel-MR tbody').append(`
                 <tr>
                     <td class="pl-4"><span class="text-white font-weight-bold">${item.total_get}</span></td>
-                    <td><span class="badge badge-soft-info">${item.cus_nosalesman}</span></td>
+                    <td><span class="badge badge-soft-info">${item.cus_pic_member}</span></td>
                     <td class="text-center pr-4">
-                        <button class="btn btn-sm btn-outline-info rounded-pill px-3" onclick="showMRDetail('${item.cus_nosalesman}')">Detail</button>
+                        <button class="btn btn-sm btn-outline-info rounded-pill px-3" onclick="showMRDetail('${item.cus_pic_member}')">Detail</button>
                     </td>
                 </tr>`);
         });

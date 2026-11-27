@@ -244,29 +244,41 @@
 </div>
 
 <div class="card card-modern mb-4">
-    <div class="card-header card-header-modern d-flex flex-row align-items-center justify-content-between">
-        <div>
+    <div class="card-header card-header-modern d-flex flex-column flex-md-row align-items-center justify-content-between">
+        <div class="mb-3 mb-md-0">
             <h5 class="m-0 font-weight-bold text-white">Member Sleeper</h5>
-            <small class="text-muted" id="sleeper_subtitle">Monitoring member tidak aktif belanja</small>
+            <small class="text-muted" id="sleeper_subtitle">Monitoring member tidak aktif belanja (Sleeper & Sleeper Kembali)</small>
         </div>
 
-        <div class="form-inline">
-            <small class="text-muted mr-2">Interval (Bulan):</small>
-            <div class="input-group input-group-sm mr-2">
-                <input type="number" id="sleeper_interval" class="form-control bg-dark border-0 text-white text-center" value="2" min="1" style="width: 60px;">
+        <div class="form-inline flex-wrap justify-content-center justify-content-md-end">
+            <small class="text-muted mr-1">Status:</small>
+            <div class="input-group input-group-sm mr-2 mb-2 mb-sm-0">
+                <select id="sleeper_status_filter" class="form-control bg-dark border-0 text-white" onchange="applySleeperFilter()">
+                    <option value="ALL">SEMUA STATUS</option>
+                    <option value="Sleeper">Sleeper</option>
+                    <option value="Sleeper Kembali">Sleeper Kembali</option>
+                </select>
             </div>
 
-            <small class="text-muted mr-2">Salesman:</small>
-            <div class="input-group input-group-sm mr-2">
-                <select id="sleeper_salesman_filter" class="form-control bg-dark border-0 text-white" onchange="renderSleeperTable()">
+            <small class="text-muted mr-1">Bulan Tidur:</small>
+            <div class="input-group input-group-sm mr-2 mb-2 mb-sm-0">
+                <select id="sleeper_bulan_filter" class="form-control bg-dark border-0 text-white" onchange="applySleeperFilter()">
+                    <option value="ALL">SEMUA BULAN</option>
+                </select>
+            </div>
+
+            <small class="text-muted mr-1">Salesman:</small>
+            <div class="input-group input-group-sm mr-2 mb-2 mb-sm-0">
+                <select id="sleeper_salesman_filter" class="form-control bg-dark border-0 text-white" onchange="applySleeperFilter()">
                     <option value="ALL">SEMUA</option>
                 </select>
             </div>
-            <button class="btn btn-sm btn-outline-danger mr-2" onclick="loadMemberSleeper()">
-                <i class="fas fa-search"></i> Cek Data
+
+            <button class="btn btn-sm btn-outline-info mr-2 mb-2 mb-sm-0 btn-modern" onclick="loadMemberSleeper()">
+                <i class="fas fa-sync-alt"></i> Refresh
             </button>
 
-            <button class="btn btn-sm btn-outline-success" onclick="exportSleeperExcel()">
+            <button class="btn btn-sm btn-outline-success mb-2 mb-sm-0 btn-modern" onclick="exportSleeperExcel()">
                 <i class="fas fa-file-excel"></i> Excel
             </button>
         </div>
@@ -277,13 +289,16 @@
             <table class="table table-modern table-hover" id="table_sleeper">
                 <thead>
                     <tr class="text-left">
-                        <th width="5%" class="text-center">NO</th>
-                        <th width="10%">KODE</th>
-                        <th width="20%">NAMA MEMBER</th>
-                        <th width="30%">ALAMAT</th>
-                        <th width="15%" class="text-center text-danger">BELANJA TERAKHIR</th>
-                        <th width="10%" class="text-center">SALESMAN</th>
-                        <th width="10%" class="text-right">TOTAL SALES</th>
+                        <th width="3%" class="text-center">NO</th>
+                        <th width="7%">KODE</th>
+                        <th width="16%">NAMA MEMBER</th>
+                        <th width="20%">ALAMAT</th>
+                        <th width="9%" class="text-center text-info">TGL REG</th>
+                        <th width="9%" class="text-center text-danger">BELANJA TERAKHIR</th>
+                        <th width="7%" class="text-center text-warning">BULAN TIDUR</th>
+                        <th width="6%" class="text-center">SALESMAN</th>
+                        <th width="11%" class="text-center">STATUS</th>
+                        <th width="12%" class="text-right text-success">TOTAL SALES</th>
                     </tr>
                 </thead>
                 <tbody id="body_sleeper">

@@ -16,7 +16,7 @@ $sql = "
         kategori_jarak,
         cus_kodemember,
         cus_namamember,
-        cus_nosalesman,
+        cus_pic_member,
         cus_alamatemail,
         status,
         cus_tglmulai,
@@ -33,7 +33,7 @@ $sql = "
             END AS kategori_jarak,
             c.CUS_KODEMEMBER,
             c.CUS_NAMAMEMBER,
-            c.cus_nosalesman,
+            c.cus_pic_member,
             c.cus_alamatemail,
             CASE
                 WHEN c.cus_tglmulai IS NULL THEN 'Non-Transaksi'

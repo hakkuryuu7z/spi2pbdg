@@ -1686,7 +1686,7 @@ function renderChartKumulatif(realisasi, targetData, labels) {
                 let colorIndex = 0;
 
                 data.forEach(item => {
-                    let salesmanID = item.cus_nosalesman || 'Unknown';
+                    let salesmanID = item.cus_pic_member || 'Unknown';
 
                     if (!salesmanColors[salesmanID]) {
                         salesmanColors[salesmanID] = colors[colorIndex % colors.length];

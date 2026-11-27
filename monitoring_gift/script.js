@@ -103,7 +103,7 @@ $(document).ready(function() {
         globalDataGift.forEach(item => {
             let key = '', label = '';
             if (groupBy === 'salesman') {
-                key = item.cus_nosalesman || 'Tidak Ada';
+                key = item.cus_pic_member || 'Tidak Ada';
                 label = key;
             } else if (groupBy === 'member') {
                 key = item.cus_kodemember || 'Tidak Ada';
@@ -163,7 +163,7 @@ $(document).ready(function() {
                         $.each(globalDataGift, function(index, item) {
                             rows.push([
                             index + 1,
-                            item.cus_nosalesman || '-',
+                            item.cus_pic_member || '-',
                             item.cus_kodemember || '-',
                             item.cus_namamember || '-',
                             item.gfh_kodepromosi || '-',

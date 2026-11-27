@@ -25,8 +25,8 @@ try {
 
     // Filter Salesman
     $mr_filter = ($mr_code === 'HJK')
-        ? "(cus.cus_nosalesman IS NULL OR cus.cus_nosalesman = '')"
-        : "cus.cus_nosalesman = '$safe_mr_code'";
+        ? "(cus.cus_pic_member IS NULL OR cus.cus_pic_member = '')"
+        : "cus.cus_pic_member = '$safe_mr_code'";
 
     // --- BAGIAN INTI QUERY (RAW DATA PER STRUK) ---
     // Ini adalah query dasar yang Anda berikan.
@@ -117,7 +117,7 @@ try {
             obi.obi_nopb,
             obi.obi_kdmember,
             cus.cus_namamember,
-            cus.cus_nosalesman,
+            cus.cus_pic_member,
             cus.cus_kodeoutlet,
             cus.cus_kodesuboutlet,
             klk.pot_ongkir,

@@ -699,41 +699,101 @@ function loadPBComparison() {
 }
 
 function loadMemberSleeper() {
-    var interval = $('#sleeper_interval').val() || 2;
-    $('#body_sleeper').html('<tr><td colspan="7" class="text-center p-4">Sedang mencari data sleeper... <div class="spinner-border spinner-border-sm text-danger"></div></td></tr>');
-    if($('#sleeper_subtitle').length) $('#sleeper_subtitle').text('Monitoring member tidak aktif belanja selama ' + interval + ' bulan');
+    $('#body_sleeper').html('<tr><td colspan="10" class="text-center p-4">Sedang mencari data sleeper... <div class="spinner-border spinner-border-sm text-danger"></div></td></tr>');
+    if($('#sleeper_subtitle').length) $('#sleeper_subtitle').text('Monitoring member tidak aktif belanja (Sleeper & Sleeper Kembali)');
 
     $.ajax({
-        url: 'simul/api_get_member_sleeper.php', type: 'GET', data: { interval: interval }, dataType: 'json',
+        url: 'simul/api_get_member_sleeper.php', 
+        type: 'GET', 
+        dataType: 'json',
         success: function(response) {
             if(response.status === 'success') {
                 globalSleeperData = response.data;
-                populateSalesmanFilter(globalSleeperData);
-                currentSleeperPage = 1; renderSleeperTable();
-            } else { $('#body_sleeper').html('<tr><td colspan="7" class="text-center text-danger">Error: ' + response.message + '</td></tr>'); }
+                populateSleeperFilters(globalSleeperData);
+                currentSleeperPage = 1; 
+                renderSleeperTable();
+            } else { 
+                $('#body_sleeper').html('<tr><td colspan="10" class="text-center text-danger">Error: ' + response.message + '</td></tr>'); 
+            }
         },
-        error: function(xhr, status, error) { $('#body_sleeper').html('<tr><td colspan="7" class="text-center text-danger">Gagal memuat data sleeper. Periksa koneksi/API.</td></tr>'); }
+        error: function(xhr, status, error) { 
+            $('#body_sleeper').html('<tr><td colspan="10" class="text-center text-danger">Gagal memuat data sleeper. Periksa koneksi/API.</td></tr>'); 
+        }
     });
 }
 
-function populateSalesmanFilter(data) {
+function populateSleeperFilters(data) {
+    // 1. Populate Salesman Filter
     var salesmanSet = new Set();
-    $.each(data, function(i, item){ if(item.salesman) salesmanSet.add(item.salesman); });
-    var selectHtml = '<option value="ALL">SEMUA</option>';
+    var bulanSet = new Set();
+    $.each(data, function(i, item){ 
+        if(item.no_salesman) salesmanSet.add(item.no_salesman); 
+        if(item.bulan_tidur_sekarang !== undefined && item.bulan_tidur_sekarang !== null) {
+            bulanSet.add(parseInt(item.bulan_tidur_sekarang, 10));
+        }
+    });
+
+    var selectSalesHtml = '<option value="ALL">SEMUA</option>';
     var sortedSales = Array.from(salesmanSet).sort();
-    sortedSales.forEach(function(sales) { selectHtml += '<option value="'+sales+'">'+sales+'</option>'; });
-    $('#sleeper_salesman_filter').html(selectHtml); $('#sleeper_salesman_filter').val('ALL');
+    sortedSales.forEach(function(sales) { 
+        selectSalesHtml += '<option value="'+sales+'">'+sales+'</option>'; 
+    });
+    $('#sleeper_salesman_filter').html(selectSalesHtml).val('ALL');
+
+    // 2. Populate Bulan Tidur Filter
+    var selectBulanHtml = '<option value="ALL">SEMUA BULAN</option>';
+    var sortedBulan = Array.from(bulanSet).sort(function(a, b) { return a - b; });
+    sortedBulan.forEach(function(bln) {
+        selectBulanHtml += '<option value="'+bln+'">'+bln+' Bulan</option>';
+    });
+    $('#sleeper_bulan_filter').html(selectBulanHtml).val('ALL');
+
+    // Reset status filter ke ALL jika ada
+    if($('#sleeper_status_filter').length) {
+        $('#sleeper_status_filter').val('ALL');
+    }
+}
+
+// Alias for backwards compatibility
+function populateSalesmanFilter(data) {
+    populateSleeperFilters(data);
+}
+
+function getFilteredSleeperData() {
+    var selectedStatus = $('#sleeper_status_filter').val() || 'ALL';
+    var selectedBulan = $('#sleeper_bulan_filter').val() || 'ALL';
+    var selectedSales = $('#sleeper_salesman_filter').val() || 'ALL';
+
+    return globalSleeperData.filter(function(item) {
+        if (selectedStatus !== 'ALL' && item.status_saat_ini !== selectedStatus) {
+            return false;
+        }
+        if (selectedBulan !== 'ALL' && String(item.bulan_tidur_sekarang) !== String(selectedBulan)) {
+            return false;
+        }
+        if (selectedSales !== 'ALL' && item.no_salesman !== selectedSales) {
+            return false;
+        }
+        return true;
+    });
+}
+
+function applySleeperFilter() {
+    currentSleeperPage = 1;
+    renderSleeperTable();
 }
 
 function renderSleeperTable() {
-    var selectedSales = $('#sleeper_salesman_filter').val();
-    var filteredData = globalSleeperData;
-    if (selectedSales && selectedSales !== 'ALL') { filteredData = globalSleeperData.filter(function(item) { return item.salesman === selectedSales; }); }
+    var filteredData = getFilteredSleeperData();
     var totalItems = filteredData.length;
+
     if (totalItems === 0) {
-        $('#body_sleeper').html('<tr><td colspan="7" class="text-center text-muted p-5">Tidak ditemukan data.</td></tr>');
-        $('#sleeperPaginationControls').html(''); $('#sleeperPageInfo').text(''); return;
+        $('#body_sleeper').html('<tr><td colspan="10" class="text-center text-muted p-5">Tidak ditemukan data member sleeper dengan filter yang dipilih.</td></tr>');
+        $('#sleeperPaginationControls').html(''); 
+        $('#sleeperPageInfo').text(''); 
+        return;
     }
+
     var totalPages = Math.ceil(totalItems / sleeperItemsPerPage);
     if (currentSleeperPage > totalPages) currentSleeperPage = 1;
     var startIndex = (currentSleeperPage - 1) * sleeperItemsPerPage;
@@ -743,15 +803,35 @@ function renderSleeperTable() {
     
     $.each(slicedData, function(i, item){
         var actualNo = startIndex + i + 1;
-        var omzet = new Intl.NumberFormat('id-ID').format(item.dtl_gross);
-        html += '<tr><td class="text-center text-muted">' + actualNo + '</td>';
-        html += '<td><span class="badge badge-secondary" style="font-size:0.9em; background-color:#343a40; border:1px solid #555;">' + item.kode + '</span></td>';
+        var omzetVal = parseFloat(item.total_sales) || 0;
+        var omzetFormatted = new Intl.NumberFormat('id-ID').format(omzetVal);
+        
+        var statusBadge = '';
+        if (item.status_saat_ini === 'Sleeper Kembali') {
+            statusBadge = '<span class="badge badge-warning" style="font-weight:600; padding:5px 8px;"><i class="fas fa-undo-alt mr-1"></i>Sleeper Kembali</span>';
+        } else {
+            statusBadge = '<span class="badge badge-danger" style="font-weight:600; padding:5px 8px;"><i class="fas fa-bed mr-1"></i>Sleeper</span>';
+        }
+
+        var tglRegis = item.tgl_registrasi ? item.tgl_registrasi : '-';
+        var tglBelanja = item.tgl_struk_terakhir ? item.tgl_struk_terakhir : '<span class="text-muted font-italic">Belum Belanja</span>';
+        var alamatText = item.alamat ? item.alamat : '-';
+        var salesmanBadge = item.no_salesman ? '<span class="badge badge-dark border border-secondary text-info">' + item.no_salesman + '</span>' : '-';
+
+        html += '<tr>';
+        html += '<td class="text-center text-muted">' + actualNo + '</td>';
+        html += '<td><span class="badge badge-secondary" style="font-size:0.9em; background-color:#343a40; border:1px solid #555;">' + item.kdmember + '</span></td>';
         html += '<td class="font-weight-bold text-light">' + item.nama_member + '</td>';
-        html += '<td class="small text-muted" style="line-height:1.2;">' + item.alamat + '</td>';
-        html += '<td class="text-center text-danger font-weight-bold">' + item.tgl_kunjungan_terakhir + '</td>';
-        html += '<td class="text-center text-info">' + (item.salesman ? item.salesman : '-') + '</td>';
-        html += '<td class="text-right text-success small">Rp ' + omzet + '</td></tr>';
+        html += '<td class="small text-muted" style="line-height:1.2; max-width:220px;">' + alamatText + '</td>';
+        html += '<td class="text-center text-info font-weight-bold">' + tglRegis + '</td>';
+        html += '<td class="text-center text-danger font-weight-bold">' + tglBelanja + '</td>';
+        html += '<td class="text-center font-weight-bold text-warning">' + item.bulan_tidur_sekarang + ' bln</td>';
+        html += '<td class="text-center">' + salesmanBadge + '</td>';
+        html += '<td class="text-center">' + statusBadge + '</td>';
+        html += '<td class="text-right text-success font-weight-bold small">Rp ' + omzetFormatted + '</td>';
+        html += '</tr>';
     });
+
     $('#body_sleeper').html(html);
     var showEnd = endIndex > totalItems ? totalItems : endIndex;
     $('#sleeperPageInfo').html('Menampilkan <span class="text-white">' + (startIndex + 1) + '</span> - <span class="text-white">' + showEnd + '</span> dari <span class="text-white">' + totalItems + '</span> Member Sleeper');
@@ -775,28 +855,105 @@ function renderSleeperPagination(totalItems) {
 }
 
 function changeSleeperPage(newPage) {
-    var selectedSales = $('#sleeper_salesman_filter').val();
-    var filteredData = globalSleeperData;
-    if (selectedSales && selectedSales !== 'ALL') { filteredData = globalSleeperData.filter(item => item.salesman === selectedSales); }
-    var totalItems = filteredData.length; var totalPages = Math.ceil(totalItems / sleeperItemsPerPage);
+    var filteredData = getFilteredSleeperData();
+    var totalItems = filteredData.length; 
+    var totalPages = Math.ceil(totalItems / sleeperItemsPerPage);
     if (newPage < 1 || newPage > totalPages) return;
-    currentSleeperPage = newPage; renderSleeperTable();
+    currentSleeperPage = newPage; 
+    renderSleeperTable();
 }
 
 function exportSleeperExcel() {
-    var selectedSales = $('#sleeper_salesman_filter').val();
-    var dataToExport = globalSleeperData;
-    if (selectedSales && selectedSales !== 'ALL') { dataToExport = globalSleeperData.filter(item => item.salesman === selectedSales); }
-    if(dataToExport.length === 0) { alert("Tidak ada data member sleeper untuk diexport."); return; }
-    var exportData = dataToExport.map(function(item) {
+    var dataToExport = getFilteredSleeperData();
+    if(!dataToExport || dataToExport.length === 0) { 
+        alert("Tidak ada data member sleeper untuk diexport."); 
+        return; 
+    }
+
+    var exportData = dataToExport.map(function(item, idx) {
         return {
-            "Kode Member": item.kode, "Nama Member": item.nama_member, "Alamat": item.alamat, "No Telp": item.no_aktif,
-            "Terdaftar Sejak": item.regis, "Kunjungan Terakhir": item.tgl_kunjungan_terakhir, "Salesman": item.salesman, "Omzet Terakhir": item.dtl_gross
+            "No": idx + 1,
+            "Kode Member": item.kdmember,
+            "Nama Member": item.nama_member,
+            "Alamat": item.alamat || '-',
+            "Tgl Registrasi": item.tgl_registrasi || '-',
+            "Belanja Terakhir": item.tgl_struk_terakhir || 'Belum Belanja',
+            "Bulan Tidur": parseInt(item.bulan_tidur_sekarang, 10) || 0,
+            "Salesman": item.no_salesman || '-',
+            "Status": item.status_saat_ini,
+            "Total Sales": parseFloat(item.total_sales) || 0
         };
     });
-    var ws = XLSX.utils.json_to_sheet(exportData); var wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Member Sleeper");
-    var dateString = new Date().toISOString().split('T')[0]; var suffix = selectedSales === 'ALL' ? 'ALL' : selectedSales;
-    XLSX.writeFile(wb, 'Laporan_Member_Sleeper_'+suffix+'_' + dateString + '.xlsx');
+
+    var ws = XLSX.utils.json_to_sheet(exportData);
+
+    // Atur lebar kolom agar rapi di Excel
+    ws['!cols'] = [
+        { wch: 6 },  // No
+        { wch: 12 }, // Kode Member
+        { wch: 32 }, // Nama Member
+        { wch: 45 }, // Alamat
+        { wch: 15 }, // Tgl Registrasi
+        { wch: 16 }, // Belanja Terakhir
+        { wch: 13 }, // Bulan Tidur
+        { wch: 11 }, // Salesman
+        { wch: 18 }, // Status
+        { wch: 18 }  // Total Sales
+    ];
+
+    // Deteksi header kolom untuk formatting cell
+    var range = XLSX.utils.decode_range(ws['!ref']);
+    var colHeaders = {};
+    for (var C = range.s.c; C <= range.e.c; ++C) {
+        var headerCell = ws[XLSX.utils.encode_cell({r: range.s.r, c: C})];
+        if (headerCell && headerCell.v) {
+            colHeaders[headerCell.v] = C;
+        }
+    }
+
+    // Set tipe numerik (t: 'n') dan format koma ribuan (z: '#,##0')
+    // Memungkinkan user menghitung (SUM) dan klik icon koma di Excel langsung
+    for (var R = range.s.r + 1; R <= range.e.r; ++R) {
+        if (colHeaders["Total Sales"] !== undefined) {
+            var cellSales = ws[XLSX.utils.encode_cell({r: R, c: colHeaders["Total Sales"]})];
+            if (cellSales) {
+                cellSales.t = 'n';
+                cellSales.v = parseFloat(cellSales.v) || 0;
+                cellSales.z = '#,##0';
+            }
+        }
+        if (colHeaders["Bulan Tidur"] !== undefined) {
+            var cellBulan = ws[XLSX.utils.encode_cell({r: R, c: colHeaders["Bulan Tidur"]})];
+            if (cellBulan) {
+                cellBulan.t = 'n';
+                cellBulan.v = parseInt(cellBulan.v, 10) || 0;
+                cellBulan.z = '#,##0';
+            }
+        }
+        if (colHeaders["No"] !== undefined) {
+            var cellNo = ws[XLSX.utils.encode_cell({r: R, c: colHeaders["No"]})];
+            if (cellNo) {
+                cellNo.t = 'n';
+                cellNo.v = parseInt(cellNo.v, 10) || 0;
+            }
+        }
+    }
+
+    var wb = XLSX.utils.book_new(); 
+    XLSX.utils.book_append_sheet(wb, ws, "Member Sleeper");
+
+    var dateString = new Date().toISOString().split('T')[0];
+    var selStatus = $('#sleeper_status_filter').val() || 'ALL';
+    var selBulan = $('#sleeper_bulan_filter').val() || 'ALL';
+    var selSales = $('#sleeper_salesman_filter').val() || 'ALL';
+
+    var suffixParts = [];
+    if (selStatus !== 'ALL') suffixParts.push(selStatus.replace(/\s+/g, '_'));
+    if (selBulan !== 'ALL') suffixParts.push(selBulan + 'Bln');
+    if (selSales !== 'ALL') suffixParts.push(selSales);
+    var suffix = suffixParts.length > 0 ? '_' + suffixParts.join('_') : '_ALL';
+
+    XLSX.writeFile(wb, 'Laporan_Member_Sleeper' + suffix + '_' + dateString + '.xlsx');
 }
 
 function showDetailMember(salesmanName, startDate, endDate) {

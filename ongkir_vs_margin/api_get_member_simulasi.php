@@ -114,7 +114,7 @@ OngkirMember AS (
 SELECT 
     a.cusno AS dtl_cusno,
     c.cus_namamember AS dtl_namamember,
-    c.cus_nosalesman AS mr,
+    c.cus_pic_member AS mr,
     c.cus_jarak AS jarak,
     a.struk,
     a.sum_gross AS dtl_gross,

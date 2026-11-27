@@ -50,8 +50,8 @@ $margin_formula = "
 $sql = "
 select
     CASE 
-        WHEN cus_nosalesman IS NULL OR cus_nosalesman = '' THEN 'HJK' 
-        ELSE cus_nosalesman 
+        WHEN cus_pic_member IS NULL OR cus_pic_member = '' THEN 'HJK' 
+        ELSE cus_pic_member 
     END as KODE_SALESMAN,
     
     -- STRUK
@@ -107,8 +107,8 @@ where
     )
 GROUP BY
     CASE 
-        WHEN cus_nosalesman IS NULL OR cus_nosalesman = '' THEN 'HJK' 
-        ELSE cus_nosalesman 
+        WHEN cus_pic_member IS NULL OR cus_pic_member = '' THEN 'HJK' 
+        ELSE cus_pic_member 
     END
 ORDER BY
     SALES_NOW desc

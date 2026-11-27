@@ -14,8 +14,8 @@ WITH
 cte_raw_margin AS (
     SELECT 
         CASE 
-            WHEN C.cus_nosalesman IS NULL OR C.cus_nosalesman = '' THEN 'HJK' 
-            ELSE C.cus_nosalesman 
+            WHEN C.cus_pic_member IS NULL OR C.cus_pic_member = '' THEN 'HJK' 
+            ELSE C.cus_pic_member 
         END as mr,
         
         ROUND(
@@ -65,7 +65,7 @@ cte_margin AS (
 -- 3. HITUNG ONGKIR (Berdasarkan parameter tanggal)
 cte_ongkir AS (
     SELECT 
-        cus.cus_nosalesman AS mr,
+        cus.cus_pic_member AS mr,
         SUM(COALESCE(klk.pot_ongkir, 0)) AS total_ongkir
     FROM tbtr_obi_h obi
     LEFT JOIN tbmaster_customer cus ON obi.obi_kdmember = cus.cus_kodemember
@@ -73,7 +73,7 @@ cte_ongkir AS (
     WHERE 
         obi.obi_tglstruk::date BETWEEN '$start_date' AND '$end_date'
         AND obi.obi_recid = '6' -- Status SELESAI
-    GROUP BY cus.cus_nosalesman
+    GROUP BY cus.cus_pic_member
 )
 
 -- 4. GABUNGKAN KEDUANYA

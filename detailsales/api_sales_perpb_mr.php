@@ -21,7 +21,7 @@ $sql = "
                 WHEN h.obi_kdekspedisi = 'Ambil di Stock Point Indogrosir' THEN 'ADT'
                 ELSE 'COD'
             END AS ekspedisi,
-            c.cus_nosalesman,
+            c.cus_pic_member,
             case 
                 WHEN dsp_totaldsp is null then sum(total)
                 else dsp_totaldsp
@@ -43,11 +43,11 @@ $sql = "
             h.obi_tglpb, 
             h.obi_nopb, 
             h.obi_kdekspedisi, 
-            c.cus_nosalesman, 
+            c.cus_pic_member, 
             spi.dsp_totaldsp
     )
     SELECT 
-        COALESCE(cus_nosalesman, 'Tanpa MR') AS cus_nosalesman,
+        COALESCE(cus_pic_member, 'Tanpa MR') AS cus_pic_member,
         
         -- Hitung jumlah (count) transaksi
         COUNT(CASE WHEN ekspedisi = 'ADT' THEN 1 END) AS jml_pb_adt,
@@ -62,9 +62,9 @@ $sql = "
     FROM 
         DataTransaksi
     GROUP BY 
-        cus_nosalesman
+        cus_pic_member
     ORDER BY 
-        cus_nosalesman;
+        cus_pic_member;
 ";
 
 $params = [$tanggal_mulai, $tanggal_selesai];

@@ -269,7 +269,7 @@ function lihatSalesPerPb() {
                     // Hapus class bg-light, ganti highlight ke text-warning, ubah border ke border-secondary
                     html += `
                         <tr>
-                            <td class="font-weight-bold text-center border-secondary">${item.cus_nosalesman}</td>
+                            <td class="font-weight-bold text-center border-secondary">${item.cus_pic_member}</td>
                             <td class="text-right border-secondary">${Number(item.jml_pb_adt).toLocaleString('id-ID')}</td>
                             <td class="text-right border-secondary">${Number(item.jml_pb_cod).toLocaleString('id-ID')}</td>
                             <td class="text-right font-weight-bold border-secondary text-warning">${Number(item.total_pb).toLocaleString('id-ID')}</td>
@@ -719,10 +719,56 @@ window.renderTablePbKirimModal = renderTablePbKirimModal;
 window.renderTablePbOngkirModal = renderTablePbOngkirModal;
 window.bukaModalPbPotOngkir = bukaModalPbPotOngkir;
 window.renderTablePbPotOngkirModal = renderTablePbPotOngkirModal;
+window.exportRekapDanDetailPb = exportRekapDanDetailPb;
 
 /**
- * Fungsi untuk Export Tabel HTML langsung ke file XLSX Asli menggunakan SheetJS
+ * Export Rekapan PB & Detail PB ke File Excel (.xlsx) dengan 2 Sheet:
+ * Sheet 1: Rekapan PB (PB Masuk, Transaksi Batal, PB ADT, PB Kirim, Rupiah masing-masing)
+ * Sheet 2: Detail PB (No, Tanggal PB, No PB, No Trans, Kode Member, Nama Member, Tipe, Ekspedisi, Status, Ongkir, Total Rupiah)
  */
+function exportRekapDanDetailPb() {
+    let tglMulai = $('#filterTanggalMulai').val();
+    let tglSelesai = $('#filterTanggalSelesai').val();
+    const today = new Date().toISOString().split('T')[0];
+
+    if (!tglMulai && !tglSelesai) {
+        tglMulai = today;
+        tglSelesai = today;
+    } else if (!tglMulai) {
+        tglMulai = tglSelesai;
+    } else if (!tglSelesai) {
+        tglSelesai = tglMulai;
+    }
+
+    const exportBtns = $('#btnExportXlsx, .btn-export-pb');
+    const originalTexts = [];
+    exportBtns.each(function() {
+        originalTexts.push($(this).html());
+    });
+    exportBtns.prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-1"></i> Menyiapkan...');
+
+    const downloadUrl = `detailsales/api_export_pb.php?action=download&tanggal_mulai=${encodeURIComponent(tglMulai)}&tanggal_selesai=${encodeURIComponent(tglSelesai)}`;
+
+    // Trigger download langsung ke browser via iframe tersembunyi agar halaman tetap stabil
+    const iframe = document.createElement('iframe');
+    iframe.style.display = 'none';
+    iframe.src = downloadUrl;
+    document.body.appendChild(iframe);
+
+    setTimeout(() => {
+        exportBtns.each(function(i) {
+            $(this).prop('disabled', false).html(originalTexts[i]);
+        });
+        setTimeout(() => {
+            if (iframe.parentNode) {
+                document.body.removeChild(iframe);
+            }
+        }, 5000);
+    }, 1500);
+}
+
+/**
+ * */
 function exportTableToExcel(tableID, filename = '') {
     // 1. Ambil element tabel berdasarkan ID
     const tableSelect = document.getElementById(tableID);
@@ -1957,6 +2003,12 @@ $(document).ready(function() {
         }
         
         runAllUpdates(tglMulai, tglSelesai);
+    });
+
+    // --- Tombol Export XLSX (Rekap & Detail PB 2 Sheet) ---
+    $('#btnExportXlsx, .btn-export-pb').on('click', function(e) {
+        e.preventDefault();
+        exportRekapDanDetailPb();
     });
 
     $('#searchInputPb').on('keyup', function() {

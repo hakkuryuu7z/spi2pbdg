@@ -22,7 +22,7 @@ $current_date = date('Y-m-d');
 // Query Agregasi
 $sql = "
 SELECT
-    COALESCE(c.cus_nosalesman, 'NA') as salesman,
+    COALESCE(c.cus_pic_member, 'NA') as salesman,
     
     -- 1. TOTAL RANGE (Mengikuti Filter Tanggal Start - End)
     COUNT(CASE WHEN h.obi_tglpb::date BETWEEN '$tgl_start' AND '$tgl_end' THEN 1 END) as total_range,

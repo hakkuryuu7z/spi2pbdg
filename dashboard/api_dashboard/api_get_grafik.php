@@ -64,7 +64,7 @@ FROM (
         dtl_group_member,
         hgb_kodesupplier as dtl_kodesupplier,
         sup_namasupplier as dtl_namasupplier,
-        cus_nosalesman
+        cus_pic_member
     FROM (
         -- Ini adalah subquery 'sls'
         SELECT 
@@ -173,7 +173,7 @@ FROM (
                 ELSE
                     (trjd_quantity / CASE WHEN prd_unit = 'KG' THEN 1000 ELSE 1 END) * trjd_baseprice
             END as dtl_hpp,
-            cus_nosalesman
+            cus_pic_member
         FROM 
             tbtr_jualdetail
             LEFT JOIN tbmaster_prodmast ON trjd_prdcd = prd_prdcd

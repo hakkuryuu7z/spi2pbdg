@@ -20,7 +20,7 @@ $sql = "
 SELECT
     dtl_cusno,
     dtl_namamember,
-    cus_nosalesman as mr,
+    cus_pic_member as mr,
     cus_jarak as jarak,
     COUNT(DISTINCT(dtl_struk))                                  AS struk,
     SUM(dtl_gross)                                              AS dtl_gross,
@@ -42,7 +42,7 @@ FROM
             dtl_sub_kategori, dtl_tipemember, dtl_group_member,
             hgb_kodesupplier AS dtl_kodesupplier, sup_namasupplier AS dtl_namasupplier,
             jh_belanja_pertama AS dtl_belanja_pertama, jh_belanja_terakhir AS dtl_belanja_terakhir,
-            cus_nosalesman, cus_jarak, obi_recid, obi_kdekspedisi,
+            cus_pic_member, cus_jarak, obi_recid, obi_kdekspedisi,
             COALESCE(klk.pot_ongkir, 0) AS pot_ongkir
         FROM
             (
@@ -84,7 +84,7 @@ FROM
                     CASE WHEN trjd_flagtax1 = 'Y' AND trjd_create_by IN ( 'IDM', 'OMI', 'BKL' ) THEN trjd_nominalamt * 11.1 / 10 ELSE trjd_nominalamt END AS dtl_gross,
                     CASE WHEN trjd_divisioncode = '5' AND substr(trjd_division, 1, 2) = '39' THEN CASE WHEN 'Y' = 'Y' THEN trjd_nominalamt END ELSE CASE WHEN coalesce(tko_kodesbu, 'z') IN ( 'O', 'I' ) THEN CASE WHEN tko_tipeomi IN ( 'HE', 'HG' ) THEN trjd_nominalamt - ( CASE WHEN trjd_flagtax1 = 'Y' AND coalesce(trjd_flagtax2, 'z') IN ( 'Y', 'z' ) AND coalesce(prd_kodetag, 'zz') <> 'Q' THEN ( trjd_nominalamt - ( trjd_nominalamt / ( 1 + ( coalesce(prd_ppn, 10) / 100 ) ) ) ) ELSE 0 END ) ELSE trjd_nominalamt END ELSE trjd_nominalamt - ( CASE WHEN substr(trjd_create_by, 1, 2) = 'EX' THEN 0 ELSE CASE WHEN trjd_flagtax1 = 'Y' AND coalesce(trjd_flagtax2, 'z') IN ( 'Y', 'z' ) AND coalesce(prd_kodetag, 'zz') <> 'Q' THEN ( trjd_nominalamt - ( trjd_nominalamt / ( 1 + ( coalesce(prd_ppn, 10) / 100 ) ) ) ) ELSE 0 END END ) END END AS dtl_netto,
                     CASE WHEN trjd_divisioncode = '5' AND substr(trjd_division, 1, 2) = '39' THEN CASE WHEN 'Y' = 'Y' THEN trjd_nominalamt - ( CASE WHEN prd_markupstandard IS NULL THEN ( 5 * trjd_nominalamt ) / 100 ELSE ( prd_markupstandard * trjd_nominalamt ) / 100 END ) END ELSE ( trjd_quantity / CASE WHEN prd_unit = 'KG' THEN 1000 ELSE 1 END ) * trjd_baseprice END AS dtl_hpp,
-                    cus_nosalesman as cus_nosalesman,
+                    cus_pic_member as cus_pic_member,
                     cus_jarak, obi_nopb, obi_recid, obi_kdekspedisi
                 FROM
                     tbtr_jualdetail
@@ -105,7 +105,7 @@ WHERE
     to_char(dtl_tanggal, 'yyyymmdd') BETWEEN '$start_str' and '$end_str'
     and dtl_cusno = '$kode_member'
 GROUP BY 
-    z.dtl_outlet, z.dtl_suboutlet, z.dtl_cusno, z.dtl_namamember, z.cus_nosalesman, z.cus_jarak
+    z.dtl_outlet, z.dtl_suboutlet, z.dtl_cusno, z.dtl_namamember, z.cus_pic_member, z.cus_jarak
 HAVING coalesce(SUM(dtl_netto),0) <> 0 
 ORDER BY dtl_outlet, dtl_suboutlet, dtl_cusno, dtl_namamember
 LIMIT 1;
