@@ -1,0 +1,76 @@
+.filter-panel {
+    background-color: #2b2f33;
+    border: 1px solid #444;
+}
+
+#tabelEstimasiPenjualan {
+    font-variant-numeric: tabular-nums;
+    font-size: 0.82rem;
+}
+
+#tabelEstimasiPenjualan thead th {
+    background-color: #23272b;
+    white-space: nowrap;
+    border-color: #454d55;
+    font-size: 0.78rem;
+}
+
+#tabelEstimasiPenjualan tbody td {
+    vertical-align: middle;
+    border-color: #3f474e;
+    white-space: nowrap;
+}
+
+#tabelEstimasiPenjualan tbody td.col-nama-produk {
+    white-space: normal;
+    min-width: 220px;
+    max-width: 300px;
+}
+
+.col-stock-ctn-head {
+    background-color: #665800 !important;
+    color: #fff3cd !important;
+}
+
+.col-stock-ctn {
+    background-color: rgba(255, 193, 7, 0.14) !important;
+    color: #ffd54f;
+    font-weight: 700;
+}
+
+.col-sim-head {
+    background-color: #0b4f6c !important;
+    color: #e3f2fd !important;
+}
+
+.input-simulasi-qty {
+    width: 92px;
+    text-align: right;
+    background-color: #1c1e22;
+    color: #4fc3f7;
+    border: 1px solid #3c8dbc;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.input-simulasi-qty:focus {
+    background-color: #121417;
+    color: #81d4fa;
+    border-color: #00c0ef;
+    box-shadow: 0 0 0 0.15rem rgba(0, 192, 239, 0.25);
+}
+
+.margin-pos {
+    color: #28d094;
+}
+
+.margin-neg {
+    color: #ff6b6b;
+}
+
+.sub-val {
+    display: block;
+    font-size: 0.72rem;
+    color: #adb5bd;
+    font-weight: 400;
+}
