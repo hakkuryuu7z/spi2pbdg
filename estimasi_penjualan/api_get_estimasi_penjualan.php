@@ -266,10 +266,11 @@ base AS (
         prd.prd_frac AS frac,
         COALESCE(NULLIF(prd.prd_minjual, 0), 1) AS min_jual,
         COALESCE(prd.prd_kodetag, ' ') AS tag,
-        CASE
-            WHEN COALESCE(prd.prd_kodetag, ' ') IN ('A', 'R', 'N', 'H', 'O', 'T', 'X') THEN 'Discontinue'
-            ELSE 'Active'
-        END AS status_tag,
+        prd.prd_kodetag as status_tag,
+        -- CASE
+        --     WHEN COALESCE(prd.prd_kodetag, ' ') IN ('A', 'R', 'N', 'H', 'O', 'T', 'X') THEN 'Discontinue'
+        --     ELSE 'Active'
+        -- END AS status_tag,
         COALESCE(prd.prd_flagbkp1, 'T') AS flagbkp1,
         COALESCE(prd.prd_flagbkp2, 'T') AS flagbkp2,
         COALESCE(prs.nilaippn, 11) AS nilaippn,
