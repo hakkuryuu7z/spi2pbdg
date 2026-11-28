@@ -4,76 +4,72 @@ header('Content-Type: application/json');
 ini_set('display_errors', 0);
 error_reporting(E_ALL);
 
-include "../connection/index.php";
+require_once __DIR__ . '/cache_helper.php';
 
-if (!isset($conn)) {
-    echo json_encode(['status' => 'error', 'message' => 'Koneksi Error']);
-    exit;
-}
+$sanitizeDate = function ($val, $fallback) {
+    if (!is_string($val) || trim($val) === '') return $fallback;
+    $dt = DateTime::createFromFormat('Y-m-d', trim($val));
+    return ($dt && $dt->format('Y-m-d') === trim($val)) ? trim($val) : $fallback;
+};
 
-// 1. Tangkap Filter Tanggal
-$filter_start = isset($_GET['start_date']) ? $_GET['start_date'] : date('Y-m-01');
-$filter_end   = isset($_GET['end_date']) ? $_GET['end_date'] : date('Y-m-d');
+$curr_start = $sanitizeDate($_GET['start_date'] ?? '', date('Y-m-01'));
+$curr_end   = $sanitizeDate($_GET['end_date'] ?? '', date('Y-m-d'));
+$status_filter = isset($_GET['status']) && $_GET['status'] === 'all' ? 'all' : 'valid';
 
-// 2. Tangkap Filter Status (BARU)
-// Jika JS mengirim 'all', kita hitung semua. Jika 'valid' (atau kosong), kita filter batal.
-$status_filter = isset($_GET['status']) ? $_GET['status'] : 'valid';
+$today = date('Y-m-d');
+$ttl = ($curr_end < $today) ? 21600 : 60;
+$cacheKey = "perbandingan_mr_{$curr_start}_{$curr_end}_{$status_filter}" . ($curr_end >= $today ? "_{$today}" : '');
 
-$curr_start = $filter_start;
-$curr_end   = $filter_end;
+$output = dashboard_cache_remember($cacheKey, $ttl, function () use ($curr_start, $curr_end, $status_filter) {
+    include "../connection/index.php";
 
-// Logic Kondisi SQL berdasarkan Status
-$sql_condition = "";
-
-if ($status_filter == 'valid') {
-    // KONDISI ASLI ANDA (Menyaring yang tidak batal / valid saja)
-    // Artinya: obi_recid KOSONG atau (TIDAK termasuk B, B1..B4 DAN tidak dimulai huruf kapital regex)
-    $sql_condition = " AND (h.obi_recid IS NULL OR (h.obi_recid NOT IN ('B', 'B1', 'B2', 'B3', 'B4') AND h.obi_recid !~ '^[A-Z]')) ";
-} 
-// Jika status == 'all', $sql_condition tetap kosong (""), jadi semua data terhitung.
-
-// 3. QUERY UTAMA
-$sql = "
-SELECT
-    COALESCE(c.cus_pic_member, 'NA') as salesman,
-    
-    -- Total Dokumen
-    COUNT(CASE WHEN 
-            h.obi_tglpb::date BETWEEN '$curr_start' AND '$curr_end' 
-            $sql_condition  -- <--- LOGIC DINAMIS DISINI
-          THEN 1 END) as val_curr
-FROM
-    tbtr_obi_h h
-LEFT JOIN
-    tbmaster_customer c ON h.obi_kdmember = c.cus_kodemember
-WHERE 
-    h.obi_tglpb::date BETWEEN '$curr_start' AND '$curr_end'
-GROUP BY 1
-ORDER BY val_curr DESC -- Urutkan dari yang terbanyak
-LIMIT 20
-";
-
-$result = pg_query($conn, $sql);
-
-$categories = []; // Nama Salesman
-$data_curr = [];
-
-if ($result) {
-    while ($row = pg_fetch_assoc($result)) {
-        // Jika jumlahnya 0, skip agar grafik rapi
-        if ($row['val_curr'] == 0) continue;
-
-        $categories[] = $row['salesman'];
-        $data_curr[] = (int)$row['val_curr'];
+    if (!isset($conn)) {
+        return ['status' => 'error', 'message' => 'Koneksi Error'];
     }
-}
 
-echo json_encode([
-    'status' => 'success',
-    'debug_filter' => $status_filter, // Untuk cek di console/network
-    'categories' => $categories,
-    'series' => [
-        ['name' => 'Jumlah Dokumen', 'data' => $data_curr]
-    ]
-]);
-?>
+    $sql_condition = "";
+    if ($status_filter === 'valid') {
+        $sql_condition = " AND (h.obi_recid IS NULL OR (h.obi_recid NOT IN ('B', 'B1', 'B2', 'B3', 'B4') AND h.obi_recid !~ '^[A-Z]')) ";
+    }
+
+    // SARGable timestamp range
+    $sql = "
+    SELECT
+        COALESCE(c.cus_pic_member, 'NA') AS salesman,
+        COUNT(*) AS val_curr
+    FROM tbtr_obi_h h
+    LEFT JOIN tbmaster_customer c ON h.obi_kdmember = c.cus_kodemember
+    WHERE h.obi_tglpb >= $1::timestamp
+      AND h.obi_tglpb < ($2::date + INTERVAL '1 day')
+      $sql_condition
+    GROUP BY 1
+    HAVING COUNT(*) > 0
+    ORDER BY val_curr DESC
+    LIMIT 20
+    ";
+
+    $result = pg_query_params($conn, $sql, [$curr_start, $curr_end]);
+
+    $categories = [];
+    $data_curr = [];
+
+    if ($result) {
+        while ($row = pg_fetch_assoc($result)) {
+            $categories[] = $row['salesman'];
+            $data_curr[] = (int)$row['val_curr'];
+        }
+    }
+
+    pg_close($conn);
+
+    return [
+        'status' => 'success',
+        'debug_filter' => $status_filter,
+        'categories' => $categories,
+        'series' => [
+            ['name' => 'Jumlah Dokumen', 'data' => $data_curr]
+        ]
+    ];
+});
+
+echo json_encode($output);

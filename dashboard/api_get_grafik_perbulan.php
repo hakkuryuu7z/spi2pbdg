@@ -2,18 +2,12 @@
 // File: dashboard/api_get_grafik_perbulan.php
 
 header('Content-Type: application/json');
-require_once '../connection/index.php'; // Pastikan path ini benar
+require_once __DIR__ . '/cache_helper.php';
 
-$response = [
-    'bulan' => [],
-    'sales' => [],
-    'margin' => []
-];
-
-try {
-    $sql = "
+$buildMonthlySql = function (string $dateWhere): string {
+    return "
         SELECT
-            TO_CHAR(trjd_transactiondate, 'YYYY-MM') AS bulan, 
+            TO_CHAR(trjd_transactiondate, 'YYYY-MM') AS bulan,
             SUM(ROUND(
                 CASE
                     WHEN COALESCE(trjd_flagtax1, 'Y') = 'Y' AND COALESCE(trjd_flagtax2, 'T') = 'Y' AND trjd_transactiontype = 'S' THEN trjd_nominalamt / 1.11
@@ -38,36 +32,62 @@ try {
                     WHEN COALESCE(trjd_flagtax1, 'Y') = 'Y' AND COALESCE(trjd_flagtax2, 'T') <> 'Y' AND trjd_transactiontype = 'R' THEN ((trjd_nominalamt - (trjd_baseprice * trjd_quantity)) * -1)
                     ELSE (trjd_nominalamt - (trjd_baseprice * trjd_quantity)) * -1
                 END, 0)) AS margin
-        FROM
-            tbtr_jualdetail AS a
-        LEFT JOIN
-            tbmaster_prodmast AS b ON trjd_prdcd = prd_prdcd
-        LEFT JOIN
-            tbmaster_customer AS c ON a.trjd_cus_kodemember = c.cus_kodemember
-        WHERE
-            trjd_recordid IS NULL
---             AND c.CUS_FLAGMEMBERKHUSUS = 'Y'
-        GROUP BY
-            bulan
-        ORDER BY
-            bulan ASC;
+        FROM tbtr_jualdetail AS a
+        LEFT JOIN tbmaster_prodmast AS b ON trjd_prdcd = prd_prdcd
+        WHERE trjd_recordid IS NULL
+          AND $dateWhere
+        GROUP BY bulan
+        ORDER BY bulan ASC
     ";
+};
 
-    $result = pg_query($conn, $sql);
+try {
+    $currMonthKey = date('Y-m');
+    $todayKey = date('Y-m-d');
 
-    if ($result) {
-        while ($row = pg_fetch_assoc($result)) {
-            // Format 'YYYY-MM' menjadi 'Mmm YYYY', contoh: 'Jan 2025'
-            $dateObj = DateTime::createFromFormat('Y-m', $row['bulan']);
-            $response['bulan'][] = $dateObj->format('M Y');
-            $response['sales'][] = (float) $row['sales'];
-            $response['margin'][] = (float) $row['margin'];
+    // Bulan-bulan lampau sudah final -> cache 12 jam
+    $historyRows = dashboard_cache_remember('api_get_grafik_perbulan_hist_' . $currMonthKey, 43200, function () use ($buildMonthlySql) {
+        include '../connection/index.php';
+        $sql = $buildMonthlySql("trjd_transactiondate < DATE_TRUNC('month', CURRENT_DATE)");
+        $result = pg_query($conn, $sql);
+        $rows = [];
+        if ($result) {
+            while ($row = pg_fetch_assoc($result)) {
+                $rows[] = $row;
+            }
         }
-    }
+        pg_close($conn);
+        return $rows;
+    });
 
-    pg_close($conn);
+    // Bulan berjalan -> cache 10 menit
+    $currRows = dashboard_cache_remember('api_get_grafik_perbulan_curr_' . $todayKey, 600, function () use ($buildMonthlySql) {
+        include '../connection/index.php';
+        $sql = $buildMonthlySql("trjd_transactiondate >= DATE_TRUNC('month', CURRENT_DATE) AND trjd_transactiondate < CURRENT_DATE + INTERVAL '1 day'");
+        $result = pg_query($conn, $sql);
+        $rows = [];
+        if ($result) {
+            while ($row = pg_fetch_assoc($result)) {
+                $rows[] = $row;
+            }
+        }
+        pg_close($conn);
+        return $rows;
+    });
+
+    $response = [
+        'bulan' => [],
+        'sales' => [],
+        'margin' => []
+    ];
+
+    foreach (array_merge($historyRows, $currRows) as $row) {
+        $dateObj = DateTime::createFromFormat('Y-m', $row['bulan']);
+        $response['bulan'][] = $dateObj ? $dateObj->format('M Y') : $row['bulan'];
+        $response['sales'][] = (float) $row['sales'];
+        $response['margin'][] = (float) $row['margin'];
+    }
 } catch (Exception $e) {
-    // Tangani error jika ada
     http_response_code(500);
     $response = ['error' => $e->getMessage()];
 }

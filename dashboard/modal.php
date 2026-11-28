@@ -311,7 +311,10 @@
                     </table>
                 </div>
             </div>
-            <div class="modal-footer border-top border-secondary">
+            <div class="modal-footer border-top border-secondary d-flex justify-content-between align-items-center">
+                <nav aria-label="Page navigation">
+                    <ul class="pagination pagination-sm mb-0" id="pagination-mp-container"></ul>
+                </nav>
                 <button type="button" class="btn btn-secondary" data-dismiss="modal">Tutup</button>
             </div>
         </div>
@@ -360,7 +363,10 @@
                     </table>
                 </div>
             </div>
-            <div class="modal-footer border-top border-secondary">
+            <div class="modal-footer border-top border-secondary d-flex justify-content-between align-items-center">
+                <nav aria-label="Page navigation">
+                    <ul class="pagination pagination-sm mb-0" id="pagination-mk-container"></ul>
+                </nav>
                 <button type="button" class="btn btn-secondary" data-dismiss="modal">Tutup</button>
             </div>
         </div>

@@ -4,133 +4,127 @@ header('Content-Type: application/json');
 ini_set('display_errors', 0);
 error_reporting(E_ALL);
 
-include "../connection/index.php";
+require_once __DIR__ . '/cache_helper.php';
 
-if (!isset($conn)) {
-    echo json_encode(['status' => 'error', 'message' => 'Koneksi Error']);
-    exit;
-}
+$sanitizeDate = function ($val, $fallback) {
+    if (!is_string($val) || trim($val) === '') return $fallback;
+    $dt = DateTime::createFromFormat('Y-m-d', trim($val));
+    return ($dt && $dt->format('Y-m-d') === trim($val)) ? trim($val) : $fallback;
+};
 
-// 1. Tangkap Filter
-$filter_start = isset($_GET['start_date']) ? $_GET['start_date'] : date('Y-m-01');
-$filter_end   = isset($_GET['end_date']) ? $_GET['end_date'] : date('Y-m-d');
-
-// 2. Periode Pembanding (Bulan Lalu / Periode Sebelumnya)
-$curr_start = $filter_start;
-$curr_end   = $filter_end;
+$curr_start = $sanitizeDate($_GET['start_date'] ?? '', date('Y-m-01'));
+$curr_end   = $sanitizeDate($_GET['end_date'] ?? '', date('Y-m-d'));
 $prev_start = date('Y-m-d', strtotime($curr_start . ' -1 month'));
 $prev_end   = date('Y-m-d', strtotime($curr_end . ' -1 month'));
 
-// 3. QUERY UTAMA
-$sql = "
-SELECT
-    EXTRACT(DAY FROM obi_tglpb) as hari,
-    -- Total Valid (Semua)
-    COUNT(CASE WHEN obi_tglpb::date BETWEEN '$curr_start' AND '$curr_end' THEN 1 END) as val_curr,
-    COUNT(CASE WHEN obi_tglpb::date BETWEEN '$prev_start' AND '$prev_end' THEN 1 END) as val_prev,
-    
-    -- Total Batal (Periode INI)
-    COUNT(CASE WHEN 
-            (obi_recid IN ('B', 'B1', 'B2', 'B3', 'B4') OR obi_recid ~ '^[A-Z]') 
-            AND obi_tglpb::date BETWEEN '$curr_start' AND '$curr_end' 
-          THEN 1 END) as val_batal,
+$today = date('Y-m-d');
+$ttl = ($curr_end < $today) ? 21600 : 60;
+$cacheKey = "perbandingan_pb_{$curr_start}_{$curr_end}" . ($curr_end >= $today ? "_{$today}" : '');
 
-    -- Total Batal (Periode LALU) -> INI TAMBAHANNYA
-    COUNT(CASE WHEN 
-            (obi_recid IN ('B', 'B1', 'B2', 'B3', 'B4') OR obi_recid ~ '^[A-Z]') 
-            AND obi_tglpb::date BETWEEN '$prev_start' AND '$prev_end' 
-          THEN 1 END) as val_batal_prev
-FROM
-    tbtr_obi_h
-WHERE 
-    (obi_tglpb::date BETWEEN '$curr_start' AND '$curr_end') OR 
-    (obi_tglpb::date BETWEEN '$prev_start' AND '$prev_end')
-GROUP BY 1
-ORDER BY 1
-";
+$output = dashboard_cache_remember($cacheKey, $ttl, function () use ($curr_start, $curr_end, $prev_start, $prev_end) {
+    include "../connection/index.php";
 
-$result = pg_query($conn, $sql);
-$db_data = [];
-
-// Variabel Penampung Total
-$total_curr = 0;
-$total_prev = 0;
-$total_batal = 0;
-$total_batal_prev = 0; // Penampung baru
-
-if ($result) {
-    while ($row = pg_fetch_assoc($result)) {
-        $d = (int)$row['hari'];
-        $vc = (int)$row['val_curr'];
-        $vp = (int)$row['val_prev'];
-        $vb = (int)$row['val_batal'];
-        $vbp = (int)$row['val_batal_prev']; // Ambil dari DB
-
-        $db_data[$d] = ['curr' => $vc, 'prev' => $vp];
-        
-        $total_curr += $vc;
-        $total_prev += $vp;
-        $total_batal += $vb;
-        $total_batal_prev += $vbp;
+    if (!isset($conn)) {
+        return ['status' => 'error', 'message' => 'Koneksi Error'];
     }
-}
 
-// 4. Query Hari Terakhir vs Kemarin (Tetap sama)
-$tgl_terakhir = $curr_end; 
-$tgl_kemarin  = date('Y-m-d', strtotime($curr_end . ' -1 day'));
+    $tgl_terakhir = $curr_end;
+    $tgl_kemarin  = date('Y-m-d', strtotime($curr_end . ' -1 day'));
 
-$sql_daily = "
-SELECT
-    COUNT(CASE WHEN obi_tglpb::date = '$tgl_terakhir' THEN 1 END) as last_day_count,
-    COUNT(CASE WHEN obi_tglpb::date = '$tgl_kemarin' THEN 1 END) as day_before_count
-FROM tbtr_obi_h
-WHERE obi_tglpb::date IN ('$tgl_terakhir', '$tgl_kemarin')
-";
+    // Query SARGable: filter rentang timestamp langsung agar index obi_tglpb bisa dipakai
+    $sql = "
+    SELECT
+        EXTRACT(DAY FROM obi_tglpb)::int AS hari,
+        COUNT(CASE WHEN obi_tglpb >= $1::timestamp AND obi_tglpb < ($2::date + INTERVAL '1 day') THEN 1 END) AS val_curr,
+        COUNT(CASE WHEN obi_tglpb >= $3::timestamp AND obi_tglpb < ($4::date + INTERVAL '1 day') THEN 1 END) AS val_prev,
+        COUNT(CASE WHEN
+                (obi_recid IN ('B', 'B1', 'B2', 'B3', 'B4') OR obi_recid ~ '^[A-Z]')
+                AND obi_tglpb >= $1::timestamp AND obi_tglpb < ($2::date + INTERVAL '1 day')
+              THEN 1 END) AS val_batal,
+        COUNT(CASE WHEN
+                (obi_recid IN ('B', 'B1', 'B2', 'B3', 'B4') OR obi_recid ~ '^[A-Z]')
+                AND obi_tglpb >= $3::timestamp AND obi_tglpb < ($4::date + INTERVAL '1 day')
+              THEN 1 END) AS val_batal_prev
+    FROM tbtr_obi_h
+    WHERE (obi_tglpb >= $1::timestamp AND obi_tglpb < ($2::date + INTERVAL '1 day'))
+       OR (obi_tglpb >= $3::timestamp AND obi_tglpb < ($4::date + INTERVAL '1 day'))
+    GROUP BY 1
+    ORDER BY 1
+    ";
 
-$res_daily = pg_query($conn, $sql_daily);
-$row_daily = pg_fetch_assoc($res_daily);
-$last_day_val = (int)$row_daily['last_day_count'];
-$prev_day_val = (int)$row_daily['day_before_count'];
+    $result = pg_query_params($conn, $sql, [$curr_start, $curr_end, $prev_start, $prev_end]);
+    $db_data = [];
 
+    $total_curr = 0;
+    $total_prev = 0;
+    $total_batal = 0;
+    $total_batal_prev = 0;
 
-// 5. Normalisasi Data Grafik
-$labels = [];
-$data_curr = [];
-$data_prev = [];
+    if ($result) {
+        while ($row = pg_fetch_assoc($result)) {
+            $d = (int)$row['hari'];
+            $vc = (int)$row['val_curr'];
+            $vp = (int)$row['val_prev'];
+            $vb = (int)$row['val_batal'];
+            $vbp = (int)$row['val_batal_prev'];
 
-$start = new DateTime($curr_start);
-$end   = new DateTime($curr_end);
-$end->modify('+1 day');
-$interval = new DateInterval('P1D');
-$daterange = new DatePeriod($start, $interval, $end);
+            $db_data[$d] = ['curr' => $vc, 'prev' => $vp];
 
-foreach($daterange as $date){
-    $day_num = (int)$date->format('d');
-    $labels[] = $date->format('d M');
-    
-    $val_c = isset($db_data[$day_num]['curr']) ? $db_data[$day_num]['curr'] : 0;
-    $val_p = isset($db_data[$day_num]['prev']) ? $db_data[$day_num]['prev'] : 0;
+            $total_curr += $vc;
+            $total_prev += $vp;
+            $total_batal += $vb;
+            $total_batal_prev += $vbp;
+        }
+    }
 
-    $data_curr[] = $val_c;
-    $data_prev[] = $val_p;
-}
+    $sql_daily = "
+    SELECT
+        COUNT(CASE WHEN obi_tglpb >= $1::timestamp AND obi_tglpb < ($1::date + INTERVAL '1 day') THEN 1 END) AS last_day_count,
+        COUNT(CASE WHEN obi_tglpb >= $2::timestamp AND obi_tglpb < ($2::date + INTERVAL '1 day') THEN 1 END) AS day_before_count
+    FROM tbtr_obi_h
+    WHERE (obi_tglpb >= $1::timestamp AND obi_tglpb < ($1::date + INTERVAL '1 day'))
+       OR (obi_tglpb >= $2::timestamp AND obi_tglpb < ($2::date + INTERVAL '1 day'))
+    ";
 
-echo json_encode([
-    'status' => 'success',
-    'categories' => $labels,
-    'series' => [
-        ['name' => 'Bulan Ini', 'data' => $data_curr],
-        ['name' => 'Bulan Lalu', 'data' => $data_prev]
-    ],
-    'totals' => [
-        'current' => $total_curr,
-        'previous' => $total_prev,
-        
-        'batal' => $total_batal,
-        'batal_prev' => $total_batal_prev, // Kirim ke JS
-        
-        'last_day' => $last_day_val,
-        'day_before' => $prev_day_val
-    ]
-]);
-?>
+    $res_daily = pg_query_params($conn, $sql_daily, [$tgl_terakhir, $tgl_kemarin]);
+    $row_daily = $res_daily ? pg_fetch_assoc($res_daily) : ['last_day_count' => 0, 'day_before_count' => 0];
+    $last_day_val = (int)($row_daily['last_day_count'] ?? 0);
+    $prev_day_val = (int)($row_daily['day_before_count'] ?? 0);
+
+    pg_close($conn);
+
+    $labels = [];
+    $data_curr = [];
+    $data_prev = [];
+
+    $start = new DateTime($curr_start);
+    $end   = new DateTime($curr_end);
+    $end->modify('+1 day');
+    $daterange = new DatePeriod($start, new DateInterval('P1D'), $end);
+
+    foreach ($daterange as $date) {
+        $day_num = (int)$date->format('d');
+        $labels[] = $date->format('d M');
+        $data_curr[] = $db_data[$day_num]['curr'] ?? 0;
+        $data_prev[] = $db_data[$day_num]['prev'] ?? 0;
+    }
+
+    return [
+        'status' => 'success',
+        'categories' => $labels,
+        'series' => [
+            ['name' => 'Bulan Ini', 'data' => $data_curr],
+            ['name' => 'Bulan Lalu', 'data' => $data_prev]
+        ],
+        'totals' => [
+            'current' => $total_curr,
+            'previous' => $total_prev,
+            'batal' => $total_batal,
+            'batal_prev' => $total_batal_prev,
+            'last_day' => $last_day_val,
+            'day_before' => $prev_day_val
+        ]
+    ];
+});
+
+echo json_encode($output);

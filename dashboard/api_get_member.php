@@ -1,76 +1,44 @@
 <?php
-
-include "../connection/index.php";
-
-// --- Query 1: Total Member Register (Semua yang terdaftar) ---
-$sqlmemberaktif = "SELECT 
-        COUNT(KODE) AS total_member FROM (SELECT CUS_KODEMEMBER AS KODE,
-        CUS_NAMAMEMBER as nama FROM TBMASTER_CUSTOMER WHERE 
-        CUS_RECORDID IS NULL AND CUS_KODEIGR = '2P' AND CUS_NAMAKTP <>'NEW' and 
-        cus_kodemember != 'KLZVMJ' ) AS AA ";
-$query_total = pg_query($conn, $sqlmemberaktif);
-$memberlive = pg_fetch_assoc($query_total);
-
-// --- Query 2: Member Belanja Bulan Ini ---
-$sqlmemberbelanja = "select count(distinct trjd_cus_kodemember) as member_belanja_bulanberjalan 
-                     from tbtr_jualdetail 
-                     where DATE(TRJD_TRANSACTIONDATE) >= DATE_TRUNC('month', CURRENT_DATE);";
-$query_belanja = pg_query($conn, $sqlmemberbelanja);
-$memberbelanja = pg_fetch_assoc($query_belanja);
-
-// --- Query 3: Aktivasi Bulan Berjalan (Member Baru bulan ini) ---
-$sqlaktivasibulanberjalan = "select
-                sum(total_member) as total_member
-                from
-                (
-                select
-                to_char(cus_tglmulai::date, 'yyyy-mm-dd') tgl,
-                COUNT(KODE) as TOTAL_MEMBER
-                from
-                (
-                select
-                cus_tglmulai,
-                CUS_KODEMEMBER as KODE,
-                CUS_NAMAMEMBER as nama
-                from
-                TBMASTER_CUSTOMER
-                where
-                CUS_RECORDID is null
-                and CUS_KODEIGR = '2P'
-                and CUS_NAMAKTP <> 'NEW'
-                and cus_tglmulai >= DATE_TRUNC('month', NOW())
-                and cus_tglmulai < (DATE_TRUNC('month', NOW()) + INTERVAL '1 month')
-                and cus_kodemember != 'KLZVMJ' ) as AA
-                group by
-                to_char(cus_tglmulai::date, 'yyyy-mm-dd')) b";
-$query_aktivasi = pg_query($conn, $sqlaktivasibulanberjalan);
-$aktivasi_bulanberjalan = pg_fetch_assoc($query_aktivasi);
-
-// --- Query 4: MEMBER AKTIF TOTAL (Sepanjang Masa) ---
-// Ini query tambahan dari Anda
-$sql_member_aktif_total = "SELECT COUNT(CUS_KODEMEMBER) as total_aktif_all
-                           FROM TBMASTER_CUSTOMER
-                           WHERE CUS_RECORDID IS NULL
-                           AND CUS_KODEIGR = '2P'
-                           AND CUS_NAMAKTP <> 'NEW'
-                           AND cus_kodemember != 'KLZVMJ'
-                           AND CUS_TGLMULAI IS NOT NULL";
-$query_aktif_total = pg_query($conn, $sql_member_aktif_total);
-$data_aktif_total = pg_fetch_assoc($query_aktif_total);
-
-
-// --- Gabungkan Hasil ---
-$response = [
-    'total_member' => $memberlive['total_member'] ?? 0,
-    'member_belanja_bulanberjalan' => $memberbelanja['member_belanja_bulanberjalan'] ?? 0,
-    'aktivasi_bulan_berjalan' => $aktivasi_bulanberjalan['total_member'] ?? 0,
-    // Data baru:
-    'member_aktif_total' => $data_aktif_total['total_aktif_all'] ?? 0
-];
-
-// Set header dan kirim JSON
 header('Content-Type: application/json');
-echo json_encode($response);
+require_once __DIR__ . '/cache_helper.php';
 
-pg_close($conn);
-?>
+$cacheKey = 'api_get_member_' . date('Y-m-d');
+
+$response = dashboard_cache_remember($cacheKey, 20, function () {
+    include "../connection/index.php";
+
+    // Gabungkan 3 query TBMASTER_CUSTOMER menjadi 1 scan tabel
+    $sql_customer = "SELECT
+            COUNT(*) AS total_member,
+            COUNT(*) FILTER (
+                WHERE cus_tglmulai >= DATE_TRUNC('month', CURRENT_DATE)
+                  AND cus_tglmulai < DATE_TRUNC('month', CURRENT_DATE) + INTERVAL '1 month'
+            ) AS aktivasi_bulan_berjalan,
+            COUNT(*) FILTER (WHERE cus_tglmulai IS NOT NULL) AS total_aktif_all
+        FROM TBMASTER_CUSTOMER
+        WHERE CUS_RECORDID IS NULL
+          AND CUS_KODEIGR = '2P'
+          AND CUS_NAMAKTP <> 'NEW'
+          AND cus_kodemember <> 'KLZVMJ'";
+
+    $query_customer = pg_query($conn, $sql_customer);
+    $customer_stats = $query_customer ? pg_fetch_assoc($query_customer) : [];
+
+    // Query Member Belanja Bulan Ini (SARGable range filter)
+    $sqlmemberbelanja = "SELECT COUNT(DISTINCT trjd_cus_kodemember) AS member_belanja_bulanberjalan
+                         FROM tbtr_jualdetail
+                         WHERE TRJD_TRANSACTIONDATE >= DATE_TRUNC('month', CURRENT_DATE)";
+    $query_belanja = pg_query($conn, $sqlmemberbelanja);
+    $memberbelanja = $query_belanja ? pg_fetch_assoc($query_belanja) : [];
+
+    pg_close($conn);
+
+    return [
+        'total_member' => $customer_stats['total_member'] ?? 0,
+        'member_belanja_bulanberjalan' => $memberbelanja['member_belanja_bulanberjalan'] ?? 0,
+        'aktivasi_bulan_berjalan' => $customer_stats['aktivasi_bulan_berjalan'] ?? 0,
+        'member_aktif_total' => $customer_stats['total_aktif_all'] ?? 0
+    ];
+});
+
+echo json_encode($response);

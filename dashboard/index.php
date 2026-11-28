@@ -400,6 +400,11 @@
                             <i class="fas fa-sort-amount-up"></i> Terkecil
                         </button>
                     </div>
+                    <div class="btn-group btn-group-sm" id="kec-limit-group" title="Jumlah Produk di Grafik">
+                        <button type="button" class="btn btn-outline-light btn-kec-limit active" data-limit="30">Top 30</button>
+                        <button type="button" class="btn btn-outline-light btn-kec-limit" data-limit="50">Top 50</button>
+                        <button type="button" class="btn btn-outline-light btn-kec-limit" data-limit="100">Top 100</button>
+                    </div>
                     <div class="filter-capsule">
                         <i class="far fa-calendar-alt text-muted mr-2" style="font-size: 12px;"></i>
 

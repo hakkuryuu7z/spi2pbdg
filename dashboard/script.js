@@ -65,8 +65,37 @@ $(document).ready(function() {
     // --- GLOBAL VARIABLE BARU ---
     let ongkirMarginChart;
     
-    // --- TAMBAHAN: Variabel Global untuk menyimpan status sort ---
+    // --- TAMBAHAN: Variabel Global untuk menyimpan status sort & limit ---
     let currentKecSort = 'desc';
+    let currentKecLimit = 30;
+
+    // --- PERFORMANCE HELPERS (Single-Flight, Diff Check, Lazy Load) ---
+    const inFlightRequests = {};
+    const lastDataHashes = {};
+    const lazyLoadedSections = {};
+
+    function runSingleFlight(key, taskFn) {
+        if (inFlightRequests[key]) return Promise.resolve();
+        inFlightRequests[key] = true;
+        return Promise.resolve()
+            .then(taskFn)
+            .catch(err => console.error(`Error [${key}]:`, err))
+            .finally(() => {
+                inFlightRequests[key] = false;
+            });
+    }
+
+    function hasDataChanged(key, payload) {
+        try {
+            const hash = JSON.stringify(payload);
+            if (lastDataHashes[key] === hash) return false;
+            lastDataHashes[key] = hash;
+            return true;
+        } catch (e) {
+            return true;
+        }
+    }
+
     // Set Default Date untuk Filter Ongkir (Awal Bulan - Hari Ini)
     if($('#filter-ongkir-start').length) { $('#filter-ongkir-start').val(firstDayString); $('#filter-ongkir-end').val(todayString); }
 
@@ -287,6 +316,15 @@ $('#btn-sort-kec-asc').click(function() {
     $(this).addClass('active');
     $('#btn-sort-kec-desc').removeClass('active');
     loadKecamatanData(); // Panggil ulang API
+});
+
+$('.btn-kec-limit').click(function() {
+    const newLimit = parseInt($(this).data('limit'), 10) || 30;
+    if (currentKecLimit === newLimit) return;
+    currentKecLimit = newLimit;
+    $('.btn-kec-limit').removeClass('active');
+    $(this).addClass('active');
+    loadKecamatanData();
 });
     // --- E. CHART SALES PER MR ---
     const salesMrOptions = {
@@ -787,38 +825,53 @@ $('#btn-sort-kec-asc').click(function() {
     // 7. API FETCH FUNCTION UTAMA
     // ===================================================================
     
-    // --- UPDATE MEMBER DONUT (4 IRISAN) ---
-    function updateMemberDonutData() {
-        fetch("dashboard/api_get_member.php").then(r=>r.json()).then(d=>{
-            let totalRegister = parseInt(d.total_member || 0);
-            let belanja = parseInt(d.member_belanja_bulanberjalan || 0);
-            let aktifTotal = parseInt(d.member_aktif_total || 0);
-            let nonTransaksi = totalRegister - aktifTotal;
-            if(nonTransaksi < 0) nonTransaksi = 0;
+    // --- UPDATE MEMBER KPI + DONUT (SATU REQUEST BERSAMA) ---
+    function updateMemberData() {
+        return runSingleFlight('member_data', () =>
+            fetch("dashboard/api_get_member.php").then(r => r.json()).then(d => {
+                if (!hasDataChanged('member_data', d)) return;
 
-            memberDonutChart.updateSeries([totalRegister, aktifTotal, nonTransaksi, belanja]);
-            memberDonutChart.updateOptions({
-                plotOptions: { pie: { donut: { labels: { total: { formatter: function (w) { return totalRegister.toLocaleString(); } } } } } }
-            });
-        });
+                $('#member-count').text(d.total_member || 0);
+                $('#member-belanja-bulan').text(d.member_belanja_bulanberjalan || 0);
+                $('#aktivasi_bulan_berjalan').text(d.aktivasi_bulan_berjalan || 0);
+
+                let totalRegister = parseInt(d.total_member || 0);
+                let belanja = parseInt(d.member_belanja_bulanberjalan || 0);
+                let aktifTotal = parseInt(d.member_aktif_total || 0);
+                let nonTransaksi = totalRegister - aktifTotal;
+                if (nonTransaksi < 0) nonTransaksi = 0;
+
+                if (memberDonutChart) {
+                    memberDonutChart.updateOptions({
+                        plotOptions: { pie: { donut: { labels: { total: { formatter: function () { return totalRegister.toLocaleString(); } } } } } }
+                    }, false, false);
+                    memberDonutChart.updateSeries([totalRegister, aktifTotal, nonTransaksi, belanja], false);
+                }
+            })
+        );
     }
+    function updateMemberDonutData() { return updateMemberData(); }
 
   // --- UPDATE COMBINED TREND ---
     // --- UPDATE COMBINED TREND ---
     function updateCombinedTrendData(p='daily', c=false) {
-        let url=`dashboard/api_get_perbandingan_sales.php?period=${p}`;
-        let s=$('#filter-start-date').val();
-        let e=$('#filter-end-date').val();
-        
-        if(c || (s && e)) {
-            url += `&start_date=${s}&end_date=${e}`;
-        }
+        return runSingleFlight('combined_trend', () => {
+            let url=`dashboard/api_get_perbandingan_sales.php?period=${p}`;
+            let s=$('#filter-start-date').val();
+            let e=$('#filter-end-date').val();
+            
+            if(c || (s && e)) {
+                url += `&start_date=${s}&end_date=${e}`;
+            }
 
-        $('#active-date-label').html('<span class="spinner-border spinner-border-sm"></span>');
-        
-        fetch(url).then(r=>r.json()).then(r=>{
-            if(r.status!=='success'||!r.data){ combinedTrendChart?.updateSeries([]); return; }
-            if(r.info_date) $('#active-date-label').text(`Data: ${r.info_date.start} - ${r.info_date.end}`);
+            if (!lastDataHashes['combined_trend']) {
+                $('#active-date-label').html('<span class="spinner-border spinner-border-sm"></span>');
+            }
+            
+            return fetch(url).then(r=>r.json()).then(r=>{
+                if(r.status!=='success'||!r.data){ combinedTrendChart?.updateSeries([], false); return; }
+                if(r.info_date) $('#active-date-label').text(`Data: ${r.info_date.start} - ${r.info_date.end}`);
+                if (!hasDataChanged('combined_trend_' + p + '_' + s + '_' + e, r.data)) return;
             
             let d = r.data;
             let tot = null;
@@ -976,11 +1029,8 @@ $('#btn-sort-kec-asc').click(function() {
                         }
                     }
                 }
-            });
+            }, false, false);
 
-            // Update Series (Saya tidak memasukkan garis Ongkir ke chart agar tidak berantakan, 
-            // karena nilainya biasanya jauh lebih kecil dari Sales/Margin, jadi akan terlihat rata di bawah)
-            // Jika ingin ditampilkan, tinggal tambah object baru ke array ini.
             combinedTrendChart.updateSeries([
                 { name: nameS_Ini,  type: (p==='monthly'?'bar':'area'), data:d.map(x=>x.sales_bulan_ini),  yAxisIndex: 0 },
                 { name: nameS_Lalu, type: (p==='monthly'?'bar':'area'), data:d.map(x=>x.sales_bulan_lalu), yAxisIndex: 1 },
@@ -988,30 +1038,31 @@ $('#btn-sort-kec-asc').click(function() {
                 { name: nameM_Ini,  type: (p==='monthly'?'bar':'area'), data:d.map(x=>x.margin_bulan_ini),  yAxisIndex: 3 },
                 { name: nameM_Lalu, type: (p==='monthly'?'bar':'area'), data:d.map(x=>x.margin_bulan_lalu), yAxisIndex: 4 },
                 { name: nameM_Thn,  type: (p==='monthly'?'bar':'area'), data:d.map(x=>x.margin_tahun_lalu), yAxisIndex: 5 }
-            ]);
+            ], false);
 
         }).catch(e=>console.error(e));
+        });
     }
 
     // --- MR CHART (PB) ---
     function updateMrChartData(isCustomDate = false) {
-        let url = "dashboard/api_get_perbandingan_mr.php";
-        let startDate = $('#filter-mr-start').val(); let endDate = $('#filter-mr-end').val();
-        
-        if(!startDate || !endDate) { startDate = $('#filter-start-date').val(); endDate = $('#filter-end-date').val(); }
-        let params = []; if(startDate && endDate) { params.push(`start_date=${startDate}`); params.push(`end_date=${endDate}`); }
-        params.push(`status=${mrChartFilterStatus}`);
-        if(params.length > 0) url += "?" + params.join('&');
-        
-        fetch(url).then(res => res.json()).then(res => {
-            if (res.status === 'success') {
-                mrComparisonChart.updateOptions({ xaxis: { categories: res.categories } });
-                mrComparisonChart.updateSeries(res.series);
-                
-                let total = 0;
-                if(res.series && res.series.length > 0) { total = res.series[0].data.reduce((a, b) => a + b, 0); }
-                
-                let summaryHTML = `
+        return runSingleFlight('mr_chart', () => {
+            let url = "dashboard/api_get_perbandingan_mr.php";
+            let startDate = $('#filter-mr-start').val(); let endDate = $('#filter-mr-end').val();
+            
+            if(!startDate || !endDate) { startDate = $('#filter-start-date').val(); endDate = $('#filter-end-date').val(); }
+            let params = []; if(startDate && endDate) { params.push(`start_date=${startDate}`); params.push(`end_date=${endDate}`); }
+            params.push(`status=${mrChartFilterStatus}`);
+            if(params.length > 0) url += "?" + params.join('&');
+            
+            return fetch(url).then(res => res.json()).then(res => {
+                if (res.status === 'success') {
+                    if (!hasDataChanged('mr_chart_' + url, res)) return;
+                    mrComparisonChart.updateOptions({ xaxis: { categories: res.categories } }, false, false);
+                    mrComparisonChart.updateSeries(res.series, false);
+                    
+                    if (!res.summary) return;
+                    let summaryHTML = `
                         <div class="row w-100 mx-0 mt-2 mb-4">
                             <div class="col-md-3 px-1 mb-2">
                                 <div class="p-3 rounded d-flex flex-column justify-content-center h-100" style="background: linear-gradient(135deg, rgba(0, 227, 150, 0.1) 0%, rgba(0,0,0,0) 100%); border-left: 4px solid #00E396;">
@@ -1076,12 +1127,13 @@ $('#btn-sort-kec-asc').click(function() {
                 $('#btn-mr-month-action').off('click').on('click', function() { $('#filter-mr-start').val(firstDayString); $('#filter-mr-end').val(todayString); updateMrChartData(true); });
             }
         }).catch(e => console.error('Error MR Chart:', e));
+        });
     }
     
  // --- FUNGSI UPDATE DATA SALES MR ---
 function updateSalesMrChartData() {
-    if (typeof salesMrChart === 'undefined') return;
-
+    if (typeof salesMrChart === 'undefined') return Promise.resolve();
+    return runSingleFlight('sales_mr_chart', () => {
     const dateNow = new Date();
     const todayString = dateNow.toISOString().split('T')[0];
     const firstDayString = new Date(dateNow.getFullYear(), dateNow.getMonth(), 1).toISOString().split('T')[0];
@@ -1110,16 +1162,19 @@ function updateSalesMrChartData() {
     let s = $('#filter-sales-mr-start').val() || firstDayString;
     let e = $('#filter-sales-mr-end').val() || todayString;
 
-    if($('#sales-mr-chart-summary').length) $('#sales-mr-chart-summary').css('opacity', '0.5');
+    if(!lastDataHashes['sales_mr_chart_' + s + '_' + e + '_' + salesMrMode] && $('#sales-mr-chart-summary').length) {
+        $('#sales-mr-chart-summary').css('opacity', '0.5');
+    }
 
     let url = `dashboard/api_get_sales_per_mr.php?start_date=${s}&end_date=${e}&mode=${salesMrMode}`;
 
-    fetch(url)
+    return fetch(url)
         .then(res => res.json())
         .then(res => {
             if($('#sales-mr-chart-summary').length) $('#sales-mr-chart-summary').css('opacity', '1');
 
             if (res.status === 'success') {
+                if (!hasDataChanged('sales_mr_chart_' + s + '_' + e + '_' + salesMrMode, res)) return;
                 window.currentStrukData = res.struk_data || [];
                 window.currentMarginData = res.margin_data || [];
                 window.prevMarginData = res.margin_prev_data || [];
@@ -1183,8 +1238,8 @@ function updateSalesMrChartData() {
                                     </div>`;
                             }
                         }
-                    });
-                    salesMrChart.updateSeries(res.series);
+                    }, false, false);
+                    salesMrChart.updateSeries(res.series, false);
                 }
 
                 // --- 3. Render Summary HTML ---
@@ -1260,29 +1315,35 @@ function updateSalesMrChartData() {
             }
         })
         .catch(err => console.error("Error:", err));
+    });
 }
 
     // --- PB COMPARISON CHART ---
     function updatePbChartData(per='daily', cust=false) {
-        let url = `dashboard/api_get_perbandingan_pb.php?period=${per}`; let s=$('#filter-pb-start').val(), e=$('#filter-pb-end').val(); if(cust||(s&&e)) url+=`&start_date=${s}&end_date=${e}`;
-        $('#val-pb-curr, #val-pb-batal, #val-pb-today').css('opacity', '0.3');
-        fetch(url).then(r=>r.json()).then(r=>{
-            $('#val-pb-curr, #val-pb-batal, #val-pb-today').css('opacity', '1');
-            if(r.status==='success'){
-                pbComparisonChart.updateOptions({xaxis:{categories:r.categories}}); pbComparisonChart.updateSeries(r.series);
-                if(r.totals) {
-                    let t = r.totals; let td = new Date().toISOString().split('T')[0];
-                    $('#label-daily-title').text(e===td?"Hari Ini":`Tgl ${e.split('-')[2]}`);
-                    $('#val-pb-curr').text(t.current.toLocaleString()); $('#val-pb-prev').text(t.previous.toLocaleString());
-                    const calc = (c,p,inv=false) => { if(p<=0)return'-'; let d=((c-p)/p)*100; let g=inv?d<0:d>=0; return `<span style="color:${g?'#00ffbf':'#ff4d4d'}"><i class="fas fa-caret-${d>=0?'up':'down'}"></i> ${Math.abs(d).toFixed(1)}%</span>`; };
-                    $('#label-growth-month').html(calc(t.current,t.previous)); $('#val-pb-batal').text(t.batal.toLocaleString()); $('#val-pb-batal-prev').text(t.batal_prev.toLocaleString()); $('#label-growth-batal').html(calc(t.batal,t.batal_prev,true)); 
-                    $('#val-pb-today').text(t.last_day.toLocaleString()); 
-                    let textKemarin = `<span class="text-muted mr-1" style="font-size:16px">Kemarin: ${t.day_before.toLocaleString()}</span>`;
-                    let percentGrowth = calc(t.last_day, t.day_before);
-                    $('#label-growth-day').html(`${textKemarin} ${percentGrowth}`);
-                }
+        return runSingleFlight('pb_chart', () => {
+            let url = `dashboard/api_get_perbandingan_pb.php?period=${per}`; let s=$('#filter-pb-start').val(), e=$('#filter-pb-end').val(); if(cust||(s&&e)) url+=`&start_date=${s}&end_date=${e}`;
+            if (!lastDataHashes['pb_chart_' + url]) {
+                $('#val-pb-curr, #val-pb-batal, #val-pb-today').css('opacity', '0.3');
             }
-        }).catch(e=>console.error(e));
+            return fetch(url).then(r=>r.json()).then(r=>{
+                $('#val-pb-curr, #val-pb-batal, #val-pb-today').css('opacity', '1');
+                if(r.status==='success'){
+                    if (!hasDataChanged('pb_chart_' + url, r)) return;
+                    pbComparisonChart.updateOptions({xaxis:{categories:r.categories}}, false, false); pbComparisonChart.updateSeries(r.series, false);
+                    if(r.totals) {
+                        let t = r.totals; let td = new Date().toISOString().split('T')[0];
+                        $('#label-daily-title').text(e===td?"Hari Ini":`Tgl ${e.split('-')[2]}`);
+                        $('#val-pb-curr').text(t.current.toLocaleString()); $('#val-pb-prev').text(t.previous.toLocaleString());
+                        const calc = (c,p,inv=false) => { if(p<=0)return'-'; let d=((c-p)/p)*100; let g=inv?d<0:d>=0; return `<span style="color:${g?'#00ffbf':'#ff4d4d'}"><i class="fas fa-caret-${d>=0?'up':'down'}"></i> ${Math.abs(d).toFixed(1)}%</span>`; };
+                        $('#label-growth-month').html(calc(t.current,t.previous)); $('#val-pb-batal').text(t.batal.toLocaleString()); $('#val-pb-batal-prev').text(t.batal_prev.toLocaleString()); $('#label-growth-batal').html(calc(t.batal,t.batal_prev,true)); 
+                        $('#val-pb-today').text(t.last_day.toLocaleString()); 
+                        let textKemarin = `<span class="text-muted mr-1" style="font-size:16px">Kemarin: ${t.day_before.toLocaleString()}</span>`;
+                        let percentGrowth = calc(t.last_day, t.day_before);
+                        $('#label-growth-day').html(`${textKemarin} ${percentGrowth}`);
+                    }
+                }
+            }).catch(e=>console.error(e));
+        });
     }
     // --- INISIALISASI CHART BARU ---
     if(document.querySelector("#ongkir-vs-margin-chart")) {
@@ -1298,6 +1359,7 @@ function updateSalesMrChartData() {
 
     // --- FUNGSI UPDATE DATA (FETCH API) ---
     function updateOngkirMarginData() {
+        if (!$('#ongkir-vs-margin-chart').length || typeof ongkirMarginChart === 'undefined') return Promise.resolve();
         let s = $('#filter-ongkir-start').val();
         let e = $('#filter-ongkir-end').val();
         
@@ -1743,11 +1805,14 @@ function updateSalesMrChartData() {
         $('#filter-kec-end').val(todayStringKec); 
     }
 
-    $(document).on('mousemove', function(e) {
-        // Update posisi tooltip mengikuti mouse
-        $('#floating-tooltip').css({
-            top: e.clientY + 15 + 'px', // Sedikit di bawah cursor
-            left: e.clientX + 15 + 'px' // Sedikit di kanan cursor
+    const $floatingTooltip = $('#floating-tooltip');
+    let isFloatingTooltipVisible = false;
+
+    $('#chart-kecamatan').on('mousemove', function(e) {
+        if (!isFloatingTooltipVisible) return;
+        $floatingTooltip.css({
+            top: (e.clientY + 15) + 'px',
+            left: (e.clientX + 15) + 'px'
         });
     });
 
@@ -1763,7 +1828,8 @@ function updateSalesMrChartData() {
             events: {
                 // Sembunyikan tooltip saat mouse keluar dari area chart
                 mouseLeave: function() {
-                    $('#floating-tooltip').hide();
+                    isFloatingTooltipVisible = false;
+                    $floatingTooltip.hide();
                 },
                 dataPointSelection: function(event, chartContext, config) {
                     let productDetail = rawKecamatanData[activeKecIndex].chart_data[config.dataPointIndex];
@@ -1826,7 +1892,8 @@ function updateSalesMrChartData() {
             custom: function({series, seriesIndex, dataPointIndex, w}) {
                 let productDetail = rawKecamatanData[activeKecIndex].chart_data[dataPointIndex];
                 if (!productDetail) {
-                    $('#floating-tooltip').hide();
+                    isFloatingTooltipVisible = false;
+                    $floatingTooltip.hide();
                     return ''; 
                 }
 
@@ -1860,18 +1927,18 @@ function updateSalesMrChartData() {
                     </div>
                 `;
 
-                $('#floating-tooltip').html(htmlContent).show();
+                isFloatingTooltipVisible = true;
+                $floatingTooltip.html(htmlContent).show();
                 
                 return ''; // Return kosong agar chart tidak render tooltip bawaan
             }
         }
     };
 
-    // Init Chart
+    // Init Chart (Data di-load lazy lewat IntersectionObserver saat section masuk viewport)
     if(document.querySelector("#chart-kecamatan")) {
         kecChart = new ApexCharts(document.querySelector("#chart-kecamatan"), kecChartOptions);
         kecChart.render();
-        loadKecamatanData(); // Load data awal
     }
 
     // Event Klik Filter
@@ -1881,49 +1948,49 @@ function updateSalesMrChartData() {
 
     // Fungsi Fetch Data API
     function loadKecamatanData() {
-    let s = $('#filter-kec-start').val();
-    let e = $('#filter-kec-end').val();
-    
-    $('#nav-kecamatan-container').html('<div class="d-flex align-items-center text-muted"><span class="spinner-border spinner-border-sm text-pink mr-2"></span>Sedang memuat data...</div>');
-    $('#chart-kecamatan').css('opacity', 0.5);
-
-    $.ajax({
-        url: 'dashboard/api_get_sales_produk_perkecamatan.php',
-        type: 'GET',
-        // Update di bagian data: tambahkan sort
-        data: { 
-            start_date: s, 
-            end_date: e, 
-            sort: currentKecSort 
-        },
-        dataType: 'json',
-        success: function(res) {
-            $('#chart-kecamatan').css('opacity', 1);
+        return runSingleFlight('kecamatan_data', () => {
+            let s = $('#filter-kec-start').val();
+            let e = $('#filter-kec-end').val();
             
-            if(res.status === 'success') {
-                $('#pk-global-sales').text(formatRingkas(res.global.sales));
-                $('#pk-global-margin').text(formatRingkas(res.global.margin));
-                
-                rawKecamatanData = res.data;
-                renderKecamatanNav();
+            $('#nav-kecamatan-container').html('<div class="d-flex align-items-center text-muted"><span class="spinner-border spinner-border-sm text-pink mr-2"></span>Sedang memuat data...</div>');
+            $('#chart-kecamatan').css('opacity', 0.5);
 
-                if(rawKecamatanData.length > 0) {
-                    renderKecamatanDetail(0); 
+            return $.ajax({
+                url: 'dashboard/api_get_sales_produk_perkecamatan.php',
+                type: 'GET',
+                data: { 
+                    start_date: s, 
+                    end_date: e, 
+                    sort: currentKecSort,
+                    limit: currentKecLimit
+                },
+                dataType: 'json'
+            }).then(function(res) {
+                $('#chart-kecamatan').css('opacity', 1);
+                
+                if(res.status === 'success') {
+                    $('#pk-global-sales').text(formatRingkas(res.global.sales));
+                    $('#pk-global-margin').text(formatRingkas(res.global.margin));
+                    
+                    rawKecamatanData = res.data;
+                    renderKecamatanNav();
+
+                    if(rawKecamatanData.length > 0) {
+                        renderKecamatanDetail(0); 
+                    } else {
+                        $('#nav-kecamatan-container').html('<span class="text-muted font-italic ml-2">Tidak ada data.</span>');
+                        resetKecamatanDetail();
+                    }
                 } else {
-                    $('#nav-kecamatan-container').html('<span class="text-muted font-italic ml-2">Tidak ada data.</span>');
-                    resetKecamatanDetail();
+                    $('#nav-kecamatan-container').html(`<span class="text-danger ml-2">${res.message}</span>`);
                 }
-            } else {
-                $('#nav-kecamatan-container').html(`<span class="text-danger ml-2">${res.message}</span>`);
-            }
-        },
-        error: function(xhr, status, error) {
-            console.error("AJAX Error:", error);
-            $('#nav-kecamatan-container').html('<span class="text-danger ml-2">Gagal memuat data.</span>');
-            $('#chart-kecamatan').css('opacity', 1);
-        }
-    });
-}
+            }, function(xhr, status, error) {
+                console.error("AJAX Error:", error);
+                $('#nav-kecamatan-container').html('<span class="text-danger ml-2">Gagal memuat data.</span>');
+                $('#chart-kecamatan').css('opacity', 1);
+            });
+        });
+    }
 
    // 1. Fungsi Render Tombol Navigasi (Updated Event Click)
     function renderKecamatanNav() {
@@ -1988,40 +2055,48 @@ function updateSalesMrChartData() {
         $('#pk-select-margin').text(formatRingkas(d.summary.margin));
         $('#pk-select-avg').text(formatDetail(d.summary.avg_sales));
 
-        // Render List Top Qty
-        let listQty = $('#list-top-qty').empty();
+        // Render List Top Qty (build string sekali agar DOM tidak reflow berulang kali)
+        let listQty = $('#list-top-qty');
         if(d.top_products_qty.length === 0) {
-            listQty.append('<div class="text-muted p-3 text-center" style="font-size:11px;">Belum ada data.</div>');
+            listQty.html('<div class="text-muted p-3 text-center" style="font-size:11px;">Belum ada data.</div>');
         } else {
+            let qtyHtml = '';
             d.top_products_qty.forEach((p, idx) => {
                 let rankClass = idx === 0 ? 'rank-1' : (idx === 1 ? 'rank-2' : (idx === 2 ? 'rank-3' : 'rank-other'));
                 let valQty = parseFloat(p.qty).toLocaleString('id-ID');
-                listQty.append(`
-                    <div class="list-item-product" style="cursor: pointer; transition: 0.2s;" onclick="showMemberProduk('${d.kecamatan}', '${p.name}')" onmouseover="this.style.background='rgba(255,255,255,0.1)'" onmouseout="this.style.background='transparent'">
+                let safeKec = String(d.kecamatan).replace(/'/g, "\\'");
+                let safeName = String(p.name).replace(/'/g, "\\'");
+                qtyHtml += `
+                    <div class="list-item-product" style="cursor: pointer; transition: 0.2s;" onclick="showMemberProduk('${safeKec}', '${safeName}')" onmouseover="this.style.background='rgba(255,255,255,0.1)'" onmouseout="this.style.background='transparent'">
                         <div class="rank-badge ${rankClass}">${idx + 1}</div>
                         <div class="product-name" title="${p.name}">${p.name}</div>
                         <div class="product-value text-success">${valQty}</div>
                     </div>
-                `);
+                `;
             });
+            listQty.html(qtyHtml);
         }
 
        // Render List Top Sales
-        let listSales = $('#list-top-sales').empty();
+        let listSales = $('#list-top-sales');
         if(d.top_products_sales.length === 0) {
-            listSales.append('<div class="text-muted p-3 text-center" style="font-size:11px;">Belum ada data.</div>');
+            listSales.html('<div class="text-muted p-3 text-center" style="font-size:11px;">Belum ada data.</div>');
         } else {
+            let salesHtml = '';
             d.top_products_sales.forEach((p, idx) => {
                 let rankClass = idx === 0 ? 'rank-1' : (idx === 1 ? 'rank-2' : (idx === 2 ? 'rank-3' : 'rank-other'));
                 let valSales = formatRingkas(p.sales).replace("Rp ", "");
-               listSales.append(`
-                    <div class="list-item-product" style="cursor: pointer; transition: 0.2s;" onclick="showMemberProduk('${d.kecamatan}', '${p.name}')" onmouseover="this.style.background='rgba(255,255,255,0.1)'" onmouseout="this.style.background='transparent'">
+                let safeKec = String(d.kecamatan).replace(/'/g, "\\'");
+                let safeName = String(p.name).replace(/'/g, "\\'");
+                salesHtml += `
+                    <div class="list-item-product" style="cursor: pointer; transition: 0.2s;" onclick="showMemberProduk('${safeKec}', '${safeName}')" onmouseover="this.style.background='rgba(255,255,255,0.1)'" onmouseout="this.style.background='transparent'">
                         <div class="rank-badge ${rankClass}">${idx + 1}</div>
                         <div class="product-name" title="${p.name}">${p.name}</div>
                         <div class="product-value text-info">${valSales}</div>
                     </div>
-                `);
+                `;
             });
+            listSales.html(salesHtml);
         }
 
         // Update Chart
@@ -2035,9 +2110,9 @@ function updateSalesMrChartData() {
         kecChart.updateOptions({
             chart: { height: dynamicHeight },
             xaxis: { categories: categories }
-        });
+        }, false, false);
         
-        kecChart.updateSeries([{ name: 'Sales', data: seriesData }], true);
+        kecChart.updateSeries([{ name: 'Sales', data: seriesData }], false);
     }
 
     function resetKecamatanDetail() {
@@ -2051,8 +2126,70 @@ function updateSalesMrChartData() {
     }
 
     // ===================================================================
-    // FUNGSI MODAL DETAIL MEMBER BERDASARKAN PRODUK & KECAMATAN
+    // FUNGSI MODAL DETAIL MEMBER (DENGAN PAGINATION CLIENT-SIDE)
     // ===================================================================
+    function renderPaginatedMemberModal(rows, tbodySelector, pagSelector, emptyMsg, highMarginThreshold) {
+        const perPage = 15;
+        let currentPage = 1;
+        const totalPages = Math.max(1, Math.ceil(rows.length / perPage));
+        const tbody = $(tbodySelector);
+        const pag = $(pagSelector);
+
+        function renderPage(page) {
+            currentPage = Math.max(1, Math.min(page, totalPages));
+            if (rows.length === 0) {
+                tbody.html(`<tr><td colspan="7" class="text-center text-muted py-4">${emptyMsg}</td></tr>`);
+                pag.empty();
+                return;
+            }
+            const start = (currentPage - 1) * perPage;
+            const slice = rows.slice(start, start + perPage);
+            let html = '';
+            slice.forEach((item, idx) => {
+                let marginPct = parseFloat(item.dtl_margin_persen || 0);
+                let pctColor = marginPct < 0 ? 'text-danger' : (highMarginThreshold && marginPct > highMarginThreshold ? 'text-success' : 'text-warning');
+                html += `
+                    <tr>
+                        <td class="text-center text-muted">${start + idx + 1}</td>
+                        <td><span class="badge badge-secondary">${item.dtl_cusno}</span></td>
+                        <td class="font-weight-bold text-truncate" style="max-width:200px;" title="${item.dtl_namamember}">${item.dtl_namamember || 'UMUM / NON MEMBER'}</td>
+                        <td class="text-center text-success font-weight-bold">${parseFloat(item.qty_in_pcs).toLocaleString('id-ID')}</td>
+                        <td class="text-right text-info font-weight-bold">Rp ${parseFloat(item.dtl_netto).toLocaleString('id-ID')}</td>
+                        <td class="text-right">
+                            <div class="text-white">Rp ${parseFloat(item.dtl_margin).toLocaleString('id-ID')}</div>
+                            <small class="${pctColor} font-weight-bold">${marginPct}%</small>
+                        </td>
+                        <td class="text-center">${item.kunjungan}x</td>
+                    </tr>
+                `;
+            });
+            tbody.html(html);
+
+            if (totalPages <= 1) {
+                pag.empty();
+                return;
+            }
+            let pHtml = `<li class="page-item ${currentPage === 1 ? 'disabled' : ''}"><a class="page-link bg-dark text-white border-secondary" href="#" data-page="${currentPage - 1}">&laquo;</a></li>`;
+            const startPage = Math.max(1, currentPage - 2);
+            const endPage = Math.min(totalPages, currentPage + 2);
+            for (let p = startPage; p <= endPage; p++) {
+                pHtml += `<li class="page-item ${p === currentPage ? 'active' : ''}"><a class="page-link ${p === currentPage ? '' : 'bg-dark text-white border-secondary'}" href="#" data-page="${p}">${p}</a></li>`;
+            }
+            pHtml += `<li class="page-item ${currentPage === totalPages ? 'disabled' : ''}"><a class="page-link bg-dark text-white border-secondary" href="#" data-page="${currentPage + 1}">&raquo;</a></li>`;
+            pag.html(pHtml);
+
+            pag.find('a.page-link').off('click').on('click', function(e) {
+                e.preventDefault();
+                const targetPage = parseInt($(this).data('page'), 10);
+                if (!isNaN(targetPage) && targetPage >= 1 && targetPage <= totalPages && targetPage !== currentPage) {
+                    renderPage(targetPage);
+                }
+            });
+        }
+
+        renderPage(1);
+    }
+
     window.showMemberProduk = function(kecamatan, namaBarang) {
         let s = $('#filter-kec-start').val();
         let e = $('#filter-kec-end').val();
@@ -2061,6 +2198,7 @@ function updateSalesMrChartData() {
         $('#detail-mp-produk').text(namaBarang);
         $('#detail-mp-kecamatan').text(kecamatan);
         $('#detail-mp-total-member').text('Loading...');
+        $('#pagination-mp-container').empty();
         
         let tbody = $('#table-member-produk tbody');
         tbody.html('<tr><td colspan="7" class="text-center py-4"><div class="spinner-border text-pink mb-2"></div><br><small>Menarik data member...</small></td></tr>');
@@ -2075,33 +2213,7 @@ function updateSalesMrChartData() {
             .then(res => {
                 if(res.status === 'success') {
                     $('#detail-mp-total-member').text(`Total: ${res.data.length} Member`);
-                    
-                    if(res.data.length === 0) {
-                        tbody.html('<tr><td colspan="7" class="text-center text-muted py-4">Tidak ada data member yang membeli produk ini.</td></tr>');
-                        return;
-                    }
-
-                    let html = '';
-                    res.data.forEach((item, i) => {
-                        let marginPct = parseFloat(item.dtl_margin_persen || 0);
-                        let pctColor = marginPct < 0 ? 'text-danger' : 'text-warning';
-
-                        html += `
-                            <tr>
-                                <td class="text-center text-muted">${i + 1}</td>
-                                <td><span class="badge badge-secondary">${item.dtl_cusno}</span></td>
-                                <td class="font-weight-bold text-truncate" style="max-width:200px;" title="${item.dtl_namamember}">${item.dtl_namamember || 'UMUM / NON MEMBER'}</td>
-                                <td class="text-center text-success font-weight-bold">${parseFloat(item.qty_in_pcs).toLocaleString('id-ID')}</td>
-                                <td class="text-right text-info font-weight-bold">Rp ${parseFloat(item.dtl_netto).toLocaleString('id-ID')}</td>
-                                <td class="text-right">
-                                    <div class="text-white">Rp ${parseFloat(item.dtl_margin).toLocaleString('id-ID')}</div>
-                                    <small class="${pctColor} font-weight-bold">${marginPct}%</small>
-                                </td>
-                                <td class="text-center">${item.kunjungan}x</td>
-                            </tr>
-                        `;
-                    });
-                    tbody.html(html);
+                    renderPaginatedMemberModal(res.data, '#table-member-produk tbody', '#pagination-mp-container', 'Tidak ada data member yang membeli produk ini.', null);
                 } else {
                     tbody.html(`<tr><td colspan="7" class="text-center text-danger py-4">Error: ${res.message}</td></tr>`);
                 }
@@ -2131,6 +2243,7 @@ function updateSalesMrChartData() {
 
         $('#detail-mk-kecamatan').text(': ' + kecamatan);
         $('#detail-mk-total-member').text('Loading...');
+        $('#pagination-mk-container').empty();
         
         let tbody = $('#table-member-kecamatan tbody');
         tbody.html('<tr><td colspan="7" class="text-center py-4"><div class="spinner-border text-info mb-2"></div><br><small>Menarik data member kecamatan...</small></td></tr>');
@@ -2145,33 +2258,7 @@ function updateSalesMrChartData() {
             .then(res => {
                 if(res.status === 'success') {
                     $('#detail-mk-total-member').text(`Total: ${res.data.length} Member`);
-                    
-                    if(res.data.length === 0) {
-                        tbody.html('<tr><td colspan="7" class="text-center text-muted py-4">Tidak ada data member di kecamatan ini.</td></tr>');
-                        return;
-                    }
-
-                    let html = '';
-                    res.data.forEach((item, i) => {
-                        let marginPct = parseFloat(item.dtl_margin_persen || 0);
-                        let pctColor = marginPct < 0 ? 'text-danger' : (marginPct > 15 ? 'text-success' : 'text-warning');
-
-                        html += `
-                            <tr>
-                                <td class="text-center text-muted">${i + 1}</td>
-                                <td><span class="badge badge-secondary">${item.dtl_cusno}</span></td>
-                                <td class="font-weight-bold text-truncate" style="max-width:200px;" title="${item.dtl_namamember}">${item.dtl_namamember || 'UMUM / NON MEMBER'}</td>
-                                <td class="text-center text-success font-weight-bold">${parseFloat(item.qty_in_pcs).toLocaleString('id-ID')}</td>
-                                <td class="text-right text-info font-weight-bold">Rp ${parseFloat(item.dtl_netto).toLocaleString('id-ID')}</td>
-                                <td class="text-right">
-                                    <div class="text-white">Rp ${parseFloat(item.dtl_margin).toLocaleString('id-ID')}</div>
-                                    <small class="${pctColor} font-weight-bold">${marginPct}%</small>
-                                </td>
-                                <td class="text-center">${item.kunjungan}x</td>
-                            </tr>
-                        `;
-                    });
-                    tbody.html(html);
+                    renderPaginatedMemberModal(res.data, '#table-member-kecamatan tbody', '#pagination-mk-container', 'Tidak ada data member di kecamatan ini.', 15);
                 } else {
                     tbody.html(`<tr><td colspan="7" class="text-center text-danger py-4">Error: ${res.message}</td></tr>`);
                 }
@@ -2181,14 +2268,53 @@ function updateSalesMrChartData() {
                 tbody.html('<tr><td colspan="7" class="text-center text-danger py-4">Gagal terhubung ke server.</td></tr>');
             });
     };
-    function updateAreaChartData() { fetch("dashboard/api_get_grafik.php").then(r=>r.json()).then(d=>{ if(!d||!d.tanggal)return; apexAreaChart.updateOptions({series:[{name:'Sales',data:d.sales},{name:'Margin',data:d.margin}],xaxis:{categories:d.tanggal.map(x=>new Date(x).toLocaleDateString('id-ID',{day:'2-digit',month:'short'}))}}); }); }
-    function updateDistanceChartData() { fetch("detailmember/api_get_jarak.php").then(r=>r.json()).then(r=>{ distanceDonutChart.updateOptions({labels:r.data.map(x=>x.kategori_jarak),series:r.data.map(x=>parseInt(x.jumlah_member))}); }); }
-    function updateMonthlyChartData() { fetch("dashboard/api_get_grafik_perbulan.php").then(r=>r.json()).then(d=>{ monthlyChart.updateOptions({ series:[{name: 'Sales', data:d.sales}, {name: 'Margin', data:d.margin}], xaxis:{categories:d.bulan} }); }); }
-    function updateStatCards() { $.getJSON('dashboard/api_get_member.php', d=>{ $('#member-count').text(d.total_member||0); $('#member-belanja-bulan').text(d.member_belanja_bulanberjalan||0); $('#aktivasi_bulan_berjalan').text(d.aktivasi_bulan_berjalan||0); }); $.getJSON('dashboard/api_get_sales.php', d=>{ $('#sales').text(d.sales||0); $('#margin').text(d.margin||0); $('#std').text(d.std||0); }); }
+    function updateAreaChartData() {
+        return runSingleFlight('area_chart', () =>
+            fetch("dashboard/api_get_grafik.php").then(r => r.json()).then(d => {
+                if (!d || !d.tanggal || !hasDataChanged('area_chart', d)) return;
+                apexAreaChart.updateOptions({
+                    xaxis: { categories: d.tanggal.map(x => new Date(x).toLocaleDateString('id-ID', { day: '2-digit', month: 'short' })) }
+                }, false, false);
+                apexAreaChart.updateSeries([{ name: 'Sales', data: d.sales }, { name: 'Margin', data: d.margin }], false);
+            })
+        );
+    }
+
+    function updateDistanceChartData() {
+        return runSingleFlight('distance_chart', () =>
+            fetch("detailmember/api_get_jarak.php").then(r => r.json()).then(r => {
+                if (!r || !r.data || !hasDataChanged('distance_chart', r.data)) return;
+                distanceDonutChart.updateOptions({ labels: r.data.map(x => x.kategori_jarak) }, false, false);
+                distanceDonutChart.updateSeries(r.data.map(x => parseInt(x.jumlah_member)), false);
+            })
+        );
+    }
+
+    function updateMonthlyChartData() {
+        return runSingleFlight('monthly_chart', () =>
+            fetch("dashboard/api_get_grafik_perbulan.php").then(r => r.json()).then(d => {
+                if (!d || !d.bulan || !hasDataChanged('monthly_chart', d)) return;
+                monthlyChart.updateOptions({ xaxis: { categories: d.bulan } }, false, false);
+                monthlyChart.updateSeries([{ name: 'Sales', data: d.sales }, { name: 'Margin', data: d.margin }], false);
+            })
+        );
+    }
+
+    function updateStatCards() {
+        return runSingleFlight('stat_sales', () =>
+            fetch('dashboard/api_get_sales.php').then(r => r.json()).then(d => {
+                if (!hasDataChanged('stat_sales', d)) return;
+                $('#sales').text(d.sales || 0);
+                $('#margin').text(d.margin || 0);
+                $('#std').text(d.std || 0);
+            })
+        );
+    }
+
     function updateClock() { let t=new Date(); $("#jam-digital").text(`${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}:${String(t.getSeconds()).padStart(2,'0')}`); }
 
     // ===================================================================
-    // INITIALIZATION
+    // INITIALIZATION (ABOVE-THE-FOLD FIRST + LAZY LOADING + VISIBILITY PAUSE)
     // ===================================================================
     apexAreaChart = new ApexCharts(document.querySelector("#apex-chart"), areaChartOptions); apexAreaChart.render();
     memberDonutChart = new ApexCharts(document.querySelector("#member-pie-chart"), memberDonutOptions); memberDonutChart.render();
@@ -2198,24 +2324,85 @@ function updateSalesMrChartData() {
     if(document.querySelector("#combined-trend-chart")) { combinedTrendChart = new ApexCharts(document.querySelector("#combined-trend-chart"), combinedTrendOptions); combinedTrendChart.render(); }
     if(document.querySelector("#pb-comparison-chart")) { pbComparisonChart = new ApexCharts(document.querySelector("#pb-comparison-chart"), pbChartOptions); pbComparisonChart.render(); }
     if(document.querySelector("#mr-comparison-chart")) { mrComparisonChart = new ApexCharts(document.querySelector("#mr-comparison-chart"), mrChartOptions); mrComparisonChart.render(); }
+    if(document.querySelector("#sales-mr-comparison-chart")) { salesMrChart = new ApexCharts(document.querySelector("#sales-mr-comparison-chart"), salesMrOptions); salesMrChart.render(); }
 
-    // Initial Render Chart Sales MR (BARU)
-    if(document.querySelector("#sales-mr-comparison-chart")) { 
-        salesMrChart = new ApexCharts(document.querySelector("#sales-mr-comparison-chart"), salesMrOptions); 
-        salesMrChart.render(); 
-        updateSalesMrChartData(); 
+    // 1. Load Above-the-Fold langsung saat halaman dibuka (4 request saja, tanpa duplikasi)
+    updateStatCards();
+    updateMemberData();
+    updateAreaChartData();
+    updateDistanceChartData();
+    updateClock();
+
+    // 2. Lazy Load section di bawah fold menggunakan IntersectionObserver
+    const lazyTargets = [
+        { selector: '#monthly-bar-chart', key: 'monthly', loader: () => updateMonthlyChartData() },
+        { selector: '#combined-trend-chart', key: 'combined', loader: () => updateCombinedTrendData('daily', true) },
+        { selector: '#pb-comparison-chart', key: 'pb', loader: () => updatePbChartData('custom', true) },
+        { selector: '#mr-comparison-chart', key: 'mr', loader: () => updateMrChartData(true) },
+        { selector: '#sales-mr-comparison-chart', key: 'sales_mr', loader: () => updateSalesMrChartData() },
+        { selector: '#chart-kecamatan', key: 'kecamatan', loader: () => loadKecamatanData() }
+    ];
+
+    if ('IntersectionObserver' in window) {
+        const sectionObserver = new IntersectionObserver((entries, obs) => {
+            entries.forEach(entry => {
+                if (!entry.isIntersecting) return;
+                const key = entry.target.dataset.lazyKey;
+                const item = lazyTargets.find(t => t.key === key);
+                if (item && !lazyLoadedSections[key]) {
+                    lazyLoadedSections[key] = true;
+                    item.loader();
+                }
+                obs.unobserve(entry.target);
+            });
+        }, { rootMargin: '300px 0px' });
+
+        lazyTargets.forEach(item => {
+            const el = document.querySelector(item.selector);
+            if (el) {
+                el.dataset.lazyKey = item.key;
+                sectionObserver.observe(el);
+            }
+        });
+    } else {
+        // Fallback bertahap untuk browser lama
+        lazyTargets.forEach((item, idx) => {
+            setTimeout(() => {
+                lazyLoadedSections[item.key] = true;
+                item.loader();
+            }, 600 * (idx + 1));
+        });
     }
 
-    updateAreaChartData(); updateMemberDonutData(); updateDistanceChartData(); updateMonthlyChartData(); updateStatCards(); updateClock();
-    updateCombinedTrendData('daily', true); updatePbChartData('custom', true); updateMrChartData(true); 
+    // 3. Auto-Refresh Terkontrol (Berhenti otomatis saat tab browser tidak aktif)
+    let lastHiddenAt = 0;
+    document.addEventListener('visibilitychange', function() {
+        if (document.hidden) {
+            lastHiddenAt = Date.now();
+        } else if (lastHiddenAt && (Date.now() - lastHiddenAt) >= 15000) {
+            updateStatCards();
+            updateMemberData();
+            updateAreaChartData();
+        }
+    });
 
-    setInterval(updateAreaChartData, 10000); setInterval(updateMemberDonutData, 15000); setInterval(updateDistanceChartData, 16000); setInterval(updateMonthlyChartData, 3600000); 
-    setInterval(updateStatCards, 5000); setInterval(updateClock, 1000); 
-    setInterval(function() { 
-        updateCombinedTrendData(currentComparisonPeriod, true); 
-        updatePbChartData('custom', true); 
-        updateMrChartData(true); 
-        updateSalesMrChartData();
+    setInterval(function() { if (!document.hidden) updateClock(); }, 1000);
+    setInterval(function() {
+        if (document.hidden) return;
+        updateStatCards();
+        updateMemberData();
+    }, 15000); // KPI & Member: 15 detik (sinkron cache server)
+    setInterval(function() { if (!document.hidden) updateAreaChartData(); }, 30000); // Grafik bulan berjalan: 30 detik
+    setInterval(function() {
+        if (document.hidden) return;
+        if (lazyLoadedSections['combined']) updateCombinedTrendData(currentComparisonPeriod, true);
+        if (lazyLoadedSections['pb']) updatePbChartData('custom', true);
+        if (lazyLoadedSections['mr']) updateMrChartData(true);
+        if (lazyLoadedSections['sales_mr']) updateSalesMrChartData();
         updateOngkirMarginData();
-    }, 30000); 
+    }, 60000); // Grafik perbandingan: 60 detik & hanya jika section sudah dibuka
+    setInterval(function() { if (!document.hidden) updateDistanceChartData(); }, 900000); // Jarak member: 15 menit
+    setInterval(function() {
+        if (!document.hidden && lazyLoadedSections['monthly']) updateMonthlyChartData();
+    }, 1800000); // Grafik per bulan: 30 menit
 });

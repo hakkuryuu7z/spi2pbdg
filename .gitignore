@@ -69,4 +69,5 @@ TODO
 test.html
 ad.js
 /.cache/
+/dashboard/cache/
 /connection
