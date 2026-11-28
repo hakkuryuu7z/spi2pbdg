@@ -1,0 +1,62 @@
+.thermal-preview-paper {
+    width: 340px;
+    max-width: 100%;
+    background: #ffffff;
+    color: #111111;
+    padding: 16px 14px;
+    border-radius: 4px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    font-family: "Courier New", Courier, monospace;
+}
+
+.thermal-header {
+    text-align: center;
+    margin-bottom: 8px;
+}
+
+.thermal-header img {
+    max-width: 140px;
+    height: auto;
+    margin-bottom: 6px;
+}
+
+.thermal-store-name {
+    font-weight: 700;
+    font-size: 14px;
+    color: #000000;
+}
+
+.thermal-store-meta {
+    font-size: 11px;
+    line-height: 1.35;
+    color: #222222;
+}
+
+.thermal-reprint-badge {
+    margin-top: 6px;
+    padding: 3px 0;
+    font-size: 11px;
+    font-weight: 700;
+    border-top: 1px dashed #333333;
+    border-bottom: 1px dashed #333333;
+    color: #000000;
+}
+
+pre.thermal-body {
+    margin: 8px 0 0 0;
+    padding: 0;
+    background: transparent;
+    border: none;
+    color: #000000;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 11.5px;
+    line-height: 1.35;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.btn-action-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
