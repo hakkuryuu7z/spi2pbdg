@@ -25,8 +25,8 @@ if ($trxNo === '') {
 $params = [$trxNo];
 $sql = "
 SELECT
-    to_char(sig_transactiondate, 'dd-mm-yyyy') AS tanggal_display,
-    to_char(sig_transactiondate, 'yyyy-mm-dd') AS tanggal_iso,
+    to_char(sig_create_dt, 'dd-mm-yyyy') AS tanggal_display,
+    to_char(sig_create_dt, 'yyyy-mm-dd') AS tanggal_iso,
     sig_cashierid,
     sig_cashierstation,
     sig_transactionno,
@@ -39,7 +39,7 @@ WHERE sig_transactionno = $1
 
 if ($trxDate !== '') {
     $params[] = $trxDate;
-    $sql .= ' AND sig_transactiondate = $2';
+    $sql .= ' AND sig_create_dt = $2';
 }
 $sql .= ' LIMIT 1';
 

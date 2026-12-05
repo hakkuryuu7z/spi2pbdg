@@ -26,6 +26,8 @@ document.addEventListener('DOMContentLoaded', function () {
         document.getElementById('struk').value = '';
         document.getElementById('notrans').value = '';
         document.getElementById('kodemember').value = '';
+        document.getElementById('ekspedisi').value = '';
+        document.getElementById('tipebayar').value = '';
         loadStrukData();
     });
 
@@ -68,14 +70,16 @@ async function loadStrukData() {
         kasa: document.getElementById('kasa').value.trim(),
         struk: document.getElementById('struk').value.trim(),
         notrans: document.getElementById('notrans').value.trim(),
-        kodemember: document.getElementById('kodemember').value.trim()
+        kodemember: document.getElementById('kodemember').value.trim(),
+        ekspedisi: document.getElementById('ekspedisi').value.trim(),
+        tipebayar: document.getElementById('tipebayar').value.trim()
     });
 
     if ($.fn.DataTable.isDataTable('#tableReprintStruk')) {
         $('#tableReprintStruk').DataTable().destroy();
     }
 
-    tbody.innerHTML = '<tr><td colspan="9" class="text-center"><i class="fas fa-spinner fa-spin mr-2"></i>Memuat data struk...</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="11" class="text-center"><i class="fas fa-spinner fa-spin mr-2"></i>Memuat data struk...</td></tr>';
     btnCari.disabled = true;
 
     try {
@@ -83,7 +87,7 @@ async function loadStrukData() {
         const result = await response.json();
 
         if (result.status !== 'success') {
-            tbody.innerHTML = `<tr><td colspan="9" class="text-center text-danger">${escapeHtml(result.message || 'Gagal memuat data')}</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="11" class="text-center text-danger">${escapeHtml(result.message || 'Gagal memuat data')}</td></tr>`;
             badge.textContent = '0 Struk';
             return;
         }
@@ -92,12 +96,16 @@ async function loadStrukData() {
             storeMetadata = result.store;
         }
 
+        if (Array.isArray(result.tipebayar_options)) {
+            syncTipeBayarOptions(result.tipebayar_options);
+        }
+
         const rows = result.data || [];
         strukRowsMap = {};
         badge.textContent = `${rows.length} Struk`;
 
         if (rows.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="9" class="text-center text-muted">Tidak ada data struk yang sesuai filter.</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="11" class="text-center text-muted">Tidak ada data struk yang sesuai filter.</td></tr>';
             return;
         }
 
@@ -112,14 +120,25 @@ async function loadStrukData() {
             html += `
                 <tr>
                     <td class="text-center">${index + 1}</td>
-                    <td>${escapeHtml(row.tanggal_display)}</td>
+                    <td>
+                        ${escapeHtml(row.tanggal_display)}
+                        ${row.jam_struk ? `<br><small class="text-muted">${escapeHtml(row.jam_struk)}</small>` : ''}
+                    </td>
+                    <td>${escapeHtml(row.tgl_pb_display || '-')}</td>
                     <td>${escapeHtml(row.sig_cashierid || '-')}</td>
                     <td>${escapeHtml(row.sig_cashierstation || '-')}</td>
                     <td>
                         <strong>${escapeHtml(row.no_trx || '-')}</strong>
                         <br><small class="text-muted">${escapeHtml(row.sig_transactionno)}</small>
                     </td>
-                    <td>${escapeHtml(row.sig_invoice || '-')}</td>
+                    <td>
+                        ${escapeHtml(row.sig_invoice || '-')}
+                        ${row.obi_nopb ? `<br><small class="text-muted">${escapeHtml(row.obi_nopb)}</small>` : ''}
+                    </td>
+                    <td>
+                        ${row.obi_kdekspedisi ? escapeHtml(row.obi_kdekspedisi) : '<span class="text-muted">-</span>'}
+                        ${row.obi_tipebayar ? `<br><span class="badge badge-secondary">${escapeHtml(row.obi_tipebayar)}</span>` : ''}
+                    </td>
                     <td>
                         ${row.sig_kodemember
                             ? `<span class="badge badge-info">${escapeHtml(row.sig_kodemember)}</span>`
@@ -163,10 +182,28 @@ async function loadStrukData() {
         });
     } catch (error) {
         console.error('Error fetching struk:', error);
-        tbody.innerHTML = '<tr><td colspan="9" class="text-center text-danger">Terjadi kesalahan saat menghubungi API struk.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="11" class="text-center text-danger">Terjadi kesalahan saat menghubungi API struk.</td></tr>';
         badge.textContent = '0 Struk';
     } finally {
         btnCari.disabled = false;
+    }
+}
+
+function syncTipeBayarOptions(options) {
+    const select = document.getElementById('tipebayar');
+    if (!select) {
+        return;
+    }
+    const currentValue = select.value;
+    select.innerHTML = '<option value="">Semua Tipe Bayar</option><option value="VA">VA (Semua VA)</option>';
+    options.forEach((opt) => {
+        const optionEl = document.createElement('option');
+        optionEl.value = opt;
+        optionEl.textContent = opt;
+        select.appendChild(optionEl);
+    });
+    if (currentValue) {
+        select.value = currentValue;
     }
 }
 

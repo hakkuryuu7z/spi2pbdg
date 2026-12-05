@@ -51,51 +51,89 @@ $kasa = trim($_GET['kasa'] ?? '');
 $struk = trim($_GET['struk'] ?? '');
 $notrans = trim($_GET['notrans'] ?? '');
 $kodemember = trim($_GET['kodemember'] ?? '');
+$ekspedisi = trim($_GET['ekspedisi'] ?? '');
+$tipebayar = trim($_GET['tipebayar'] ?? '');
 
 $params = [$tanggalMulai, $tanggalSelesai];
-$conditions = ["sig_transactiondate BETWEEN $1 AND $2"];
+$conditions = ["s.sig_create_dt BETWEEN $1 AND $2"];
 
 if ($idkasir !== '') {
     $params[] = '%' . $idkasir . '%';
-    $conditions[] = 'COALESCE(sig_cashierid, \'\') ILIKE $' . count($params);
+    $conditions[] = 'COALESCE(s.sig_cashierid, \'\') ILIKE $' . count($params);
 }
 
 if ($kasa !== '') {
     $params[] = '%' . $kasa . '%';
-    $conditions[] = 'COALESCE(sig_cashierstation, \'\') ILIKE $' . count($params);
+    $conditions[] = 'COALESCE(s.sig_cashierstation, \'\') ILIKE $' . count($params);
 }
 
 if ($struk !== '') {
     $params[] = '%' . $struk . '%';
-    $conditions[] = 'COALESCE(sig_transactionno, \'\') ILIKE $' . count($params);
+    $conditions[] = 'COALESCE(s.sig_transactionno, \'\') ILIKE $' . count($params);
 }
 
 if ($notrans !== '') {
     $params[] = '%' . $notrans . '%';
     $idx = count($params);
-    $conditions[] = "(COALESCE(sig_invoice, '') ILIKE \${$idx} OR COALESCE(sig_struk, '') ILIKE \${$idx})";
+    $conditions[] = "(COALESCE(s.sig_invoice, '') ILIKE \${$idx} OR COALESCE(s.sig_struk, '') ILIKE \${$idx} OR COALESCE(obi.obi_nopb, '') ILIKE \${$idx})";
 }
 
 if ($kodemember !== '') {
     $params[] = '%' . $kodemember . '%';
-    $conditions[] = 'COALESCE(sig_kodemember, \'\') ILIKE $' . count($params);
+    $conditions[] = 'COALESCE(s.sig_kodemember, \'\') ILIKE $' . count($params);
+}
+
+if ($ekspedisi !== '') {
+    if (strtoupper($ekspedisi) === 'IPP') {
+        $conditions[] = "(COALESCE(TRIM(obi.obi_kdekspedisi), '') <> '' AND COALESCE(TRIM(obi.obi_kdekspedisi), '') <> 'Ambil di Stock Point Indogrosir')";
+    } else {
+        $params[] = '%' . $ekspedisi . '%';
+        $conditions[] = 'COALESCE(obi.obi_kdekspedisi, \'\') ILIKE $' . count($params);
+    }
+}
+
+if ($tipebayar !== '') {
+    if (strtoupper($tipebayar) === 'VA') {
+        $conditions[] = "COALESCE(TRIM(obi.obi_tipebayar), '') ILIKE 'VA%'";
+    } else {
+        $params[] = $tipebayar;
+        $conditions[] = 'COALESCE(TRIM(obi.obi_tipebayar), \'\') ILIKE $' . count($params);
+    }
 }
 
 $sql = "
 SELECT
-    to_char(sig_transactiondate, 'dd-mm-yyyy') AS tanggal_display,
-    to_char(sig_transactiondate, 'yyyy-mm-dd') AS tanggal_iso,
-    sig_cashierid,
-    sig_cashierstation,
-    substr(sig_transactionno, 9, 5) AS no_trx,
-    sig_transactionno,
-    sig_invoice,
-    sig_kodemember,
-    COALESCE(sig_total, 0) AS sig_total,
-    sig_struk::TEXT AS sig_struk
-FROM tbmaster_struk_igr
+    to_char(COALESCE(obi.obi_tglstruk, s.sig_create_dt::timestamp), 'dd-mm-yyyy') AS tanggal_display,
+    to_char(obi.obi_tglstruk, 'HH24:MI:SS') AS jam_struk,
+    to_char(s.sig_create_dt, 'yyyy-mm-dd') AS tanggal_iso,
+    s.sig_cashierid,
+    s.sig_cashierstation,
+    substr(s.sig_transactionno, 9, 5) AS no_trx,
+    s.sig_transactionno,
+    s.sig_invoice,
+    s.sig_kodemember,
+    COALESCE(s.sig_total, 0) AS sig_total,
+    s.sig_struk::TEXT AS sig_struk,
+    obi.obi_nopb,
+    to_char(obi.obi_tglpb, 'dd-mm-yyyy') AS tgl_pb_display,
+    obi.obi_kdekspedisi,
+    obi.obi_tipebayar
+FROM tbmaster_struk_igr s
+LEFT JOIN LATERAL (
+    SELECT
+        o.obi_nopb,
+        o.obi_tglpb,
+        o.obi_tglstruk,
+        o.obi_kdekspedisi,
+        o.obi_tipebayar
+    FROM tbtr_obi_h o
+    WHERE COALESCE(s.sig_invoice, '') <> ''
+      AND o.obi_nopb LIKE s.sig_invoice || '%'
+    ORDER BY o.obi_tglpb DESC NULLS LAST
+    LIMIT 1
+) obi ON true
 WHERE " . implode(' AND ', $conditions) . "
-ORDER BY sig_transactiondate DESC, sig_transactionno DESC
+ORDER BY s.sig_create_dt DESC, obi.obi_tglstruk DESC NULLS LAST, s.sig_transactionno DESC
 LIMIT 500
 ";
 
@@ -133,11 +171,25 @@ if ($storeRes && $storeRow = pg_fetch_assoc($storeRes)) {
     ];
 }
 
+$tipebayarOptions = [];
+$tipebayarRes = @pg_query($conn, "
+    SELECT DISTINCT TRIM(obi_tipebayar) AS tipebayar
+    FROM tbtr_obi_h
+    WHERE COALESCE(TRIM(obi_tipebayar), '') <> ''
+    ORDER BY tipebayar ASC
+");
+if ($tipebayarRes) {
+    while ($tbRow = pg_fetch_assoc($tipebayarRes)) {
+        $tipebayarOptions[] = $tbRow['tipebayar'];
+    }
+}
+
 pg_close($conn);
 
 echo json_encode([
     'status' => 'success',
     'count' => count($rows),
     'store' => $store,
+    'tipebayar_options' => $tipebayarOptions,
     'data' => $rows
 ]);

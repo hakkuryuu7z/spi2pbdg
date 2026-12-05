@@ -39,17 +39,37 @@
                     </div>
 
                     <div class="row">
-                        <div class="col-md-4 col-sm-6 mb-2">
+                        <div class="col-lg col-md-4 col-sm-6 mb-2">
                             <label for="struk">No Transaksi / No SP</label>
                             <input type="text" id="struk" name="struk" class="form-control" placeholder="Contoh: 00004 atau 202611280000403S">
                         </div>
-                        <div class="col-md-4 col-sm-6 mb-2">
+                        <div class="col-lg col-md-4 col-sm-6 mb-2">
                             <label for="notrans">No PB / Trx Id / Invoice</label>
                             <input type="text" id="notrans" name="notrans" class="form-control" placeholder="Contoh: 4538176">
                         </div>
-                        <div class="col-md-4 col-sm-12 mb-2">
+                        <div class="col-lg col-md-4 col-sm-6 mb-2">
                             <label for="kodemember">Kode Member</label>
                             <input type="text" id="kodemember" name="kodemember" class="form-control" placeholder="Contoh: KL3OWJ">
+                        </div>
+                        <div class="col-lg col-md-6 col-sm-6 mb-2">
+                            <label for="ekspedisi">Ekspedisi</label>
+                            <select id="ekspedisi" name="ekspedisi" class="form-control">
+                                <option value="">Semua Ekspedisi</option>
+                                <option value="Ambil di Stock Point Indogrosir">Ambil di Stock Point Indogrosir</option>
+                                <option value="IPP">IPP</option>
+                            </select>
+                        </div>
+                        <div class="col-lg col-md-6 col-sm-6 mb-2">
+                            <label for="tipebayar">Tipe Bayar</label>
+                            <select id="tipebayar" name="tipebayar" class="form-control">
+                                <option value="">Semua Tipe Bayar</option>
+                                <option value="VA">VA (Semua VA)</option>
+                                <option value="COD">COD</option>
+                                <option value="ISAKU">ISAKU</option>
+                                <option value="POIN">POIN</option>
+                                <option value="VABRI">VABRI</option>
+                                <option value="VABCA">VABCA</option>
+                            </select>
                         </div>
                     </div>
                 </div>
@@ -78,15 +98,17 @@
                     <table id="tableReprintStruk" class="table table-bordered table-striped table-hover w-100">
                         <thead>
                             <tr>
-                                <th width="5%">No</th>
-                                <th>Tanggal</th>
+                                <th width="4%">No</th>
+                                <th>Tanggal Struk</th>
+                                <th>Tgl PB</th>
                                 <th>Kasir</th>
                                 <th>Kassa</th>
                                 <th>No Transaksi</th>
                                 <th>No PB / Invoice</th>
+                                <th>Ekspedisi / Bayar</th>
                                 <th>Kode Member</th>
                                 <th class="text-right">Total (Rp)</th>
-                                <th width="22%">Aksi</th>
+                                <th width="20%">Aksi</th>
                             </tr>
                         </thead>
                         <tbody id="tbodyReprintStruk">
