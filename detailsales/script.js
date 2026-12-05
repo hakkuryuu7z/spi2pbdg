@@ -912,6 +912,7 @@ function lihatDetail(nomorPb) {
                         <div class="col-md-6 text-md-right">
                             <strong>No. Transaksi:</strong> <span>${header.notrans || 'N/A'}</span><br>
                             <strong>Tgl. Transaksi:</strong> <span>${header.tgltrans || 'N/A'}</span><br>
+                            <strong>Tgl. Struk:</strong> <span>${header.tglstruk || '-'}</span><br>
                             <div class="mt-1">
                                 <strong>Durasi Picking:</strong> <span class="badge px-2 py-1" style="font-size: 13px; background-color: rgba(23, 162, 184, 0.1); color: #17a2b8; border: 1px solid #17a2b8;">${durasiText}</span>
                             </div>
