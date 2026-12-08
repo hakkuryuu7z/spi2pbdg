@@ -95,7 +95,8 @@ $current_page = basename($_SERVER['PHP_SELF']);
             strpos($_SERVER['REQUEST_URI'], 'tarik_laporan') !== false ||
             strpos($_SERVER['REQUEST_URI'], 'test_ping') !== false ||
             strpos($_SERVER['REQUEST_URI'], 'FTP_HO') !== false ||
-            strpos($_SERVER['REQUEST_URI'], 'bot_wa') !== false);
+            strpos($_SERVER['REQUEST_URI'], 'bot_wa') !== false ||
+            strpos($_SERVER['REQUEST_URI'], 'gabung_pdf') !== false);
           $product_edp_open = $is_product_edp ? 'menu-open' : '';
           $product_edp_active = $is_product_edp ? 'active' : '';
 
@@ -330,6 +331,9 @@ $current_page = basename($_SERVER['PHP_SELF']);
                 </a></li>
               <li class="nav-item"><a href="../bot_wa/admin.html" target="_blank" class="nav-link"><i class="nav-icon fas fa-bullhorn"></i>
                   <p>WA BLAST</p>
+                </a></li>
+              <li class="nav-item"><a href="../gabung_pdf/index.php" target="_blank" class="nav-link"><i class="nav-icon fas fa-file-pdf"></i>
+                  <p>Gabung PDF</p>
                 </a></li>
             </ul>
           </li>
