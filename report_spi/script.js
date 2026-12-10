@@ -659,6 +659,100 @@ function renderChartTotalPb(labels, dataPb) {
     window.totalPbChart = new ApexCharts(document.querySelector("#chartTotalPb"), options);
     window.totalPbChart.render();
 }
+
+// --- HELPER TABEL PERBANDINGAN TAHUNAN (YoY) DI SEBELAH GRAFIK ---
+function parseTahunBulan(raw) {
+    if (!raw) return null;
+    const s = String(raw).trim();
+    const dashMatch = s.match(/^(\d{4})-(\d{1,2})$/);
+    if (dashMatch) {
+        const monthIdx = parseInt(dashMatch[2], 10) - 1;
+        if (monthIdx >= 0 && monthIdx < 12) {
+            return { year: dashMatch[1], monthIdx: monthIdx };
+        }
+    }
+    const monthMap = {
+        JAN: 0, FEB: 1, MAR: 2, APR: 3, MEI: 4, MAY: 4,
+        JUN: 5, JUL: 6, AGT: 7, AUG: 7, SEP: 8, SEPT: 8,
+        OKT: 9, OCT: 9, NOV: 10, DES: 11, DEC: 11
+    };
+    const textMatch = s.toUpperCase().match(/^([A-Z]+)\s*['’]?\s*(\d{2,4})$/);
+    if (textMatch && monthMap.hasOwnProperty(textMatch[1])) {
+        const yr = textMatch[2].length === 2 ? '20' + textMatch[2] : textMatch[2];
+        return { year: yr, monthIdx: monthMap[textMatch[1]] };
+    }
+    return null;
+}
+
+function renderChartYoYTable(tableId, records, getRawLabel, columns) {
+    const table = document.getElementById(tableId);
+    if (!table) return;
+
+    const namaBulan = ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGT', 'SEP', 'OKT', 'NOV', 'DES'];
+    const byYearMonth = {};
+    const yearSet = new Set();
+
+    records.forEach(rec => {
+        const parsed = parseTahunBulan(getRawLabel(rec));
+        if (!parsed) return;
+        yearSet.add(parsed.year);
+        if (!byYearMonth[parsed.year]) byYearMonth[parsed.year] = {};
+        byYearMonth[parsed.year][parsed.monthIdx] = rec;
+    });
+
+    const years = Array.from(yearSet).sort();
+    if (years.length === 0) return;
+
+    const thead = table.querySelector('thead');
+    const tbody = table.querySelector('tbody');
+
+    let headRow1 = `<tr><th rowspan="2" class="text-center align-middle">BULAN</th>`;
+    let headRow2 = `<tr>`;
+    years.forEach(yr => {
+        headRow1 += `<th colspan="${columns.length}" class="text-center">${yr}</th>`;
+        columns.forEach(col => {
+            headRow2 += `<th class="text-center">${col.label}</th>`;
+        });
+    });
+    headRow1 += `</tr>`;
+    headRow2 += `</tr>`;
+    thead.innerHTML = headRow1 + headRow2;
+
+    let bodyHtml = '';
+    for (let m = 0; m < 12; m++) {
+        bodyHtml += `<tr><td class="text-center font-weight-bold">${namaBulan[m]}</td>`;
+        years.forEach(yr => {
+            const rec = byYearMonth[yr] ? byYearMonth[yr][m] : null;
+            columns.forEach(col => {
+                if (!rec) {
+                    bodyHtml += `<td class="text-center text-muted">-</td>`;
+                } else {
+                    const val = col.format(rec);
+                    const cls = col.className ? col.className(rec) : 'text-right';
+                    bodyHtml += `<td class="${cls}">${val}</td>`;
+                }
+            });
+        });
+        bodyHtml += `</tr>`;
+    }
+    tbody.innerHTML = bodyHtml;
+}
+
+function fmtIdInt(val) {
+    if (val === null || val === undefined || isNaN(val)) return '-';
+    return Math.round(Number(val)).toLocaleString('id-ID');
+}
+
+function fmtIdPct(val) {
+    if (val === null || val === undefined || isNaN(val)) return '-';
+    return Number(val).toFixed(1) + '%';
+}
+
+function pctColorClass(val) {
+    if (val === null || val === undefined || isNaN(val) || Number(val) === 0) return 'text-right';
+    return Number(val) > 0 ? 'text-right text-success font-weight-bold' : 'text-right text-danger font-weight-bold';
+}
+
     // --- FUNGSI UNTUK GRAFIK SPD (SALES PER DAY) GROWTH ---
 function fetchSpdGrowth() {
     fetch('report_spi/api_spd_growth.php')
@@ -683,6 +777,10 @@ function fetchSpdGrowth() {
             });
 
             renderChartSpdGrowth(labels, seriesSpd, seriesGrowth);
+            renderChartYoYTable('tableChartSpdGrowth', reversedData, r => r.periode, [
+                { label: 'SPD (Rp)', format: r => fmtIdInt(r.spd_value) },
+                { label: 'Grw %', format: r => fmtIdPct(r.growth_spd_pct), className: r => pctColorClass(r.growth_spd_pct) }
+            ]);
         })
         .catch(error => console.error('Gagal mengambil data SPD growth:', error));
 }
@@ -782,6 +880,10 @@ function fetchApmGrowth() {
             });
 
             renderChartApmGrowth(labels, seriesApm, seriesGrowth);
+            renderChartYoYTable('tableChartApmGrowth', reversedData, r => r.periode, [
+                { label: 'APM (Rp)', format: r => fmtIdInt(r.apm_value) },
+                { label: 'Grw %', format: r => fmtIdPct(r.growth_apm_pct), className: r => pctColorClass(r.growth_apm_pct) }
+            ]);
         })
         .catch(error => console.error('Gagal mengambil data APM growth:', error));
 }
@@ -881,6 +983,10 @@ function fetchMarginGrowth() {
             });
 
             renderChartMarginGrowth(labels, seriesMargin, seriesGrowth);
+            renderChartYoYTable('tableChartMarginGrowth', reversedData, r => r.periode, [
+                { label: 'Margin (Rp)', format: r => fmtIdInt(r.margin_rp) },
+                { label: 'Grw %', format: r => fmtIdPct(r.growth_margin_pct), className: r => pctColorClass(r.growth_margin_pct) }
+            ]);
         })
         .catch(error => console.error('Gagal mengambil data margin growth:', error));
 }
@@ -980,6 +1086,10 @@ function renderChartMarginGrowth(labels, dataMargin, dataGrowth) {
             });
 
             renderChartSalesGrowth(labels, seriesNetto, seriesGrowth);
+            renderChartYoYTable('tableChartSalesGrowth', reversedData, r => r.periode, [
+                { label: 'Sales (Rp)', format: r => fmtIdInt(r.sales_netto) },
+                { label: 'Grw %', format: r => fmtIdPct(r.growth_pct), className: r => pctColorClass(r.growth_pct) }
+            ]);
         })
         .catch(error => console.error('Gagal mengambil data sales growth:', error));
 }
@@ -1074,6 +1184,10 @@ function renderChartSalesGrowth(labels, dataNetto, dataGrowth) {
                 });
 
                 renderChartAktifBelanja(labels, seriesAktif, seriesBelanja);
+                renderChartYoYTable('tableChartAktifBelanja', data, r => r.bulan || r.bulan_format, [
+                    { label: 'Aktif', format: r => fmtIdInt(r.total_member_aktif_kumulatif) },
+                    { label: 'Belanja', format: r => fmtIdInt(r.total_member_belanja_bulan_ini) }
+                ]);
             })
             .catch(error => console.error('Gagal mengambil data aktif belanja:', error));
     }
@@ -1221,6 +1335,10 @@ function renderChartSalesGrowth(labels, dataNetto, dataGrowth) {
 
             // Lempar datanya ke chart
             renderChartKumulatif(realisasi, targetData, labels);
+            renderChartYoYTable('tableChartKumulatif', data, r => r.bulan, [
+                { label: 'Actual', format: r => r.total_member_kumulatif > 0 ? fmtIdInt(r.total_member_kumulatif) : '-' },
+                { label: 'Target', format: r => r.target > 0 ? fmtIdInt(r.target) : '-' }
+            ]);
         })
         .catch(error => console.error('Gagal mengambil data kumulatif:', error));
 }

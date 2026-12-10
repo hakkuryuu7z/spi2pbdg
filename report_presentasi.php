@@ -86,9 +86,6 @@ function getHtmlLaporan($tipe, $labelMulai, $labelSelesai, $customData = null)
         case 'chart_rekap_pb':
             $html .= "<div id='chartTotalPb' class='anim-element' style='width: 100%; height: 500px;'></div>";
             break;
-        case 'chart_kumulatif':
-            $html .= "<div id='chartKumulatif' class='anim-element' style='width: 100%; height: 500px;'></div>";
-            break;
 
         // 🔹 TAMBAHAN WADAH SL SUPPLIER
         case 'sl_supplier':
@@ -129,7 +126,24 @@ function getHtmlLaporan($tipe, $labelMulai, $labelSelesai, $customData = null)
         default:
             $cleanType = str_replace('chart_', '', $tipe);
             $camelID = "chart" . str_replace(' ', '', ucwords(str_replace('_', ' ', $cleanType)));
-            $html .= "<div id='$camelID' class='anim-element' style='width: 100%; height: 500px;'></div>";
+            if (strpos($tipe, 'chart_') === 0) {
+                $tableID = "table" . ucfirst($camelID);
+                $html .= "<div class='row align-items-center'>
+                            <div class='col-md-5'>
+                                <div class='table-slide-container anim-element' style='max-height: 540px; overflow-y: auto;'>
+                                    <table id='$tableID' class='table table-sm table-bordered text-white mb-0 chart-detail-table'>
+                                        <thead></thead>
+                                        <tbody></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div class='col-md-7'>
+                                <div id='$camelID' class='anim-element' style='width: 100%; height: 480px;'></div>
+                            </div>
+                          </div>";
+            } else {
+                $html .= "<div id='$camelID' class='anim-element' style='width: 100%; height: 500px;'></div>";
+            }
             break;
     }
     return $html;
@@ -411,6 +425,41 @@ function getHtmlLaporan($tipe, $labelMulai, $labelSelesai, $customData = null)
         #tabelSalesDept th {
             padding: 1.5px 4px !important;
             line-height: 1.1 !important;
+        }
+
+        /* 🔹 Tabel detail YoY di sebelah grafik presentasi */
+        .chart-detail-table {
+            font-size: 0.48em !important;
+            width: 100% !important;
+        }
+        .chart-detail-table th,
+        .chart-detail-table td {
+            padding: 7px 6px !important;
+            line-height: 1.28 !important;
+            white-space: nowrap;
+        }
+        .chart-detail-table thead th {
+            background-color: rgba(15, 23, 42, 0.95) !important;
+            color: #fbbf24 !important;
+            border-color: rgba(255, 255, 255, 0.18) !important;
+        }
+
+        /* 🔹 Perbesar & padatkan tabel PERFORMANCE (#tabelVariabel) agar mengisi layar presentasi */
+        #tabelVariabel {
+            font-size: 0.68em !important;
+        }
+        #tabelVariabel th,
+        #tabelVariabel td {
+            padding: 10px 14px !important;
+            line-height: 1.35 !important;
+        }
+
+        /* 🔹 Proporsi tabel Sales Kecamatan (kiri lebar) & Member Kecamatan (kanan padat) */
+        #tabelSalesKecamatan {
+            font-size: 0.38em !important;
+        }
+        #tabelMemberKecamatan {
+            font-size: 0.36em !important;
         }
 
         /* 🔹 Khusus tabel Item Turun Naik 1 Halaman Atas-Bawah */
@@ -807,9 +856,15 @@ function getHtmlLaporan($tipe, $labelMulai, $labelSelesai, $customData = null)
                     $custom2 = isset($slide['custom2']) ? $slide['custom2'] : null;
 
                     if (isset($slide['layout']) && $slide['layout'] == '2_kolom') {
+                        $col1 = 'col-md-6';
+                        $col2 = 'col-md-6';
+                        if ($slide['tipe'] == 'sales_kecamatan' && $slide['tipe2'] == 'member_kecamatan') {
+                            $col1 = 'col-md-8';
+                            $col2 = 'col-md-4';
+                        }
                         echo "<div class='container-fluid p-0'><div class='row'>";
-                        echo "<div class='col-md-6'>" . getHtmlLaporan($slide['tipe'], $labelBulanDari, $labelBulanSampai, $custom1) . "</div>";
-                        echo "<div class='col-md-6'>" . getHtmlLaporan($slide['tipe2'], $labelBulanDari, $labelBulanSampai, $custom2) . "</div>";
+                        echo "<div class='{$col1}'>" . getHtmlLaporan($slide['tipe'], $labelBulanDari, $labelBulanSampai, $custom1) . "</div>";
+                        echo "<div class='{$col2}'>" . getHtmlLaporan($slide['tipe2'], $labelBulanDari, $labelBulanSampai, $custom2) . "</div>";
                         echo "</div></div>";
                     } else {
                         echo "<div class='container-fluid'>" . getHtmlLaporan($slide['tipe'], $labelBulanDari, $labelBulanSampai, $custom1) . "</div>";

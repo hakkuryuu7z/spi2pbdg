@@ -188,7 +188,19 @@
                 </form>
             </div>
             <div class="card-body">
-                <div id="chartKumulatif"></div>
+                <div class="row align-items-start">
+                    <div class="col-lg-5 col-md-12 mb-3 mb-lg-0">
+                        <div class="table-responsive" style="max-height: 420px; overflow-y: auto;">
+                            <table id="tableChartKumulatif" class="table table-sm table-bordered table-striped table-hover text-sm mb-0 chart-detail-table">
+                                <thead class="thead-dark text-center" style="position: sticky; top: 0; z-index: 1;"></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="col-lg-7 col-md-12">
+                        <div id="chartKumulatif"></div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -200,7 +212,19 @@
                 <h3 class="card-title m-0"><i class="fas fa-chart-bar mr-2"></i> Grafik Member Aktif vs Member Belanja</h3>
             </div>
             <div class="card-body">
-                <div id="chartAktifBelanja"></div>
+                <div class="row align-items-start">
+                    <div class="col-lg-5 col-md-12 mb-3 mb-lg-0">
+                        <div class="table-responsive" style="max-height: 420px; overflow-y: auto;">
+                            <table id="tableChartAktifBelanja" class="table table-sm table-bordered table-striped table-hover text-sm mb-0 chart-detail-table">
+                                <thead class="thead-dark text-center" style="position: sticky; top: 0; z-index: 1;"></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="col-lg-7 col-md-12">
+                        <div id="chartAktifBelanja"></div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -212,7 +236,19 @@
                 <h3 class="card-title m-0"><i class="fas fa-chart-line mr-2"></i> Grafik Sales Netto & Growth (%)</h3>
             </div>
             <div class="card-body">
-                <div id="chartSalesGrowth"></div>
+                <div class="row align-items-start">
+                    <div class="col-lg-5 col-md-12 mb-3 mb-lg-0">
+                        <div class="table-responsive" style="max-height: 420px; overflow-y: auto;">
+                            <table id="tableChartSalesGrowth" class="table table-sm table-bordered table-striped table-hover text-sm mb-0 chart-detail-table">
+                                <thead class="thead-dark text-center" style="position: sticky; top: 0; z-index: 1;"></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="col-lg-7 col-md-12">
+                        <div id="chartSalesGrowth"></div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -224,7 +260,19 @@
                 <h3 class="card-title m-0"><i class="fas fa-chart-line mr-2"></i> Grafik Margin & Growth (%)</h3>
             </div>
             <div class="card-body">
-                <div id="chartMarginGrowth"></div>
+                <div class="row align-items-start">
+                    <div class="col-lg-5 col-md-12 mb-3 mb-lg-0">
+                        <div class="table-responsive" style="max-height: 420px; overflow-y: auto;">
+                            <table id="tableChartMarginGrowth" class="table table-sm table-bordered table-striped table-hover text-sm mb-0 chart-detail-table">
+                                <thead class="thead-dark text-center" style="position: sticky; top: 0; z-index: 1;"></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="col-lg-7 col-md-12">
+                        <div id="chartMarginGrowth"></div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -236,7 +284,19 @@
                 <h3 class="card-title m-0"><i class="fas fa-shopping-cart mr-2"></i> Grafik APM & Growth (%)</h3>
             </div>
             <div class="card-body">
-                <div id="chartApmGrowth"></div>
+                <div class="row align-items-start">
+                    <div class="col-lg-5 col-md-12 mb-3 mb-lg-0">
+                        <div class="table-responsive" style="max-height: 420px; overflow-y: auto;">
+                            <table id="tableChartApmGrowth" class="table table-sm table-bordered table-striped table-hover text-sm mb-0 chart-detail-table">
+                                <thead class="thead-dark text-center" style="position: sticky; top: 0; z-index: 1;"></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="col-lg-7 col-md-12">
+                        <div id="chartApmGrowth"></div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -248,7 +308,19 @@
                 <h3 class="card-title m-0 text-white"><i class="fas fa-calendar-day mr-2"></i> Grafik SPD (Sales Per Day) & Growth (%)</h3>
             </div>
             <div class="card-body">
-                <div id="chartSpdGrowth"></div>
+                <div class="row align-items-start">
+                    <div class="col-lg-5 col-md-12 mb-3 mb-lg-0">
+                        <div class="table-responsive" style="max-height: 420px; overflow-y: auto;">
+                            <table id="tableChartSpdGrowth" class="table table-sm table-bordered table-striped table-hover text-sm mb-0 chart-detail-table">
+                                <thead class="thead-dark text-center" style="position: sticky; top: 0; z-index: 1;"></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="col-lg-7 col-md-12">
+                        <div id="chartSpdGrowth"></div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
