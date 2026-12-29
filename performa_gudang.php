@@ -4,21 +4,21 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>SPI BDG 2P | EDPREPORT</title>
+    <title>Performa Gudang | SPI BDG 2P</title>
     <link rel="icon" type="image/png" href="img/favicon.png">
-    <!-- <link rel="stylesheet" href="dashboard/style.css"> -->
-    <!-- Google Font: Source Sans Pro -->
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback">
+    <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="plugins/fontawesome-free/css/all.min.css">
     <!-- overlayScrollbars -->
     <link rel="stylesheet" href="plugins/overlayScrollbars/css/OverlayScrollbars.min.css">
     <!-- Theme style -->
-    <link rel="stylesheet" href="dist/css/adminlte.min.css">
-    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css">
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="dist/css/adminlte.min.css">
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap4.min.css">
-    <link rel="stylesheet" href="performa_gudang/style.css">
+    <link rel="stylesheet" href="performa_gudang/style.css?v=<?= @filemtime(__DIR__ . '/performa_gudang/style.css') ?: time() ?>">
 
 
 
@@ -43,21 +43,20 @@
         <!-- Content Wrapper. Contains page content -->
         <div class="content-wrapper">
             <!-- Content Header (Page header) -->
-            <div class="content-header">
+            <div class="content-header pg-page-header">
                 <div class="container-fluid">
-                    <div class="row mb-2">
+                    <div class="row align-items-center">
                         <div class="col-sm-6">
-                            <h1 class="m-0 d-inline-block">PERFORMANCE GUDANG</h1>
-                            <span class="badge badge-warning ml-2 text-dark font-weight-bold" style="font-size: 0.85rem; vertical-align: middle;"><i class="fas fa-flask mr-1"></i> SIMULASI / PREVIEW</span>
-                        </div><!-- /.col -->
+                            <h1 class="m-0 pg-main-heading">Performa &amp; Kontrol Gudang</h1>
+                        </div>
                         <div class="col-sm-6">
                             <ol class="breadcrumb float-sm-right">
-                                <li class="breadcrumb-item"><a href="#">PERFORMANCE GUDANG</a></li>
-                                <li class="breadcrumb-item active">SPI BDG 2P</li>
+                                <li class="breadcrumb-item"><a href="index.php">Operasional</a></li>
+                                <li class="breadcrumb-item active">Performa Gudang</li>
                             </ol>
-                        </div><!-- /.col -->
-                    </div><!-- /.row -->
-                </div><!-- /.container-fluid -->
+                        </div>
+                    </div>
+                </div>
             </div>
             <!-- /.content-header -->
 
@@ -116,7 +115,7 @@
     <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap4.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
-    <script src="performa_gudang/script.js"></script>
+    <script src="performa_gudang/script.js?v=<?= @filemtime(__DIR__ . '/performa_gudang/script.js') ?: time() ?>"></script>
     <!-- <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script> -->
     <!-- <script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap4.min.js"></script> -->
 </body>
