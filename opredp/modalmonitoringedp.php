@@ -10,7 +10,7 @@
                 </button>
             </div>
 
-            <div class="modal-body" style="background-color: #111827;">
+            <div class="modal-body" style="background-color: var(--orb-surface);">
                 <div class="table-responsive table-responsive-hacker">
                     <table class="table table-bordered table-sm table-hacker" id="tableMarginMinus">
                         <thead>
@@ -47,7 +47,7 @@
                     </table>
                 </div>
             </div>
-            <div class="modal-footer" style="border-top: 1px solid #374151; background-color: #1f2937;">
+            <div class="modal-footer" style="border-top: 1px solid var(--orb-border); background-color: var(--orb-bg-deep);">
                 <button type="button" class="btn btn-primary btn-sm" data-dismiss="modal">[ CLOSE_TERMINAL ]</button>
             </div>
         </div>
@@ -70,11 +70,30 @@
                 </button>
             </div>
 
-            <div class="modal-body" style="background-color: #111827;">
-                <div class="d-flex flex-wrap justify-content-between align-items-center mb-2">
-                    <span class="badge badge-dark border border-info px-2 py-1" id="monthendRowCount">0 ROWS</span>
-                    <input type="text" class="form-control form-control-sm hacker-search-input" id="monthendDetailSearch" placeholder="Cari data dalam tabel...">
+            <div class="modal-body" style="background-color: var(--orb-surface);">
+                <!-- Summary Strip (tampil untuk Intransit Rekap Per PB) -->
+                <div id="monthendSummaryStrip" class="edp-summary-strip d-none"></div>
+
+                <!-- Toolbar: Tabs + Count + PB Filter Chip + Search -->
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-3" style="gap: 8px;">
+                    <div class="d-flex flex-wrap align-items-center" style="gap: 8px;">
+                        <div id="monthendViewTabs" class="edp-view-tabs d-none" role="tablist">
+                            <button type="button" class="edp-tab-btn active" id="tabBtnRekapPb" data-view="summary">
+                                <i class="fas fa-layer-group"></i> Rekap Per PB <span class="edp-tab-count" id="tabCountRekapPb">0</span>
+                            </button>
+                            <button type="button" class="edp-tab-btn" id="tabBtnDetailItem" data-view="detail">
+                                <i class="fas fa-list"></i> Detail Per Item <span class="edp-tab-count" id="tabCountDetailItem">0</span>
+                            </button>
+                        </div>
+                        <span class="badge badge-secondary px-2 py-1" id="monthendRowCount">0 ROWS</span>
+                        <span id="monthendPbFilterPill" class="edp-pb-filter-pill d-none">
+                            <span>PB: <strong id="monthendPbFilterText">-</strong></span>
+                            <button type="button" id="btnClearPbFilter" title="Tampilkan semua item">&times;</button>
+                        </span>
+                    </div>
+                    <input type="text" class="form-control form-control-sm hacker-search-input" id="monthendDetailSearch" placeholder="Cari No PB, Member, PLU, atau data...">
                 </div>
+
                 <div class="table-responsive table-responsive-hacker">
                     <table class="table table-bordered table-sm table-hacker mb-0" id="tableMonthendDetail">
                         <thead></thead>
@@ -83,7 +102,7 @@
                 </div>
             </div>
 
-            <div class="modal-footer" style="border-top: 1px solid #374151; background-color: #1f2937;">
+            <div class="modal-footer" style="border-top: 1px solid var(--orb-border); background-color: var(--orb-bg-deep);">
                 <button type="button" class="btn btn-primary btn-sm" data-dismiss="modal">[ CLOSE_TERMINAL ]</button>
             </div>
         </div>

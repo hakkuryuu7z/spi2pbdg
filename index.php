@@ -9,7 +9,7 @@ include "api_akses_all.php";
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SPI BDG 2P | EDPREPORT</title>
   <link rel="icon" type="image/png" href="img/favicon.png">
-  <link rel="stylesheet" href="dashboard/style.css">
+  <link rel="stylesheet" href="dashboard/style.css?v=<?= @filemtime(__DIR__ . '/dashboard/style.css') ?: time() ?>">
   <!-- Google Font: Source Sans Pro -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback">
   <!-- Font Awesome Icons -->
@@ -18,6 +18,7 @@ include "api_akses_all.php";
   <link rel="stylesheet" href="plugins/overlayScrollbars/css/OverlayScrollbars.min.css">
   <!-- Theme style -->
   <link rel="stylesheet" href="dist/css/adminlte.min.css">
+<?php include("includes/orbital_head.php"); ?>
 </head>
 
 <body class="hold-transition dark-mode sidebar-mini layout-fixed layout-navbar-fixed layout-footer-fixed">

@@ -1,15 +1,21 @@
 <?php
-// SELALU MULAI SESSION DI BARIS PALING ATAS
-session_start();
+// SELALU MULAI SESSION DI BARIS PALING ATAS (AMAN DARI DOUBLE START)
+if (session_status() === PHP_SESSION_NONE) {
+  @session_start();
+}
 
-// Ambil nama file halaman saat ini
+// Ambil nama file halaman saat ini (case-insensitive check untuk Monitoring_pareto.php)
 $current_page = basename($_SERVER['PHP_SELF']);
+$current_page_lower = strtolower($current_page);
 ?>
 
 <aside class="main-sidebar sidebar-dark-primary elevation-4">
   <a href="index.php" class="brand-link">
-    <img src="dist/img/logo.jpeg" alt="freedom logo" class="brand-image img-circle elevation-3" style="opacity: .8;">
-    <span class="brand-text font-weight-light">SPI BDG 2P</span>
+    <img src="dist/img/logo.jpeg" alt="SPI BDG 2P Logo" class="brand-image">
+    <span class="orb-brand-stack">
+      <span class="orb-brand-name">SPI BDG 2P</span>
+      <span class="orb-brand-sub">Operations Center</span>
+    </span>
   </a>
 
   <div class="sidebar">
@@ -21,74 +27,81 @@ $current_page = basename($_SERVER['PHP_SELF']);
 
         // 1. ROLE: CHECKER
         if (isset($_SESSION['role']) && $_SESSION['role'] == 'checker') :
-          $realisasi_active = ($current_page == 'realisasislp.php') ? 'active' : '';
-          $sales_active     = ($current_page == 'salesdetail.php') ? 'active' : '';
+          $realisasi_active = ($current_page_lower == 'realisasislp.php') ? 'active' : '';
+          $sales_active     = ($current_page_lower == 'salesdetail.php') ? 'active' : '';
         ?>
 
-          <li class="nav-header">MENU CEKER</li>
+          <li class="nav-header">Menu Ceker</li>
           <li class="nav-item">
             <a href="realisasislp.php" class="nav-link <?php echo $realisasi_active; ?>">
               <i class="fas fa-barcode nav-icon"></i>
-              <p>MONITORING SLP</p>
+              <p>Monitoring SLP</p>
             </a>
           </li>
           <li class="nav-item">
             <a href="salesdetail.php" class="nav-link <?php echo $sales_active; ?>">
-              <i class="fas fa-barcode nav-icon"></i>
-              <p>SALES DETAIL</p>
+              <i class="fas fa-receipt nav-icon"></i>
+              <p>Sales Detail</p>
             </a>
           </li>
 
         <?php
         // 2. ROLE: MR
         elseif (isset($_SESSION['role']) && $_SESSION['role'] == 'mr') :
-          $target_mr_active = ($current_page == 'targetmr.php') ? 'active' : '';
-          $member_active    = ($current_page == 'memberdetail.php') ? 'active' : '';
+          $target_mr_active = ($current_page_lower == 'targetmr.php') ? 'active' : '';
+          $member_active    = ($current_page_lower == 'memberdetail.php') ? 'active' : '';
+          $rkm_active       = ($current_page_lower == 'generator_rkm.php') ? 'active' : '';
         ?>
-          <li class="nav-header">MENU MR</li>
+          <li class="nav-header">Menu MR</li>
           <li class="nav-item">
-            <a href="#" data-url="targetmr.php" class="nav-link confirm-link <?php echo $target_mr_active; ?>">
+            <a href="targetmr.php" class="nav-link <?php echo $target_mr_active; ?>">
               <i class="fas fa-headset nav-icon"></i>
-              <p>MONITORING MR</p>
+              <p>Monitoring MR</p>
             </a>
           </li>
           <li class="nav-item">
-            <a href="#" data-url="memberdetail.php" class="nav-link confirm-link <?php echo $member_active; ?>">
+            <a href="memberdetail.php" class="nav-link <?php echo $member_active; ?>">
               <i class="far fa-address-card nav-icon"></i>
               <p>Detail Member</p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="generator_rkm.php" class="nav-link <?php echo $rkm_active; ?>">
+              <i class="fas fa-route nav-icon"></i>
+              <p>Generator RKM</p>
             </a>
           </li>
 
         <?php
         // 3. ROLE: ADMIN
         else :
-          $dashboard_active = ($current_page == 'index.php') ? 'active' : '';
-          $sales_active = ($current_page == 'salesdetail.php') ? 'active' : '';
+          $dashboard_active = ($current_page_lower == 'index.php') ? 'active' : '';
+          $sales_active = ($current_page_lower == 'salesdetail.php') ? 'active' : '';
 
           // Grup MR
-          $mr_pages = ['memberdetail.php', 'targetmr.php', 'harga_item.php'];
-          $mr_active = in_array($current_page, $mr_pages) ? 'active' : '';
-          $mr_open = in_array($current_page, $mr_pages) ? 'menu-open' : '';
+          $mr_pages = ['memberdetail.php', 'targetmr.php', 'harga_item.php', 'generator_rkm.php'];
+          $mr_active = in_array($current_page_lower, $mr_pages) ? 'active' : '';
+          $mr_open = in_array($current_page_lower, $mr_pages) ? 'menu-open' : '';
 
           // Grup Kasir
-          $kasir_pages = ['cek_data_struk.php', 'cekhjk.php', 'monitoring_gift_struk.php', 'monitoring_struk_hjk.php', 'reprint_struk_pos.php'];
-          $kasir_active = in_array($current_page, $kasir_pages) ? 'active' : '';
-          $kasir_open = in_array($current_page, $kasir_pages) ? 'menu-open' : '';
+          $kasir_pages = ['cek_data_struk.php', 'cekhjk.php', 'monitoring_gift_struk.php', 'monitoring_struk_hjk.php', 'reprint_struk_pos.php', 'misi_spi.php'];
+          $kasir_active = in_array($current_page_lower, $kasir_pages) ? 'active' : '';
+          $kasir_open = in_array($current_page_lower, $kasir_pages) ? 'menu-open' : '';
 
           // Grup Gudang
           $gudang_pages = ['realisasislp.php', 'monitoring_pareto.php', 'lppvsplano.php', 'sertim_barcode.php', 'monitoring_po.php'];
-          $gudang_active = in_array($current_page, $gudang_pages) ? 'active' : '';
-          $gudang_open = in_array($current_page, $gudang_pages) ? 'menu-open' : '';
+          $gudang_active = in_array($current_page_lower, $gudang_pages) ? 'active' : '';
+          $gudang_open = in_array($current_page_lower, $gudang_pages) ? 'menu-open' : '';
 
           // Grup Evaluasi
           $evaluasi_pages = ['ongkir_vs_margin.php', 'report.php', 'performance_member.php', 'performa_gudang.php', 'estimasi_penjualan.php'];
-          $evaluasi_active = in_array($current_page, $evaluasi_pages) ? 'active' : '';
-          $evaluasi_open = in_array($current_page, $evaluasi_pages) ? 'menu-open' : '';
+          $evaluasi_active = in_array($current_page_lower, $evaluasi_pages) ? 'active' : '';
+          $evaluasi_open = in_array($current_page_lower, $evaluasi_pages) ? 'menu-open' : '';
 
           // Grup OPR EDP
           $edp_pages = ['cekpagi.php', 'monitoringoperasi.php', 'data_export_center.php'];
-          $edp_active = in_array($current_page, $edp_pages) ? 'active' : '';
-          $edp_open = in_array($current_page, $edp_pages) ? 'menu-open' : '';
+          $edp_active = in_array($current_page_lower, $edp_pages) ? 'active' : '';
+          $edp_open = in_array($current_page_lower, $edp_pages) ? 'menu-open' : '';
 
           // Grup Product EDP
           $is_product_edp = (strpos($_SERVER['REQUEST_URI'], 'spotifypremiumindogrosir') !== false ||
@@ -101,30 +114,32 @@ $current_page = basename($_SERVER['PHP_SELF']);
           $product_edp_active = $is_product_edp ? 'active' : '';
 
           // Definisi Halaman Individual
-          $member_active = ($current_page == 'memberdetail.php') ? 'active' : '';
-          $target_mr_active = ($current_page == 'targetmr.php') ? 'active' : '';
-          $harga_item_active = ($current_page == 'harga_item.php') ? 'active' : '';
-          //$sales_active = ($current_page == 'salesdetail.php') ? 'active' : '';
-          $struk_active = ($current_page == 'cek_data_struk.php') ? 'active' : '';
-          $hjk_active = ($current_page == 'cekhjk.php') ? 'active' : '';
-          $realisasi_active = ($current_page == 'realisasislp.php') ? 'active' : '';
-          $pareto_active = ($current_page == 'monitoring_pareto.php') ? 'active' : '';
-          $cek_pagi_active = ($current_page == 'cekpagi.php') ? 'active' : '';
-          $monitoring_db_active = ($current_page == 'monitoringoperasi.php') ? 'active' : '';
-          $ongkir_vs_margin = ($current_page == 'ongkir_vs_margin.php') ? 'active' : '';
-          $report_spi = ($current_page == 'report.php') ? 'active' : '';
-          $export_active = ($current_page == 'data_export_center.php') ? 'active' : '';
-          $lppvsplano_active = ($current_page == 'lppvsplano.php') ? 'active' : '';
-          $sertim_barcode_active = ($current_page == 'sertim_barcode.php') ? 'active' : '';
-          $performance_member = ($current_page == 'performance_member.php') ? 'active' : '';
-          $performa_gudang = ($current_page == 'performa_gudang.php') ? 'active' : '';
-          $estimasi_penjualan_active = ($current_page == 'estimasi_penjualan.php') ? 'active' : '';
-          $monitoring_po_active = ($current_page == 'monitoring_po.php') ? 'active' : '';
-          $monitoring_gift_active = ($current_page == 'monitoring_gift_struk.php') ? 'active' : '';
-          $monitoring_hjk_active = ($current_page == 'monitoring_struk_hjk.php') ? 'active' : '';
-          $reprint_struk_active = ($current_page == 'reprint_struk_pos.php') ? 'active' : '';
+          $member_active = ($current_page_lower == 'memberdetail.php') ? 'active' : '';
+          $target_mr_active = ($current_page_lower == 'targetmr.php') ? 'active' : '';
+          $harga_item_active = ($current_page_lower == 'harga_item.php') ? 'active' : '';
+          $rkm_active = ($current_page_lower == 'generator_rkm.php') ? 'active' : '';
+          $struk_active = ($current_page_lower == 'cek_data_struk.php') ? 'active' : '';
+          $hjk_active = ($current_page_lower == 'cekhjk.php') ? 'active' : '';
+          $realisasi_active = ($current_page_lower == 'realisasislp.php') ? 'active' : '';
+          $pareto_active = ($current_page_lower == 'monitoring_pareto.php') ? 'active' : '';
+          $cek_pagi_active = ($current_page_lower == 'cekpagi.php') ? 'active' : '';
+          $monitoring_db_active = ($current_page_lower == 'monitoringoperasi.php') ? 'active' : '';
+          $ongkir_vs_margin = ($current_page_lower == 'ongkir_vs_margin.php') ? 'active' : '';
+          $report_spi = ($current_page_lower == 'report.php') ? 'active' : '';
+          $export_active = ($current_page_lower == 'data_export_center.php') ? 'active' : '';
+          $lppvsplano_active = ($current_page_lower == 'lppvsplano.php') ? 'active' : '';
+          $sertim_barcode_active = ($current_page_lower == 'sertim_barcode.php') ? 'active' : '';
+          $performance_member = ($current_page_lower == 'performance_member.php') ? 'active' : '';
+          $performa_gudang = ($current_page_lower == 'performa_gudang.php') ? 'active' : '';
+          $estimasi_penjualan_active = ($current_page_lower == 'estimasi_penjualan.php') ? 'active' : '';
+          $monitoring_po_active = ($current_page_lower == 'monitoring_po.php') ? 'active' : '';
+          $monitoring_gift_active = ($current_page_lower == 'monitoring_gift_struk.php') ? 'active' : '';
+          $monitoring_hjk_active = ($current_page_lower == 'monitoring_struk_hjk.php') ? 'active' : '';
+          $reprint_struk_active = ($current_page_lower == 'reprint_struk_pos.php') ? 'active' : '';
+          $misi_spi_active = ($current_page_lower == 'misi_spi.php') ? 'active' : '';
         ?>
 
+          <li class="nav-header">Operasional</li>
           <li class="nav-item">
             <a href="index.php" class="nav-link <?php echo $dashboard_active; ?>">
               <i class="nav-icon fas fa-tachometer-alt"></i>
@@ -133,12 +148,13 @@ $current_page = basename($_SERVER['PHP_SELF']);
           </li>
 
           <li class="nav-item">
-            <a href="#" data-url="salesdetail.php" class="nav-link confirm-link <?php echo $sales_active; ?>">
+            <a href="salesdetail.php" class="nav-link <?php echo $sales_active; ?>">
               <i class="fas fa-wallet nav-icon"></i>
               <p>Rekap KLIK</p>
             </a>
           </li>
 
+          <li class="nav-header">Divisi &amp; Monitoring</li>
           <li class="nav-item has-treeview <?php echo $mr_open; ?>">
             <a href="#" class="nav-link <?php echo $mr_active; ?>">
               <i class="nav-icon fas fa-users"></i>
@@ -146,21 +162,27 @@ $current_page = basename($_SERVER['PHP_SELF']);
             </a>
             <ul class="nav nav-treeview">
               <li class="nav-item">
-                <a href="#" data-url="memberdetail.php" class="nav-link confirm-link <?php echo $member_active; ?>">
+                <a href="memberdetail.php" class="nav-link <?php echo $member_active; ?>">
                   <i class="far fa-address-card nav-icon"></i>
                   <p>Detail Member</p>
                 </a>
               </li>
               <li class="nav-item">
-                <a href="#" data-url="targetmr.php" class="nav-link confirm-link <?php echo $target_mr_active; ?>">
+                <a href="targetmr.php" class="nav-link <?php echo $target_mr_active; ?>">
                   <i class="fas fa-headset nav-icon"></i>
                   <p>Monitoring MR</p>
                 </a>
               </li>
               <li class="nav-item">
-                <a href="#" data-url="harga_item.php" class="nav-link confirm-link <?php echo $harga_item_active; ?>">
-                  <i class="fas fa-bullhorn nav-icon"></i>
-                  <p>CEK Harga Item</p>
+                <a href="harga_item.php" class="nav-link <?php echo $harga_item_active; ?>">
+                  <i class="fas fa-tag nav-icon"></i>
+                  <p>Cek Harga Item</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="generator_rkm.php" class="nav-link <?php echo $rkm_active; ?>">
+                  <i class="fas fa-route nav-icon"></i>
+                  <p>Generator RKM</p>
                 </a>
               </li>
             </ul>
@@ -172,35 +194,40 @@ $current_page = basename($_SERVER['PHP_SELF']);
               <p>Kasir <i class="right fas fa-angle-left"></i></p>
             </a>
             <ul class="nav nav-treeview">
-
               <li class="nav-item">
-                <a href="#" data-url="cek_data_struk.php" class="nav-link confirm-link <?php echo $struk_active; ?>">
+                <a href="cek_data_struk.php" class="nav-link <?php echo $struk_active; ?>">
                   <i class="fas fa-receipt nav-icon"></i>
                   <p>Monitoring Struk</p>
                 </a>
               </li>
               <li class="nav-item">
-                <a href="#" data-url="cekhjk.php" class="nav-link confirm-link <?php echo $hjk_active; ?>">
+                <a href="cekhjk.php" class="nav-link <?php echo $hjk_active; ?>">
                   <i class="fas fa-star nav-icon"></i>
                   <p>Cek Item HJK</p>
                 </a>
               </li>
               <li class="nav-item">
-                <a href="#" data-url="monitoring_gift_struk.php" class="nav-link confirm-link <?php echo $monitoring_gift_active; ?>">
+                <a href="monitoring_gift_struk.php" class="nav-link <?php echo $monitoring_gift_active; ?>">
                   <i class="nav-icon fas fa-gift"></i>
                   <p>Monitoring Gift Struk</p>
                 </a>
               </li>
               <li class="nav-item">
-                <a href="#" data-url="monitoring_struk_hjk.php" class="nav-link confirm-link <?php echo $monitoring_hjk_active; ?>">
+                <a href="monitoring_struk_hjk.php" class="nav-link <?php echo $monitoring_hjk_active; ?>">
                   <i class="fas fa-star nav-icon"></i>
                   <p>Monitoring Struk HJK</p>
                 </a>
               </li>
               <li class="nav-item">
-                <a href="#" data-url="reprint_struk_pos.php" class="nav-link confirm-link <?php echo $reprint_struk_active; ?>">
+                <a href="reprint_struk_pos.php" class="nav-link <?php echo $reprint_struk_active; ?>">
                   <i class="fas fa-print nav-icon"></i>
                   <p>Reprint Struk POS</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="misi_spi.php" class="nav-link <?php echo $misi_spi_active; ?>">
+                  <i class="fas fa-trophy nav-icon"></i>
+                  <p>Monitoring Misi SPI</p>
                 </a>
               </li>
             </ul>
@@ -213,33 +240,33 @@ $current_page = basename($_SERVER['PHP_SELF']);
             </a>
             <ul class="nav nav-treeview">
               <li class="nav-item">
-                <a href="#" data-url="realisasislp.php" class="nav-link confirm-link <?php echo $realisasi_active; ?>">
+                <a href="realisasislp.php" class="nav-link <?php echo $realisasi_active; ?>">
                   <i class="fas fa-barcode nav-icon"></i>
                   <p>Monitoring SLP</p>
                 </a>
               </li>
               <li class="nav-item">
-                <a href="#" data-url="monitoring_pareto.php" class="nav-link confirm-link <?php echo $pareto_active; ?>">
+                <a href="Monitoring_pareto.php" class="nav-link <?php echo $pareto_active; ?>">
                   <i class="fas fa-flask nav-icon"></i>
                   <p>Monitoring Pareto</p>
                 </a>
               </li>
               <li class="nav-item">
-                <a href="#" data-url="lppvsplano.php" class="nav-link confirm-link <?php echo $lppvsplano_active; ?>">
-                  <i class="fas fa-clipboard-list"></i>
-                  <p>Monitoring Lpp VS Plano</p>
+                <a href="lppvsplano.php" class="nav-link <?php echo $lppvsplano_active; ?>">
+                  <i class="fas fa-clipboard-list nav-icon"></i>
+                  <p>LPP vs Plano</p>
                 </a>
               </li>
               <li class="nav-item">
-                <a href="#" data-url="monitoring_po.php" class="nav-link confirm-link <?php echo $monitoring_po_active; ?>">
-                  <i class="fas fa-clipboard-check"></i>
-                  <p>Monitoring po</p>
+                <a href="monitoring_po.php" class="nav-link <?php echo $monitoring_po_active; ?>">
+                  <i class="fas fa-clipboard-check nav-icon"></i>
+                  <p>Monitoring PO</p>
                 </a>
               </li>
               <li class="nav-item">
-                <a href="#" data-url="sertim_barcode.php" class="nav-link confirm-link <?php echo $sertim_barcode_active; ?>">
-                  <i class="fas fa-dolly"></i>
-                  <p>Sertim BARCODE KOLI</p>
+                <a href="sertim_barcode.php" class="nav-link <?php echo $sertim_barcode_active; ?>">
+                  <i class="fas fa-dolly nav-icon"></i>
+                  <p>Sertim Barcode Koli</p>
                 </a>
               </li>
             </ul>
@@ -252,31 +279,31 @@ $current_page = basename($_SERVER['PHP_SELF']);
             </a>
             <ul class="nav nav-treeview">
               <li class="nav-item">
-                <a href="#" data-url="ongkir_vs_margin.php" class="nav-link confirm-link <?php echo $ongkir_vs_margin; ?>">
+                <a href="ongkir_vs_margin.php" class="nav-link <?php echo $ongkir_vs_margin; ?>">
                   <i class="fas fa-hand-holding-usd nav-icon"></i>
-                  <p>Ongkir VS Margin</p>
+                  <p>Ongkir vs Margin</p>
                 </a>
               </li>
               <li class="nav-item">
-                <a href="#" data-url="report.php" class="nav-link confirm-link <?php echo $report_spi; ?>">
+                <a href="report.php" class="nav-link <?php echo $report_spi; ?>">
                   <i class="fas fa-chart-bar nav-icon"></i>
                   <p>Report SPI</p>
                 </a>
               </li>
               <li class="nav-item">
-                <a href="#" data-url="performa_gudang.php" class="nav-link confirm-link <?php echo $performa_gudang; ?>">
+                <a href="performa_gudang.php" class="nav-link <?php echo $performa_gudang; ?>">
                   <i class="fas fa-chart-bar nav-icon"></i>
-                  <p>Performance Gudang</p>
+                  <p>Performa Gudang</p>
                 </a>
               </li>
               <li class="nav-item">
-                <a href="#" data-url="performance_member.php" class="nav-link confirm-link <?php echo $performance_member; ?>">
+                <a href="performance_member.php" class="nav-link <?php echo $performance_member; ?>">
                   <i class="fas fa-chart-bar nav-icon"></i>
-                  <p>Performance Member</p>
+                  <p>Performa Member</p>
                 </a>
               </li>
               <li class="nav-item">
-                <a href="#" data-url="estimasi_penjualan.php" class="nav-link confirm-link <?php echo $estimasi_penjualan_active; ?>">
+                <a href="estimasi_penjualan.php" class="nav-link <?php echo $estimasi_penjualan_active; ?>">
                   <i class="fas fa-calculator nav-icon"></i>
                   <p>Estimasi Penjualan</p>
                 </a>
@@ -284,6 +311,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
             </ul>
           </li>
 
+          <li class="nav-header">Sistem EDP</li>
           <li class="nav-item has-treeview <?php echo $edp_open; ?>">
             <a href="#" class="nav-link <?php echo $edp_active; ?>">
               <i class="nav-icon fas fa-shield-alt"></i>
@@ -291,21 +319,21 @@ $current_page = basename($_SERVER['PHP_SELF']);
             </a>
             <ul class="nav nav-treeview">
               <li class="nav-item">
-                <a href="#" data-url="cekpagi.php" class="nav-link confirm-link <?php echo $cek_pagi_active; ?>">
+                <a href="cekpagi.php" class="nav-link <?php echo $cek_pagi_active; ?>">
                   <i class="fas fa-wrench nav-icon"></i>
-                  <p>CEK SETING</p>
+                  <p>Cek Seting</p>
                 </a>
               </li>
               <li class="nav-item">
-                <a href="#" data-url="monitoringoperasi.php" class="nav-link confirm-link <?php echo $monitoring_db_active; ?>">
+                <a href="monitoringoperasi.php" class="nav-link <?php echo $monitoring_db_active; ?>">
                   <i class="fas fa-cogs nav-icon"></i>
-                  <p>MONITORING DB</p>
+                  <p>Monitoring DB</p>
                 </a>
               </li>
               <li class="nav-item">
-                <a href="#" data-url="data_export_center.php" class="nav-link confirm-link <?php echo $export_active; ?>">
-                  <i class="fas fa-file-excel" nav-icon"></i>
-                  <p>EXPORT LAP</p>
+                <a href="data_export_center.php" class="nav-link <?php echo $export_active; ?>">
+                  <i class="fas fa-file-excel nav-icon"></i>
+                  <p>Export Laporan</p>
                 </a>
               </li>
             </ul>
@@ -318,7 +346,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
             </a>
             <ul class="nav nav-treeview">
               <li class="nav-item"><a href="../spotifypremiumindogrosir/index.php" target="_blank" class="nav-link"><i class="nav-icon fas fa-music"></i>
-                  <p>Music (SPI)</p>
+                  <p>Music SPI</p>
                 </a></li>
               <li class="nav-item"><a href="../tarik_laporan/index.php" target="_blank" class="nav-link"><i class="nav-icon fas fa-download"></i>
                   <p>Tarik Data Laporan</p>
@@ -330,7 +358,7 @@ $current_page = basename($_SERVER['PHP_SELF']);
                   <p>FTP HO</p>
                 </a></li>
               <li class="nav-item"><a href="../bot_wa/admin.html" target="_blank" class="nav-link"><i class="nav-icon fas fa-bullhorn"></i>
-                  <p>WA BLAST</p>
+                  <p>WA Blast</p>
                 </a></li>
               <li class="nav-item"><a href="../gabung_pdf/index.php" target="_blank" class="nav-link"><i class="nav-icon fas fa-file-pdf"></i>
                   <p>Gabung PDF</p>
@@ -343,11 +371,11 @@ $current_page = basename($_SERVER['PHP_SELF']);
         ?>
 
         <?php if (isset($_SESSION['role'])) : ?>
-          <li class="nav-header">AKUN</li>
+          <li class="nav-header">Akun</li>
           <li class="nav-item">
             <a href="logout.php" class="nav-link">
               <i class="nav-icon fas fa-sign-out-alt"></i>
-              <p>Logout</p>
+              <p>Keluar</p>
             </a>
           </li>
         <?php endif; ?>

@@ -1,54 +1,54 @@
-.table { color: #f8f9fa; }
+.table { color: #E4E4E7; }
         
         /* Sticky Header (Vertical Scroll) */
         .table thead.thead-dark th {
             position: sticky;
             z-index: 10;
-            background-color: #343a40; 
-            border-color: #454d55;
+            background-color: #212121;
+            border-color: rgba(203, 225, 204, 0.14);
         }
         .table thead.thead-dark tr:first-child th {
             top: 0;
-            z-index: 11; /* z-index default untuk baris pertama */
+            z-index: 11;
         }
         .table thead.thead-dark tr:nth-child(2) th {
-            top: 50px; /* Sesuaikan angka ini jika tinggi baris header pertama berbeda */
-            z-index: 10; /* z-index lebih rendah untuk baris kedua */
+            top: 50px;
+            z-index: 10;
         }
 
         /* Striped Rows */
         .table-striped tbody tr:nth-of-type(odd) {
-            background-color: #3a3f44; 
+            background-color: rgba(255, 255, 255, 0.03);
         }
         .table-striped tbody tr:nth-of-type(even) {
-            background-color: #343a40; 
+            background-color: transparent;
         }
         .table tbody tr {
-             border-color: #454d55; 
+             border-color: rgba(203, 225, 204, 0.08);
         }
-        .table-hover tbody tr:hover { 
-            background-color: #454a4f; 
+        .table-hover tbody tr:hover {
+            background-color: rgba(255, 122, 89, 0.08);
         }
 
         /* Scrollable Container */
         .table-responsive {
-            max-height: 75vh; 
-            overflow: auto; 
+            max-height: 75vh;
+            overflow: auto;
         }
 
         /* Input Styling */
         .form-control.pb-ctn {
-            background-color: #2b3035 !important;
-            color: #f8f9fa !important;
-            border: 1px solid #454d55;
-            width: 100px; 
+            background-color: #121212 !important;
+            color: #FFFFFF !important;
+            border: 1px solid rgba(203, 225, 204, 0.18);
+            width: 100px;
             margin: auto;
             text-align: right;
             height: calc(1.5em + .75rem + 2px);
             padding: .375rem .75rem;
-            font-size: 1rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.92rem;
             line-height: 1.5;
-            
         }
         .form-control.pb-ctn::-webkit-outer-spin-button,
         .form-control.pb-ctn::-webkit-inner-spin-button {
@@ -56,31 +56,32 @@
             margin: 0;
         }
         .form-control.pb-ctn:focus {
-            background-color: #3a3f44 !important;
-            border-color: #007bff;
-            box-shadow: none;
+            background-color: #121212 !important;
+            border-color: #FF7A59;
+            box-shadow: 0 0 0 3px rgba(255, 122, 89, 0.18);
         }
         .pb-pcs, .dsi-hari {
-            background-color: #2b3035 !important;
-            font-weight: bold;
+            background-color: #141414 !important;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 600;
         }
-        .dsi-hari { color: #17a2b8 !important; }
+        .dsi-hari { color: #FF896B !important; }
 
         /* Search Input */
         .search-input {
-            background-color: #3a3f44;
-            color: #f8f9fa;
-            border-color: #454d55;
+            background-color: #121212;
+            color: #FFFFFF;
+            border-color: rgba(203, 225, 204, 0.14);
         }
         .search-input:focus {
-            background-color: #3a3f44;
-            color: #f8f9fa;
-            border-color: #007bff;
+            background-color: #121212;
+            color: #FFFFFF;
+            border-color: #FF7A59;
             box-shadow: none;
         }
         .input-group-text.dark-bg {
-            background-color: #343a40;
-            border-color: #454d55;
+            background-color: #212121;
+            border-color: rgba(203, 225, 204, 0.14);
         }
         
         
@@ -107,17 +108,17 @@
         .table-striped tbody tr:nth-of-type(odd) td:nth-child(1),
         .table-striped tbody tr:nth-of-type(odd) td:nth-child(2),
         .table-striped tbody tr:nth-of-type(odd) td:nth-child(3) {
-            background-color: #3a3f44;
+            background-color: #1F1F1F;
         }
         .table-striped tbody tr:nth-of-type(even) td:nth-child(1),
         .table-striped tbody tr:nth-of-type(even) td:nth-child(2),
         .table-striped tbody tr:nth-of-type(even) td:nth-child(3) {
-            background-color: #343a40;
+            background-color: #1A1A1A;
         }
         .table-hover tbody tr:hover td:nth-child(1),
         .table-hover tbody tr:hover td:nth-child(2),
         .table-hover tbody tr:hover td:nth-child(3) {
-            background-color: #454a4f;
+            background-color: #272727;
         }
         /* --- [AKHIR PERBAIKAN] --- */
         

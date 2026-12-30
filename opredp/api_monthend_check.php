@@ -43,18 +43,39 @@ try {
         if (!isset($def['detail_sql'])) {
             throw new Exception("Mode detail tidak tersedia untuk '{$type}'.");
         }
-        $result = @pg_query_params($conn, $def['detail_sql'], $def['detail_params']);
+        $nopbFilter = isset($_GET['nopb']) ? trim($_GET['nopb']) : '';
+        if ($nopbFilter !== '' && isset($def['detail_by_pb_sql'])) {
+            $result = @pg_query_params($conn, $def['detail_by_pb_sql'], [$nopbFilter]);
+        } else {
+            $result = @pg_query_params($conn, $def['detail_sql'], $def['detail_params']);
+        }
         if (!$result) {
             throw new Exception("Eksekusi query detail gagal: " . pg_last_error($conn));
         }
         $rows = pg_fetch_all($result);
-        $response['status'] = 'success';
-        $response['data'] = [
+
+        $summaryRows = null;
+        if ($nopbFilter === '' && isset($def['summary_sql'])) {
+            $sumParams = isset($def['summary_params']) ? $def['summary_params'] : [];
+            $sumRes = @pg_query_params($conn, $def['summary_sql'], $sumParams);
+            if ($sumRes) {
+                $fetchedSum = pg_fetch_all($sumRes);
+                $summaryRows = $fetchedSum ? $fetchedSum : [];
+            }
+        }
+
+        $responseData = [
             'title'        => $def['title'],
             'subtitle'     => "DB: {$cfg['label']} ({$cfg['host']}) | PERIODE: {$prs['period_label']} (IGR {$prs['kodeigr']})",
             'columns'      => $def['columns'],
             'rows'         => $rows ? $rows : [],
         ];
+        if ($summaryRows !== null && isset($def['summary_columns'])) {
+            $responseData['summary_columns'] = $def['summary_columns'];
+            $responseData['summary_rows']    = $summaryRows;
+        }
+        $response['status'] = 'success';
+        $response['data'] = $responseData;
     } else {
         throw new Exception("Mode '{$mode}' tidak valid.");
     }
@@ -78,7 +99,7 @@ function getMonthendCheckDefinitions($prs)
     $mmyy = $prs['mmyy'];
     $yyyymm = $prs['yyyymm'];
 
-    $buildIntransitDetailSql = function ($extraWhere = '') {
+    $buildIntransitDetailSql = function ($extraWhere = '', $limitClause = 'LIMIT 2500') {
         return "
             SELECT
                 COALESCE(h.OBI_NOPB, '-') AS obi_nopb,
@@ -111,9 +132,64 @@ function getMonthendCheckDefinitions($prs)
               AND d.OBI_QTYINTRANSIT <> '0'
               {$extraWhere}
             ORDER BY d.OBI_TGLTRANS DESC, h.OBI_NOPB ASC, d.OBI_PRDCD ASC
-            LIMIT 1000
+            {$limitClause}
         ";
     };
+
+    $buildIntransitSummarySql = function ($extraWhere = '') {
+        return "
+            SELECT
+                COALESCE(h.OBI_NOPB, '-') AS obi_nopb,
+                d.OBI_NOTRANS AS obi_notrans,
+                TO_CHAR(d.OBI_TGLTRANS, 'YYYY-MM-DD') AS obi_tgltrans,
+                COALESCE(h.OBI_RECID, '-') AS obi_recid_h,
+                COALESCE(h.OBI_KDMEMBER, '-') AS obi_kdmember,
+                COUNT(DISTINCT d.OBI_PRDCD) AS jml_plu,
+                SUM(COALESCE(d.OBI_QTYORDER, 0)) AS total_qty_order,
+                SUM(COALESCE(d.OBI_QTYREALISASI, 0)) AS total_qty_realisasi,
+                SUM(COALESCE(d.OBI_QTYINTRANSIT, 0)) AS total_qty_intransit,
+                SUM(COALESCE(pobi.pobi_qty_sum, 0)) AS total_qty_pack
+            FROM TBTR_OBI_D d
+            LEFT JOIN TBTR_OBI_H h
+                ON d.OBI_NOTRANS = h.OBI_NOTRANS AND d.OBI_TGLTRANS = h.OBI_TGLPB
+            LEFT JOIN (
+                SELECT
+                    POBI_PRDCD,
+                    POBI_NOTRANSAKSI,
+                    POBI_TGLTRANSAKSI,
+                    SUM(COALESCE(POBI_QTY, 0)) AS pobi_qty_sum
+                FROM TBTR_PACKING_OBI
+                GROUP BY POBI_PRDCD, POBI_NOTRANSAKSI, POBI_TGLTRANSAKSI
+            ) pobi
+                ON d.OBI_PRDCD = pobi.POBI_PRDCD
+               AND d.OBI_NOTRANS = pobi.POBI_NOTRANSAKSI
+               AND d.OBI_TGLTRANS = pobi.POBI_TGLTRANSAKSI
+            WHERE d.OBI_TGLTRANS BETWEEN CURRENT_DATE - INTERVAL '60 days' AND CURRENT_DATE
+              AND d.OBI_QTYINTRANSIT <> '0'
+              {$extraWhere}
+            GROUP BY
+                COALESCE(h.OBI_NOPB, '-'),
+                d.OBI_NOTRANS,
+                TO_CHAR(d.OBI_TGLTRANS, 'YYYY-MM-DD'),
+                COALESCE(h.OBI_RECID, '-'),
+                COALESCE(h.OBI_KDMEMBER, '-')
+            ORDER BY obi_tgltrans DESC, obi_nopb ASC
+        ";
+    };
+
+    $intransitSummaryColumns = [
+        ['key' => 'obi_nopb', 'label' => 'NO PB', 'align' => 'center', 'format' => 'text'],
+        ['key' => 'obi_notrans', 'label' => 'NO TRANS', 'align' => 'center', 'format' => 'text'],
+        ['key' => 'obi_tgltrans', 'label' => 'TGL TRANS', 'align' => 'center', 'format' => 'text'],
+        ['key' => 'obi_recid_h', 'label' => 'RECID H', 'align' => 'center', 'format' => 'text'],
+        ['key' => 'obi_kdmember', 'label' => 'MEMBER', 'align' => 'center', 'format' => 'text'],
+        ['key' => 'jml_plu', 'label' => 'JML PLU', 'align' => 'right', 'format' => 'number'],
+        ['key' => 'total_qty_order', 'label' => 'QTY ORD', 'align' => 'right', 'format' => 'number'],
+        ['key' => 'total_qty_realisasi', 'label' => 'QTY REAL', 'align' => 'right', 'format' => 'number'],
+        ['key' => 'total_qty_intransit', 'label' => 'QTY INTRANSIT', 'align' => 'right', 'format' => 'number_highlight'],
+        ['key' => 'total_qty_pack', 'label' => 'QTY PACK', 'align' => 'right', 'format' => 'number'],
+        ['key' => '_aksi', 'label' => 'DETAIL', 'align' => 'center', 'format' => 'pb_drill'],
+    ];
 
     $intransitColumns = [
         ['key' => 'obi_nopb', 'label' => 'NO PB', 'align' => 'center', 'format' => 'text'],
@@ -734,15 +810,23 @@ function getMonthendCheckDefinitions($prs)
         'intransit' => [
             'title' => 'DETAIL INTRANSIT ≠ 0 (60 HARI TERAKHIR)',
             'detail_sql' => $buildIntransitDetailSql(),
+            'detail_by_pb_sql' => $buildIntransitDetailSql("AND COALESCE(h.OBI_NOPB, '-') = $1", ''),
             'detail_params' => [],
             'columns' => $intransitColumns,
+            'summary_sql' => $buildIntransitSummarySql(),
+            'summary_params' => [],
+            'summary_columns' => $intransitSummaryColumns,
         ],
 
         'intransit_beres' => [
             'title' => 'DETAIL INTRANSIT ≠ 0 + RECID BERES (6, B, B1..B5)',
             'detail_sql' => $buildIntransitDetailSql("AND h.OBI_RECID IN ('6', 'B', 'B1', 'B2', 'B3', 'B4', 'B5')"),
+            'detail_by_pb_sql' => $buildIntransitDetailSql("AND h.OBI_RECID IN ('6', 'B', 'B1', 'B2', 'B3', 'B4', 'B5') AND COALESCE(h.OBI_NOPB, '-') = $1", ''),
             'detail_params' => [],
             'columns' => $intransitColumns,
+            'summary_sql' => $buildIntransitSummarySql("AND h.OBI_RECID IN ('6', 'B', 'B1', 'B2', 'B3', 'B4', 'B5')"),
+            'summary_params' => [],
+            'summary_columns' => $intransitSummaryColumns,
         ],
     ];
 }

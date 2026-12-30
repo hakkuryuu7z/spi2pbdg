@@ -1,6 +1,6 @@
 <div class="modal fade" id="modalDetailOngkirMargin" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-xl" role="document">
-        <div class="modal-content" style="background-color: #343a40; color: white;">
+        <div class="modal-content">
             <div class="modal-header border-secondary">
                 <h5 class="modal-title font-weight-bold">
                     <i class="fas fa-user-tie mr-2 text-info"></i> Detail Salesman: <span id="modal-ongkir-mr-name" class="text-warning"></span>
@@ -40,7 +40,7 @@
 
                 <div class="table-responsive">
                     <table class="table table-dark table-striped table-hover table-sm text-nowrap" id="table-detail-ongkir-margin" style="min-height: 200px;">
-                        <thead style="background-color: #23272b;" id="thead-ongkir-margin">
+                        <thead id="thead-ongkir-margin">
                         </thead>
                         <tbody>
                         </tbody>
@@ -57,7 +57,7 @@
 
 <div class="modal fade" id="modalDetailJarak" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-xl" role="document">
-        <div class="modal-content" style="background-color: #343a40; color: white;">
+        <div class="modal-content">
             <div class="modal-header border-secondary">
                 <h5 class="modal-title font-weight-bold">
                     <i class="fas fa-route mr-2 text-success"></i> Detail Jarak: <span id="modal-jarak-name" class="text-warning"></span>
@@ -97,7 +97,7 @@
 
                 <div class="table-responsive">
                     <table class="table table-dark table-striped table-hover table-sm text-nowrap" id="table-detail-jarak" style="min-height: 200px;">
-                        <thead style="background-color: #23272b;" id="thead-jarak">
+                        <thead id="thead-jarak">
                         </thead>
                         <tbody>
                         </tbody>
@@ -113,7 +113,7 @@
 </div>
 <div class="modal fade" id="modalCariMember" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-xl" role="document">
-        <div class="modal-content" style="background-color: #2b2f33; color: white;">
+        <div class="modal-content">
             <div class="modal-header border-secondary">
                 <h5 class="modal-title font-weight-bold"><i class="fas fa-users text-info mr-2"></i> Cari & Pilih Member (Cabang 2P)</h5>
                 <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
@@ -138,7 +138,7 @@
 
                 <div class="table-responsive" style="max-height: 450px; overflow-y: auto;">
                     <table class="table table-dark table-hover table-bordered mb-0" style="font-size: 12px; white-space: nowrap; text-align: center;">
-                        <thead style="background-color: #1c1e22; position: sticky; top: 0; z-index: 1;">
+                        <thead style="position: sticky; top: 0; z-index: 1;">
                             <tr>
                                 <th>dtl_cusno</th>
                                 <th class="text-left">dtl_namamember</th>

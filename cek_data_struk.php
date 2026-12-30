@@ -19,6 +19,7 @@
     <link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.bootstrap4.min.css">
 
     <link rel="stylesheet" href="opredp/stylekasir.css">
+<?php include("includes/orbital_head.php"); ?>
 </head>
 
 <body class="hold-transition dark-mode sidebar-mini layout-fixed layout-navbar-fixed layout-footer-fixed">

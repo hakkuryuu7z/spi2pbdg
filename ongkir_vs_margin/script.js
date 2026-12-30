@@ -166,7 +166,7 @@ document.addEventListener("DOMContentLoaded", function () {
                         </div>
 
                         <div class="col-lg col-md-4 col-sm-6 px-1 mb-2">
-                            <div class="p-3 rounded h-100" style="background: #1c1e22; border: 1px solid #444;">
+                            <div class="p-3 rounded h-100" style="background: var(--orb-bg-deep); border: 1px solid var(--orb-border);">
                                 <span class="text-muted text-uppercase font-weight-bold" style="font-size: 10px;">RATIO (ONGKIR / MARGIN)</span>
                                 <div class="d-flex align-items-center mt-1">
                                     <h3 class="mb-0 font-weight-bold ${ratioColor}">${sum.total_ratio_persen}</h3>
@@ -827,255 +827,258 @@ document.addEventListener("DOMContentLoaded", function () {
         document.body.removeChild(link);
     }
    // ===================================================================
-    // LOGIKA SIMULASI ONGKIR BY JARAK & PENCARIAN MEMBER (MODAL)
+    // LOGIKA SIMULASI ONGKIR EKSPEDISI IPP (CHARGEABLE WEIGHT /4000)
     // ===================================================================
 
-    let currentSimData = null; 
+    let simItems = [];
+    let simPbAktual = null;
 
-    // --- A. FUNGSI MODAL PENCARIAN MEMBER & PAGINATION ---
-    window.triggerSearchModal = function() {
-        searchMemberApi(1);
-    }
-
-    window.openModalMember = function() {
-        $('#modalCariMember').modal('show');
-        searchMemberApi(1); // Auto-load halaman 1
-        setTimeout(() => {
-            document.getElementById('input-search-member-modal').focus();
-        }, 500);
-    }
-
-    document.getElementById('input-search-member-modal').addEventListener('keypress', function(e) {
-        if (e.key === 'Enter') triggerSearchModal();
-    });
-    document.getElementById('input-search-jarak-modal').addEventListener('keypress', function(e) {
-        if (e.key === 'Enter') triggerSearchModal();
+    document.getElementById('sim_no_pb').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            loadSimulasiPB();
+        }
     });
 
-    window.searchMemberApi = function(page = 1) {
-        let keywordElem = document.getElementById('input-search-member-modal');
-        let keyword = keywordElem ? keywordElem.value.trim() : '';
-        let jarakElem = document.getElementById('input-search-jarak-modal');
-        let jarak = jarakElem ? jarakElem.value.trim() : '';
+    document.getElementById('sim_cari_plu').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            cariPluOngkir();
+        }
+    });
 
-        let tbody = document.getElementById('tbody-list-member');
-        let paginationContainer = document.getElementById('pagination-modal-member');
+    document.addEventListener('click', function(e) {
+        const dd = document.getElementById('sim_plu_dropdown');
+        const inp = document.getElementById('sim_cari_plu');
+        if (dd && !dd.contains(e.target) && e.target !== inp) {
+            dd.style.display = 'none';
+        }
+    });
 
-        if (keyword.length > 0 && keyword.length < 3) {
-            tbody.innerHTML = `<tr><td colspan="10" class="text-center text-warning py-4">Ketik minimal 3 karakter untuk mencari spesifik, atau kosongkan lalu klik Cari.</td></tr>`;
-            paginationContainer.innerHTML = '';
+    window.loadSimulasiPB = function() {
+        const noPb = document.getElementById('sim_no_pb').value.trim();
+        if (!noPb) {
+            alert('Masukkan No PB terlebih dahulu!');
             return;
         }
 
-        let startDate = document.getElementById("start_date").value;
-        let endDate = document.getElementById("end_date").value;
+        const btn = document.getElementById('btn-load-pb');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Loading...';
 
-        tbody.innerHTML = `<tr><td colspan="10" class="text-center text-info py-4"><i class="fas fa-spinner fa-spin mr-2"></i> Memuat data transaksi member...</td></tr>`;
-
-        let url = `ongkir_vs_margin/api_get_member_simulasi.php?start_date=${startDate}&end_date=${endDate}&keyword=${encodeURIComponent(keyword)}&jarak=${encodeURIComponent(jarak)}&page=${page}`;
-
-        fetch(url)
+        fetch(`ongkir_vs_margin/api_simulasi_ongkir_pb.php?no_pb=${encodeURIComponent(noPb)}`)
             .then(res => res.json())
             .then(res => {
-                if(res.status === 'success' && res.data.length > 0) {
-                    let html = '';
-                    res.data.forEach(m => {
-                        html += `
-                            <tr>
-                                <td class="align-middle text-info font-weight-bold">${m.dtl_cusno}</td>
-                                <td class="align-middle text-left text-white font-weight-bold">${m.dtl_namamember}</td>
-                                <td class="align-middle">${m.mr || '-'}</td>
-                                <td class="align-middle text-info font-weight-bold">${m.jarak || 0}</td>
-                                <td class="align-middle">${m.struk || 0}</td>
-                                <td class="align-middle text-right">${formatDetail(m.dtl_gross).replace('Rp ', '')}</td>
-                                <td class="align-middle text-right">${formatDetail(m.avg_gross_per_struk).replace('Rp ', '')}</td>
-                                <td class="align-middle">${parseFloat(m.dtl_margin_persen || 0).toFixed(2)}</td>
-                                <td class="align-middle text-right text-warning">${formatDetail(m.total_ongkir).replace('Rp ', '')}</td>
-                                <td class="align-middle text-center">
-                                    <button class="btn btn-sm btn-success py-0 px-3" onclick="pilihMember('${m.dtl_cusno}')">
-                                        Pilih
-                                    </button>
-                                </td>
-                            </tr>
-                        `;
+                if (res.status === 'success') {
+                    const h = res.header;
+                    simItems = (res.items || []).map(it => {
+                        const frac = Math.max(1, parseFloat(it.prd_frac) || 1);
+                        const qtyOrder = parseFloat(it.qty_order) || 0;
+                        return {
+                            prdcd: it.prdcd,
+                            nama_barang: it.nama_barang,
+                            prd_frac: frac,
+                            prd_unit: it.prd_unit || 'PCS',
+                            qty_unit: qtyOrder / frac,
+                            berat_gram: parseFloat(it.berat_gram) || 0,
+                            panjang_cm: parseFloat(it.panjang_cm) || 0,
+                            lebar_cm: parseFloat(it.lebar_cm) || 0,
+                            tinggi_cm: parseFloat(it.tinggi_cm) || 0
+                        };
                     });
-                    tbody.innerHTML = html;
-                    renderModalPagination(res.pagination);
+
+                    const jarakDb = parseFloat(h.cus_jarak) || 0;
+                    document.getElementById('sim_jarak_km').value = jarakDb > 0 ? jarakDb : 5;
+                    const eks = (h.obi_kdekspedisi || '').toUpperCase();
+                    document.getElementById('sim_layanan').value = eks.includes('SAMEDAY') ? '6000' : '5000';
+
+                    simPbAktual = parseFloat(h.ongkir_aktual) || 0;
+                    const infoEl = document.getElementById('sim_pb_info');
+                    infoEl.style.display = 'block';
+                    infoEl.innerHTML = `
+                        <span class="badge badge-info mr-2">Member: ${h.kode_member} (${h.nama_member})</span>
+                        <span class="badge badge-secondary mr-2">Ekspedisi: ${h.obi_kdekspedisi}</span>
+                        <span class="badge badge-warning">cus_jarak DB: ${jarakDb} Km</span>
+                    `;
+
+                    renderSimulasiOngkir();
                 } else {
-                    tbody.innerHTML = `<tr><td colspan="10" class="text-center text-danger py-4"><i class="fas fa-times-circle"></i> Data member tidak ditemukan pada periode ini.</td></tr>`;
-                    paginationContainer.innerHTML = '';
+                    alert(res.message || 'PB tidak ditemukan');
                 }
             })
             .catch(err => {
                 console.error(err);
-                tbody.innerHTML = `<tr><td colspan="10" class="text-center text-danger py-4">Gagal terhubung ke server pencarian.</td></tr>`;
-                paginationContainer.innerHTML = '';
+                alert('Gagal memuat data PB dari server.');
+            })
+            .finally(() => {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fas fa-download mr-1"></i> Load PB';
             });
-    }
+    };
 
-    function renderModalPagination(pag) {
-        const container = document.getElementById('pagination-modal-member');
-        if (!container) return;
-        container.innerHTML = '';
-
-        if (pag.total_pages <= 1) return;
-
-        let cur = parseInt(pag.current_page);
-        let tot = parseInt(pag.total_pages);
-
-        let prevDis = cur === 1 ? 'disabled' : '';
-        let html = `<li class="page-item ${prevDis}"><a class="page-link bg-dark text-white border-secondary" href="javascript:void(0)" onclick="searchMemberApi(${cur - 1})">&laquo;</a></li>`;
-
-        let start = Math.max(1, cur - 2);
-        let end = Math.min(tot, cur + 2);
-
-        for (let i = start; i <= end; i++) {
-            let act = i === cur ? 'active bg-info border-info' : '';
-            html += `<li class="page-item ${act}"><a class="page-link ${i === cur ? 'bg-info text-white' : 'bg-dark text-white'} border-secondary" href="javascript:void(0)" onclick="searchMemberApi(${i})">${i}</a></li>`;
-        }
-
-        let nextDis = cur === tot ? 'disabled' : '';
-        html += `<li class="page-item ${nextDis}"><a class="page-link bg-dark text-white border-secondary" href="javascript:void(0)" onclick="searchMemberApi(${cur + 1})">&raquo;</a></li>`;
-
-        container.innerHTML = html;
-    }
-
-    window.pilihMember = function(kode) {
-        document.getElementById('sim_kode_member').value = kode;
-        $('#modalCariMember').modal('hide');
-        fetchDataSimulasi();
-    }
-
-
-    // --- B. FUNGSI TARIK DATA & RENDER TABEL UTAMA SIMULASI ---
-    document.getElementById("form-simulasi").addEventListener("submit", function (e) {
-        e.preventDefault();
-        fetchDataSimulasi();
-    });
-
-    // REACTIVITY: Pantau semua perubahan input (Termasuk input mode & margin rupiah)
-    document.querySelectorAll("#sim_tarif, #sim_sales, #sim_margin, #sim_mode, #sim_margin_rp").forEach(input => {
-        input.addEventListener("input", function() {
-            if (currentSimData) { renderTableSimulasi(currentSimData); }
-        });
-        input.addEventListener("change", function() {
-            if (currentSimData) { renderTableSimulasi(currentSimData); }
-        });
-    });
-
-    // Switcher Tampilan Input berdasarkan Mode
-    window.toggleSimMode = function() {
-        const mode = document.getElementById('sim_mode').value;
-        if (mode === 'cari_margin') {
-            document.getElementById('wrap_sim_sales').style.display = 'block';
-            document.getElementById('wrap_sim_margin_rp').style.display = 'none';
-        } else {
-            document.getElementById('wrap_sim_sales').style.display = 'none';
-            document.getElementById('wrap_sim_margin_rp').style.display = 'block';
-        }
-        if (currentSimData) renderTableSimulasi(currentSimData);
-    }
-
-    // Tombol BEP (Tutup Ongkir)
-    window.setSimulasiBEP = function() {
-        if (!currentSimData) {
-            alert("Silakan tarik data member terlebih dahulu!");
-            return;
-        }
-        const tarif = parseFloat(document.getElementById("sim_tarif").value) || 0;
-        const jarak = parseFloat(currentSimData.jarak) || 0;
-        const ongkirPerJarak = jarak * tarif;
-
-        // Set Target Margin persis sama dengan Nominal Ongkir
-        document.getElementById("sim_margin_rp").value = ongkirPerJarak;
-        renderTableSimulasi(currentSimData);
-    }
-
-    // Fungsi Fetch API (Tetap Sama)
-    function fetchDataSimulasi() {
-        const startDate = document.getElementById("start_date").value;
-        const endDate = document.getElementById("end_date").value;
-        const kodeMember = document.getElementById("sim_kode_member").value.trim().toUpperCase();
-
-        if (!kodeMember) {
-            alert("Silakan pilih Kode Member terlebih dahulu!");
+    window.cariPluOngkir = function() {
+        const q = document.getElementById('sim_cari_plu').value.trim();
+        const dd = document.getElementById('sim_plu_dropdown');
+        if (q.length < 2) {
+            alert('Ketik minimal 2 karakter PLU atau nama barang.');
             return;
         }
 
-        const tbody = document.getElementById("tbody-simulasi");
-        tbody.innerHTML = `<tr><td colspan="15" class="text-center py-5 text-warning"><i class="fas fa-spinner fa-spin mr-2"></i> Menarik rekam jejak transaksi...</td></tr>`;
+        dd.innerHTML = '<div class="list-group-item bg-dark text-info small">Mencari barang...</div>';
+        dd.style.display = 'block';
 
-        fetch(`ongkir_vs_margin/api_simulasi_evaluasi_ongkir_jarak.php?start_date=${startDate}&end_date=${endDate}&kode_member=${kodeMember}`)
+        fetch(`ongkir_vs_margin/api_cari_plu_ongkir.php?q=${encodeURIComponent(q)}`)
             .then(res => res.json())
             .then(res => {
-                if (res.status === 'success' && res.data) {
-                    currentSimData = res.data; 
-                    renderTableSimulasi(currentSimData); 
+                if (res.status === 'success' && res.data.length > 0) {
+                    dd.innerHTML = res.data.map((p, idx) => `
+                        <button type="button" class="list-group-item list-group-item-action bg-dark text-white border-secondary py-2 px-3 text-left small" onclick='tambahItemSimulasi(${JSON.stringify(p).replace(/'/g, "&#39;")})'>
+                            <strong class="text-info">${p.prdcd}</strong> &mdash; ${p.nama_barang}
+                            <div class="text-muted" style="font-size: 11px;">
+                                Frac: ${p.prd_frac} (${p.prd_unit}) | Berat: ${p.berat_gram}g | Dim: ${p.panjang_cm}&times;${p.lebar_cm}&times;${p.tinggi_cm} cm
+                            </div>
+                        </button>
+                    `).join('');
                 } else {
-                    currentSimData = null;
-                    tbody.innerHTML = `<tr><td colspan="15" class="text-center text-danger py-5"><i class="fas fa-times-circle text-danger mb-2" style="font-size: 2rem;"></i><br>Data transaksi tidak ditemukan untuk member <b>${kodeMember}</b><br>pada periode ${startDate} s/d ${endDate}.</td></tr>`;
+                    dd.innerHTML = '<div class="list-group-item bg-dark text-danger small">Barang tidak ditemukan.</div>';
                 }
             })
-            .catch(err => {
-                currentSimData = null;
-                tbody.innerHTML = `<tr><td colspan="15" class="text-center text-danger py-4">Gagal terhubung ke server.</td></tr>`;
+            .catch(() => {
+                dd.innerHTML = '<div class="list-group-item bg-dark text-danger small">Gagal mencari barang.</div>';
             });
-    }
+    };
 
-    // Fungsi Kalkulasi Dua Arah
-    function renderTableSimulasi(data) {
-        const mode = document.getElementById("sim_mode").value;
-        const tarif = parseFloat(document.getElementById("sim_tarif").value) || 0;
-        const marginPct = parseFloat(document.getElementById("sim_margin").value) || 0;
-        const jarak = parseFloat(data.jarak) || 0;
-        
-        const ongkirPerJarak = jarak * tarif;
+    window.tambahItemSimulasi = function(p) {
+        document.getElementById('sim_plu_dropdown').style.display = 'none';
+        document.getElementById('sim_cari_plu').value = '';
+        const frac = Math.max(1, parseFloat(p.prd_frac) || 1);
+        simItems.push({
+            prdcd: p.prdcd,
+            nama_barang: p.nama_barang,
+            prd_frac: frac,
+            prd_unit: p.prd_unit || 'PCS',
+            qty_unit: 1,
+            berat_gram: parseFloat(p.berat_gram) || 0,
+            panjang_cm: parseFloat(p.panjang_cm) || 0,
+            lebar_cm: parseFloat(p.lebar_cm) || 0,
+            tinggi_cm: parseFloat(p.tinggi_cm) || 0
+        });
+        renderSimulasiOngkir();
+    };
 
-        let sales = 0;
-        let marginRupiah = 0;
+    window.updateItemSimulasi = function(idx, field, val) {
+        if (!simItems[idx]) return;
+        const num = parseFloat(val) || 0;
+        simItems[idx][field] = field === 'prd_frac' ? Math.max(1, num) : Math.max(0, num);
+        hitungSimulasiOngkir();
+        // Update row metrics without losing input focus
+        const it = simItems[idx];
+        const fisik = it.qty_unit * it.berat_gram / 1000;
+        const vol = it.qty_unit * (it.panjang_cm * it.lebar_cm * it.tinggi_cm) / 4000;
+        const tagih = Math.max(fisik, vol);
+        const fEl = document.getElementById(`row_fisik_${idx}`);
+        const vEl = document.getElementById(`row_vol_${idx}`);
+        const tEl = document.getElementById(`row_tagih_${idx}`);
+        if (fEl) fEl.textContent = fisik.toFixed(2);
+        if (vEl) vEl.textContent = vol.toFixed(2);
+        if (tEl) tEl.textContent = tagih.toFixed(2);
+    };
 
-        // MATEMATIKA DUA ARAH
-        if (mode === 'cari_margin') {
-            // Mode 1: User input Sales -> Sistem hitung Margin Rp
-            sales = parseFloat(document.getElementById("sim_sales").value) || 0;
-            marginRupiah = sales * (marginPct / 100);
-        } else {
-            // Mode 2: User input Margin Rp -> Sistem hitung kebutuhan Sales
-            marginRupiah = parseFloat(document.getElementById("sim_margin_rp").value) || 0;
-            // Rumus: Sales = Margin / (Persen / 100)
-            sales = marginPct > 0 ? (marginRupiah / (marginPct / 100)) : 0;
+    window.hapusItemSimulasi = function(idx) {
+        simItems.splice(idx, 1);
+        renderSimulasiOngkir();
+    };
+
+    window.resetSimulasiOngkir = function() {
+        simItems = [];
+        simPbAktual = null;
+        document.getElementById('sim_no_pb').value = '';
+        document.getElementById('sim_pb_info').style.display = 'none';
+        renderSimulasiOngkir();
+    };
+
+    window.renderSimulasiOngkir = function() {
+        const tbody = document.getElementById('tbody-simulasi-ongkir');
+        if (simItems.length === 0) {
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="12" class="text-center text-muted py-4">
+                        Masukkan <b>No PB</b> lalu klik <b>Load PB</b>, atau cari barang manual lewat kolom <b>Tambah Barang</b>.
+                    </td>
+                </tr>
+            `;
+            hitungSimulasiOngkir();
+            return;
         }
 
-        const ongkirVsMargin = marginRupiah - ongkirPerJarak;
-        const colorOngkirVs = ongkirVsMargin < 0 ? 'text-danger font-weight-bold' : 'text-success font-weight-bold';
+        tbody.innerHTML = simItems.map((it, idx) => {
+            const fisik = it.qty_unit * it.berat_gram / 1000;
+            const vol = it.qty_unit * (it.panjang_cm * it.lebar_cm * it.tinggi_cm) / 4000;
+            const tagih = Math.max(fisik, vol);
+            return `
+                <tr>
+                    <td class="text-info font-weight-bold">${it.prdcd}</td>
+                    <td class="text-left text-white">${it.nama_barang}</td>
+                    <td><input type="number" min="1" class="form-control form-control-sm bg-dark text-white border-secondary text-center" style="width: 60px; margin: auto;" value="${it.prd_frac}" oninput="updateItemSimulasi(${idx}, 'prd_frac', this.value)"></td>
+                    <td>
+                        <div class="input-group input-group-sm">
+                            <input type="number" min="0" step="1" class="form-control bg-dark text-warning border-secondary text-center font-weight-bold" value="${it.qty_unit}" oninput="updateItemSimulasi(${idx}, 'qty_unit', this.value)">
+                            <div class="input-group-append">
+                                <span class="input-group-text bg-secondary text-white border-secondary" style="font-size: 10px;">${it.prd_unit}</span>
+                            </div>
+                        </div>
+                    </td>
+                    <td><input type="number" min="0" step="0.1" class="form-control form-control-sm bg-dark text-white border-secondary text-center" value="${it.berat_gram}" oninput="updateItemSimulasi(${idx}, 'berat_gram', this.value)"></td>
+                    <td><input type="number" min="0" step="0.1" class="form-control form-control-sm bg-dark text-white border-secondary text-center" value="${it.panjang_cm}" oninput="updateItemSimulasi(${idx}, 'panjang_cm', this.value)"></td>
+                    <td><input type="number" min="0" step="0.1" class="form-control form-control-sm bg-dark text-white border-secondary text-center" value="${it.lebar_cm}" oninput="updateItemSimulasi(${idx}, 'lebar_cm', this.value)"></td>
+                    <td><input type="number" min="0" step="0.1" class="form-control form-control-sm bg-dark text-white border-secondary text-center" value="${it.tinggi_cm}" oninput="updateItemSimulasi(${idx}, 'tinggi_cm', this.value)"></td>
+                    <td id="row_fisik_${idx}">${fisik.toFixed(2)}</td>
+                    <td id="row_vol_${idx}">${vol.toFixed(2)}</td>
+                    <td id="row_tagih_${idx}" class="text-info font-weight-bold">${tagih.toFixed(2)}</td>
+                    <td>
+                        <button type="button" class="btn btn-xs btn-outline-danger py-0 px-2" onclick="hapusItemSimulasi(${idx})" title="Hapus item">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </td>
+                </tr>
+            `;
+        }).join('');
 
-        // Styling untuk highlight kolom mana yang hasil hitungan
-        const colorSales = mode === 'cari_sales' ? 'color: #ffeb3b;' : 'color: #008FFB;';
-        const colorMarginRp = mode === 'cari_margin' ? 'color: #00e396;' : 'color: #fff;';
+        hitungSimulasiOngkir();
+    };
 
-        const tbody = document.getElementById("tbody-simulasi");
-        const tr = `
-            <tr>
-                <td class="align-middle text-info font-weight-bold">${data.dtl_cusno}</td>
-                <td class="align-middle text-left font-weight-bold text-white">${data.dtl_namamember}</td>
-                <td class="align-middle">${data.mr || '-'}</td>
-                <td class="align-middle text-info font-weight-bold">${data.jarak}</td>
-                <td class="align-middle">${data.struk}</td>
-                <td class="align-middle text-right">${formatDetail(data.dtl_gross).replace('Rp ', '')}</td>
-                <td class="align-middle text-right">${formatDetail(data.avg_gross_per_struk).replace('Rp ', '')}</td>
-                <td class="align-middle">${parseFloat(data.dtl_margin_persen).toFixed(2)}</td>
-                <td class="align-middle text-right text-warning">${formatDetail(data.total_ongkir).replace('Rp ', '')}</td>
+    window.hitungSimulasiOngkir = function() {
+        let totalFisik = 0;
+        let totalVol = 0;
+        let totalTagih = 0;
 
-                <td class="align-middle font-weight-bold" style="background-color: #1c1e22;">${formatDetail(tarif).replace('Rp ', '')}</td>
-                <td class="align-middle text-right font-weight-bold" style="background-color: #1c1e22; color: #ff9800;">${formatDetail(ongkirPerJarak).replace('Rp ', '')}</td>
-                
-                <td class="align-middle text-right font-weight-bold" style="background-color: #242a30; ${colorSales}">${formatDetail(sales).replace('Rp ', '')}</td>
-                <td class="align-middle font-weight-bold" style="background-color: #242a30;">${marginPct}</td>
-                <td class="align-middle text-right font-weight-bold" style="background-color: #1c1e22; ${colorMarginRp}">${formatDetail(marginRupiah).replace('Rp ', '')}</td>
-                
-                <td class="align-middle text-right ${colorOngkirVs}" style="background-color: #1c1e22; font-size: 1.1rem;">${formatDetail(ongkirVsMargin).replace('Rp ', '')}</td>
-            </tr>
-        `;
-        tbody.innerHTML = tr;
-    }
+        simItems.forEach(it => {
+            const fisik = it.qty_unit * it.berat_gram / 1000;
+            const vol = it.qty_unit * (it.panjang_cm * it.lebar_cm * it.tinggi_cm) / 4000;
+            totalFisik += fisik;
+            totalVol += vol;
+            totalTagih += Math.max(fisik, vol);
+        });
+
+        const jarakInput = parseFloat(document.getElementById('sim_jarak_km').value) || 0;
+        const jarakTagih = Math.max(5, Math.round(jarakInput));
+        const tarif = parseFloat(document.getElementById('sim_layanan').value) || 5000;
+        const tier = simItems.length > 0 ? Math.min(20, Math.max(1, Math.ceil(totalTagih / 100))) : 0;
+        const ongkirSimulasi = tier * jarakTagih * tarif;
+
+        document.getElementById('out_berat_fisik').textContent = `${totalFisik.toFixed(2)} Kg`;
+        document.getElementById('out_berat_vol').textContent = `${totalVol.toFixed(2)} Kg`;
+        document.getElementById('out_berat_tagih').textContent = `${totalTagih.toFixed(2)} Kg`;
+        document.getElementById('out_tier_jarak').textContent = `Tier ${tier} • ${jarakTagih} Km`;
+        document.getElementById('out_ongkir_simulasi').textContent = formatDetail(ongkirSimulasi);
+
+        const aktEl = document.getElementById('out_ongkir_aktual');
+        if (simPbAktual !== null && simPbAktual > 0) {
+            const selisih = ongkirSimulasi - simPbAktual;
+            const selColor = selisih === 0 ? 'text-success' : 'text-warning';
+            aktEl.innerHTML = `${formatDetail(simPbAktual)} <span class="${selColor} small">(${selisih >= 0 ? '+' : ''}${formatDetail(selisih).replace('Rp ', '')})</span>`;
+        } else {
+            aktEl.textContent = '-';
+        }
+    };
 });

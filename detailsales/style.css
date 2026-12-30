@@ -1,391 +1,687 @@
-/* =================================================================== */
-/* === STYLING GLOBAL & VARIABLE WARNA (TEMA GELAP) === */
-/* =================================================================== */
+/* ==========================================================================
+   Rekap KLIK & Sales — SPI BDG 2P Operational Report
+   ========================================================================== */
+
 :root {
-    --primary-color: #007bff;
-    --success-color: #28a745;
-    --danger-color: #dc3545;
-    --warning-color: #ffc107;
-    --info-color: #17a2b8;
-    --background-color: #1e293b; /* Biru Dongker Gelap */
-    --card-bg-color: #2b3a50;      /* Warna kartu sedikit lebih terang */
-    --border-color: #475569;       /* Warna border/garis */
-    --text-primary-color: #f8fafc; /* Putih Gading */
-    --text-secondary-color: #a0aec0;/* Abu-abu terang */
-    --shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
-    --border-radius: 0.75rem;
+    --ds-surface: #1A1A1A;
+    --ds-surface-alt: #121212;
+    --ds-surface-hover: #242424;
+    --ds-border: rgba(203, 225, 204, 0.14);
+    --ds-border-subtle: rgba(203, 225, 204, 0.08);
+    --ds-text: #FFFFFF;
+    --ds-text-muted: #A1A1AA;
+    --ds-text-dim: #71717A;
+    --ds-accent: #FF7A59;
+    --ds-ok: #6EE7B7;
+    --ds-warn: #F5B971;
+    --ds-danger: #F25F5C;
 }
 
-body {
-    background-color: var(--background-color);
-    color: var(--text-primary-color);
-    font-family: 'Poppins', sans-serif; /* Opsional: gunakan font modern */
+.ds-page-header,
+.ds-app,
+.ds-modal-content {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-variant-numeric: tabular-nums;
 }
 
-/* =================================================================== */
-/* === KARTU STATISTIK MODERN (STAT CARD) === */
-/* =================================================================== */
-.stat-card {
-    background-color: var(--card-bg-color);
-    border: 1px solid var(--border-color);
-    border-radius: var(--border-radius);
-    transition: all 0.3s ease-in-out;
-    overflow: hidden;
-    position: relative;
-    cursor: pointer;
+.ds-page-header {
+    padding: 12px 0.5rem 8px;
 }
 
-.stat-card:hover {
-    transform: translateY(-6px);
-    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
-    border-color: #7c8db0;
+.ds-main-heading {
+    font-size: 1.28rem;
+    font-weight: 700;
+    color: var(--ds-text);
+    letter-spacing: -0.01em;
 }
 
-/* Lingkaran Ikon */
-.icon-circle {
-    width: 55px;
-    height: 55px;
-    border-radius: 50%;
+.ds-app {
+    color: var(--ds-text);
+    padding-bottom: 24px;
+}
+
+.ds-app button:focus-visible,
+.ds-app input:focus-visible,
+.ds-modal-content button:focus-visible,
+.ds-modal-content input:focus-visible {
+    outline: 2px solid var(--ds-accent);
+    outline-offset: 1px;
+}
+
+/* 1. TOOLBAR */
+.ds-toolbar {
+    background: var(--ds-surface);
+    border: 1px solid var(--ds-border);
+    border-radius: 6px;
+    padding: 9px 14px;
+}
+
+.ds-filter-form {
     display: flex;
     align-items: center;
-    justify-content: center;
-    color: white;
-    flex-shrink: 0;
-    box-shadow: 0 0 15px rgba(255, 255, 255, 0.1);
+    flex-wrap: wrap;
+    gap: 8px;
 }
 
-.icon-circle .fas {
-    font-size: 1.5em; /* Ikon sedikit lebih besar */
+.ds-date-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
 }
 
-/* Efek "Glow" (Bersinar) untuk setiap warna ikon */
-.icon-circle.bg-info { box-shadow: 0 0 20px 2px rgba(23, 162, 184, 0.5); }
-.icon-circle.bg-success { box-shadow: 0 0 20px 2px rgba(40, 167, 69, 0.5); }
-.icon-circle.bg-danger { box-shadow: 0 0 20px 2px rgba(220, 53, 69, 0.5); }
-.icon-circle.bg-warning { box-shadow: 0 0 20px 2px rgba(255, 193, 7, 0.5); }
-.icon-circle.bg-primary { box-shadow: 0 0 20px 2px rgba(0, 123, 255, 0.5); }
-.icon-circle.bg-secondary { box-shadow: 0 0 20px 2px rgba(108, 117, 125, 0.5); }
+.ds-field-label {
+    font-size: 0.79rem;
+    font-weight: 600;
+    color: var(--ds-text-muted);
+}
 
-/* Tipografi di dalam kartu statistik */
-.stat-card .text-muted {
-    color: var(--text-secondary-color) !important;
-    font-size: 0.9rem;
+.ds-date-sep {
+    font-size: 0.77rem;
+    color: var(--ds-text-muted);
+}
+
+.ds-input-date,
+.ds-search-input {
+    background: var(--ds-surface-alt);
+    border: 1px solid var(--ds-border);
+    color: var(--ds-text);
+    border-radius: 4px;
+    padding: 4px 10px;
+    font-size: 0.8rem;
     font-weight: 500;
+    height: 31px;
 }
 
-.stat-card .h4 {
-    color: var(--text-primary-color);
-    font-size: 1.75rem;
+.ds-search-input {
+    min-width: 200px;
+}
+
+.ds-input-date:focus,
+.ds-search-input:focus {
+    border-color: var(--ds-accent);
+    outline: none;
+}
+
+.ds-search-input::placeholder {
+    color: var(--ds-text-dim);
+}
+
+.ds-btn {
+    border-radius: 4px;
+    font-size: 0.79rem;
+    font-weight: 600;
+    height: 31px;
+    padding: 0 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: background-color 0.12s, border-color 0.12s;
+    white-space: nowrap;
+}
+
+.ds-btn-primary {
+    background: #FF7A59;
+    border-color: #FF7A59;
+    color: #141414;
+}
+
+.ds-btn-primary:hover {
+    background: #FF896B;
+    border-color: #FF896B;
+    color: #141414;
+}
+
+.ds-btn-secondary {
+    background: var(--ds-surface-alt);
+    border-color: var(--ds-border);
+    color: var(--ds-text);
+}
+
+.ds-btn-secondary:hover {
+    background: var(--ds-surface-hover);
+    border-color: #4d5764;
+}
+
+/* 2. LEDGER STRIPS */
+.ds-ledger {
+    display: grid;
+    background: var(--ds-surface);
+    border: 1px solid var(--ds-border);
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.ds-ledger-6 {
+    grid-template-columns: repeat(6, 1fr);
+}
+
+.ds-ledger-5 {
+    grid-template-columns: repeat(5, 1fr);
+}
+
+@media (max-width: 1299px) {
+    .ds-ledger-6 {
+        grid-template-columns: repeat(3, 1fr);
+    }
+    .ds-ledger-5 {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (max-width: 767px) {
+    .ds-ledger-6,
+    .ds-ledger-5 {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 460px) {
+    .ds-ledger-6,
+    .ds-ledger-5 {
+        grid-template-columns: 1fr;
+    }
+}
+
+.ds-ledger-cell {
+    padding: 12px 15px;
+    border-right: 1px solid var(--ds-border);
+    border-bottom: 1px solid var(--ds-border);
+    margin-bottom: -1px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-width: 0;
+}
+
+.ds-ledger-cell:last-child {
+    border-right: none;
+}
+
+@media (min-width: 1300px) {
+    .ds-ledger-cell {
+        border-bottom: none;
+        margin-bottom: 0;
+    }
+}
+
+.ds-clickable {
+    cursor: pointer;
+    transition: background-color 0.12s;
+}
+
+.ds-clickable:hover {
+    background: var(--ds-surface-hover);
+}
+
+.ds-flag-danger {
+    box-shadow: inset 3px 0 0 var(--ds-danger);
+}
+
+.ds-flag-warn {
+    box-shadow: inset 3px 0 0 var(--ds-warn);
+}
+
+.ds-cell-head {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 7px;
+    min-width: 0;
+}
+
+.ds-ico {
+    width: 24px;
+    height: 24px;
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
+    flex-shrink: 0;
+    background: var(--ds-surface-alt);
+    border: 1px solid var(--ds-border);
+    color: var(--ds-text-muted);
+}
+
+.ds-ico-sm {
+    width: 21px;
+    height: 21px;
+    font-size: 0.66rem;
+}
+
+.ds-ico-blue  { background: rgba(56, 152, 236, 0.12); border-color: rgba(56, 152, 236, 0.3);  color: #79b8ff; }
+.ds-ico-teal  { background: rgba(45, 212, 191, 0.12); border-color: rgba(45, 212, 191, 0.3);  color: #5eead4; }
+.ds-ico-green { background: rgba(63, 185, 80, 0.12);  border-color: rgba(63, 185, 80, 0.3);   color: #56d364; }
+.ds-ico-amber { background: rgba(210, 153, 34, 0.12); border-color: rgba(210, 153, 34, 0.32); color: #f0b429; }
+.ds-ico-red   { background: rgba(229, 83, 75, 0.12);  border-color: rgba(229, 83, 75, 0.32);  color: #ff8e88; }
+
+.ds-ledger-label {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--ds-text-muted);
+    margin-bottom: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ds-ledger-val {
+    font-size: 1.28rem;
     font-weight: 700;
-    margin-top: 4px;
+    color: var(--ds-text);
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
-/* Style untuk kartu yang aktif saat filter diklik */
-.status-filter-card .card.active-card {
-    border: 2px solid var(--primary-color);
-    box-shadow: 0 0 15px rgba(0, 123, 255, 0.5);
+.ds-ledger-sub {
+    margin-top: 5px;
+    font-size: 0.73rem;
+    color: var(--ds-text-muted);
 }
 
-/* =================================================================== */
-/* === KARTU UMUM & FORM FILTER === */
-/* =================================================================== */
-.card {
-    background-color: var(--card-bg-color);
-    border: 1px solid var(--border-color);
-    border-radius: var(--border-radius);
-    box-shadow: var(--shadow);
-    transition: all 0.3s ease-in-out;
+.ds-clickable:hover .ds-ledger-sub {
+    color: #79b8ff;
 }
 
-.card-header {
-    background-color: transparent;
-    border-bottom: 1px solid var(--border-color);
-    padding: 1rem 1.25rem;
-    color: var(--text-primary-color);
+.ds-val-ok     { color: #56d364; }
+.ds-val-warn   { color: #f0b429; }
+.ds-val-danger { color: #ff8e88; }
+
+/* 3. SECTION PANELS */
+.ds-section {
+    background: var(--ds-surface);
+    border: 1px solid var(--ds-border);
+    border-radius: 6px;
+    overflow: hidden;
 }
 
-.card-title {
-    font-weight: 600;
+.ds-sec-head {
+    padding: 11px 16px;
+    background: var(--ds-surface-alt);
+    border-bottom: 1px solid var(--ds-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
 }
 
-label.form-label {
-    color: var(--text-primary-color);
+.ds-sec-title {
+    font-size: 0.93rem;
+    font-weight: 700;
+    color: var(--ds-text);
+    margin: 0;
 }
 
-.form-control {
-    background-color: #475569;
-    border-color: var(--border-color);
-    color: var(--text-primary-color);
-}
-.form-control:focus {
-    background-color: #475569;
-    color: var(--text-primary-color);
-    border-color: var(--primary-color);
-    box-shadow: 0 0 0 0.2rem rgba(0,123,255,.25);
-}
-.form-control::placeholder {
-    color: #a0aec0;
+.ds-sec-sub {
+    font-size: 0.75rem;
+    color: var(--ds-text-muted);
+    margin-top: 1px;
 }
 
-/* =================================================================== */
-/* === TABEL & PENCARIAN === */
-/* =================================================================== */
-.table {
-    color: #cbd5e1;
-}
-.table-striped tbody tr:nth-of-type(odd) {
-    background-color: rgba(71, 85, 105, 0.3);
-}
-.table-hover tbody tr:hover {
-    background-color: rgba(71, 85, 105, 0.7);
-}
-.thead-dark th {
-    background-color: #334155;
-    border-color: #475569;
-    color: var(--text-primary-color);
+.ds-sec-note {
+    font-size: 0.75rem;
+    color: var(--ds-text-muted);
 }
 
-.input-group-text {
-    border-radius: var(--border-radius) 0 0 var(--border-radius);
+.ds-head-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
 }
 
-/* =================================================================== */
-/* === PAGINATION LEBIH MODERN & SIMPLE === */
-/* =================================================================== */
-.pagination {
-    --pagination-bg: transparent; /* Latar belakang dasar transparan */
-    --pagination-hover-bg: #475569; /* Latar belakang saat disentuh */
-    --pagination-text-color: var(--text-secondary-color);
-    --pagination-active-text-color: #ffffff;
+/* 4. STATUS FILTER STRIP */
+.ds-status-strip {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
 }
 
-.page-link {
-    background-color: var(--pagination-bg);
-    border: none; /* Menghilangkan border untuk tampilan lebih bersih */
-    color: var(--pagination-text-color);
-    margin: 0 5px; /* Sedikit lebih banyak jarak */
-    border-radius: 8px !important; /* Sudut sedikit lebih tumpul */
-    transition: transform 0.25s ease, background-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
-    font-weight: 600;
-    padding: 0.5rem 0.9rem; /* Padding agar lebih seimbang */
+@media (max-width: 1299px) {
+    .ds-status-strip {
+        grid-template-columns: repeat(4, 1fr);
+    }
 }
 
-/* Efek "Hover Manja" yang baru */
-.page-item:not(.active) .page-link:hover {
-    background-color: var(--pagination-hover-bg);
-    color: var(--text-primary-color);
-    /* Tombol sedikit terangkat dan membesar */
-    transform: translateY(-3px) scale(1.05);
+@media (max-width: 640px) {
+    .ds-status-strip {
+        grid-template-columns: repeat(2, 1fr);
+    }
 }
 
-.page-item.active .page-link {
-    background-color: var(--primary-color);
-    border-color: var(--primary-color);
-    color: var(--pagination-active-text-color);
-    /* Efek glow yang lebih halus dan menyebar */
-    box-shadow: 0 0 18px 2px rgba(0, 123, 255, 0.45);
-    transform: scale(1.1); /* Item aktif dibuat sedikit lebih besar */
+.ds-status-cell {
+    border-right: 1px solid var(--ds-border-subtle);
+    border-bottom: 1px solid var(--ds-border-subtle);
+    margin-bottom: -1px;
 }
 
-.page-item.disabled .page-link {
-    background-color: transparent;
-    color: rgba(108, 117, 125, 0.6); /* Lebih transparan */
-    pointer-events: none;
+.ds-status-cell:last-child {
+    border-right: none;
 }
 
-/* Menghilangkan box-shadow bawaan saat focus */
-.page-link:focus {
+@media (min-width: 1300px) {
+    .ds-status-cell {
+        border-bottom: none;
+        margin-bottom: 0;
+    }
+}
+
+.ds-status-cell .stat-card {
+    background: transparent;
+    border: none;
+    border-radius: 0;
     box-shadow: none;
-}
-/* =================================================================== */
-/* === MODAL === */
-/* =================================================================== */
-.modal-content {
-    background-color: var(--background-color);
-    border: 1px solid var(--border-color);
-    border-radius: var(--border-radius);
-    color: var(--text-primary-color);
+    padding: 11px 13px;
+    cursor: pointer;
+    transition: background-color 0.12s;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
 }
 
-.modal-header {
-    background-color: #2b3a50;
-    color: white;
-    border-bottom: 1px solid var(--border-color);
-    border-top-left-radius: var(--border-radius);
-    border-top-right-radius: var(--border-radius);
+.ds-status-cell .stat-card:hover {
+    background: var(--ds-surface-hover);
 }
 
-.modal-footer {
-    border-top: 1px solid var(--border-color);
+.status-filter-card .card.active-card {
+    background: rgba(56, 152, 236, 0.12) !important;
+    box-shadow: inset 0 2px 0 var(--ds-accent) !important;
 }
 
-.modal-header .close {
-    color: white;
-    opacity: 0.9;
-    text-shadow: none;
+.ds-status-label {
+    font-size: 0.74rem;
+    font-weight: 500;
+    color: var(--ds-text-muted);
+    margin-bottom: 4px;
+    white-space: nowrap;
 }
 
-#modalBodyContent .table-sm th,
-#modalBodyContentPlu .table-sm th,
-#modalBodyContentAdt .table-sm th {
-    background-color: #334155;
+.ds-status-val {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--ds-text);
+    line-height: 1.15;
 }
 
-/* Penanganan Modal Bertumpuk (Nested Modal) - Ditangani secara dinamis via script.js */
-.modal {
-    background-color: transparent;
+/* 5. TABLES */
+.ds-table {
+    color: var(--ds-text) !important;
 }
 
-/* --- CUSTOM MODAL DARK PREMIUM --- */
-.modal-dark-premium .modal-content {
-    background-color: #1e1e2d; /* Warna background gelap tapi tidak hitam pekat */
-    border: 1px solid #323248;
-    border-radius: 12px; /* Sudut lebih membulat */
-    box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
-}
-
-.modal-dark-premium .modal-header {
-    border-bottom: 1px solid #323248;
-    padding: 20px 25px;
-    background-color: #1b1b29;
-    border-radius: 12px 12px 0 0;
-}
-
-.modal-dark-premium .table td {
-    vertical-align: middle;
-    padding: 15px 15px;
-    border-top: 1px solid #2d2d40; /* Garis pemisah yang sangat halus */
-    color: #b5b5c3; /* Warna teks abu-abu soft */
-}
-
-.modal-dark-premium .table tr:hover td {
-    background-color: #262639; /* Efek hover baris */
-    color: #ffffff;
-}
-
-/* Styling Khusus untuk No PB */
-.pb-number-main {
-    font-size: 14px;
+.ds-table thead th {
+    background: var(--ds-surface-alt) !important;
+    color: var(--ds-text-muted) !important;
+    border-top: none !important;
+    border-bottom: 1px solid var(--ds-border) !important;
+    border-color: var(--ds-border) !important;
+    font-size: 0.75rem;
     font-weight: 600;
-    color: #ffffff;
-    font-family: 'Consolas', 'Monaco', monospace; /* Font coding biar angka tegas */
-    letter-spacing: 0.5px;
+    padding: 9px 11px !important;
+    vertical-align: middle !important;
+    white-space: nowrap;
 }
-.pb-number-sub {
-    font-size: 11px;
-    color: #6c7293;
-    display: block;
+
+.ds-table tbody td {
+    background: transparent !important;
+    border-top: none !important;
+    border-bottom: 1px solid var(--ds-border-subtle) !important;
+    border-color: var(--ds-border-subtle) !important;
+    padding: 8px 11px !important;
+    vertical-align: middle !important;
+    font-size: 0.81rem;
+    color: var(--ds-text);
+}
+
+.ds-modal-content .ds-table td {
+    white-space: nowrap;
+}
+
+.ds-table tbody tr:hover td {
+    background: rgba(255, 255, 255, 0.025) !important;
+}
+
+.ds-table tfoot td,
+.ds-table tfoot th {
+    background: var(--ds-surface-alt) !important;
+    border-top: 1px solid var(--ds-border) !important;
+    border-bottom: none !important;
+    padding: 9px 11px !important;
+    font-size: 0.81rem;
+    font-weight: 700;
+}
+
+.ds-table-footer {
+    padding: 10px 14px;
+    background: var(--ds-surface-alt);
+    border-top: 1px solid var(--ds-border);
+}
+
+.ds-chart-body {
+    padding: 14px 16px;
+}
+
+/* Pagination */
+.ds-app .pagination {
+    gap: 3px;
+    flex-wrap: wrap;
+}
+
+.ds-app .page-link {
+    background: var(--ds-surface);
+    border: 1px solid var(--ds-border);
+    color: var(--ds-text-muted);
+    font-size: 0.77rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 3px !important;
+    min-width: 30px;
+    text-align: center;
+}
+
+.ds-app .page-item:not(.active) .page-link:hover {
+    background: var(--ds-surface-hover);
+    color: var(--ds-text);
+}
+
+.ds-app .page-item.active .page-link {
+    background: var(--ds-accent);
+    border-color: var(--ds-accent);
+    color: #141414;
+}
+
+.ds-app .page-item.disabled .page-link {
+    background: var(--ds-surface-alt);
+    border-color: var(--ds-border-subtle);
+    color: var(--ds-text-dim);
+}
+
+/* 6. MODALS */
+.ds-modal-content {
+    background: rgba(14, 16, 28, 0.82);
+    border: 1px solid var(--ds-border);
+    color: var(--ds-text);
+    border-radius: 8px;
+    opacity: 1 !important;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+}
+
+.ds-modal-flag-danger {
+    border-top: 3px solid var(--ds-danger) !important;
+}
+
+.ds-modal-flag-warn {
+    border-top: 3px solid var(--ds-warn) !important;
+}
+
+.ds-modal-hdr {
+    background: var(--ds-surface-alt);
+    border-bottom: 1px solid var(--ds-border);
+    padding: 12px 18px;
+}
+
+.ds-modal-title {
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--ds-text);
+}
+
+.ds-modal-sub {
+    font-size: 0.76rem;
+    color: var(--ds-text-muted);
     margin-top: 2px;
 }
 
-/* Styling Nama Member */
-.member-name {
-    font-size: 14px;
-    font-weight: 700;
-    color: #ffffff;
+.ds-modal-footer {
+    background: var(--ds-surface-alt);
+    border-top: 1px solid var(--ds-border);
+    padding: 10px 18px;
+}
+
+.ds-summary-note {
+    background: var(--ds-surface-alt);
+    border: 1px solid var(--ds-border);
+    border-radius: 4px;
+    padding: 10px 14px;
+}
+
+.ds-note-label {
+    font-size: 0.77rem;
+    font-weight: 600;
+    color: var(--ds-text-muted);
+}
+
+/* 7. CLASSES EMITTED BY detailsales/script.js */
+.pb-number-main,
+.pb-main-text,
+.card-value-sub {
+    font-family: 'JetBrains Mono', Consolas, monospace;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #79b8ff;
+}
+
+.pb-number-sub {
+    font-size: 0.71rem;
+    color: var(--ds-text-muted);
+    display: block;
+    margin-top: 1px;
+}
+
+.member-name,
+.member-name-lg {
+    font-size: 0.83rem;
+    font-weight: 600;
+    color: var(--ds-text);
     display: block;
 }
+
 .member-code {
-    font-size: 11px;
-    color: #8f95b2;
-    background-color: #323248;
-    padding: 2px 6px;
-    border-radius: 4px;
+    font-family: 'JetBrains Mono', Consolas, monospace;
+    font-size: 0.72rem;
+    color: var(--ds-text-muted);
+    background: var(--ds-surface-alt);
+    border: 1px solid var(--ds-border);
+    padding: 1px 6px;
+    border-radius: 3px;
     display: inline-block;
-    margin-top: 4px;
+    margin-top: 2px;
 }
 
-/* Status Badge Modern (Soft) */
-.badge-soft-success { background-color: rgba(28, 200, 138, 0.15); color: #1cc88a; }
-.badge-soft-warning { background-color: rgba(246, 194, 62, 0.15); color: #f6c23e; }
-.badge-soft-info    { background-color: rgba(54, 185, 204, 0.15); color: #36b9cc; }
-.badge-soft-danger  { background-color: rgba(231, 74, 59, 0.15);  color: #e74a3b; }
-.badge-soft-primary { background-color: rgba(78, 115, 223, 0.15); color: #4e73df; }
+.badge-soft-success { background: rgba(63, 185, 80, 0.16); color: #56d364; }
+.badge-soft-warning { background: rgba(210, 153, 34, 0.16); color: #f0b429; }
+.badge-soft-info    { background: rgba(56, 152, 236, 0.16); color: #79b8ff; }
+.badge-soft-danger  { background: rgba(229, 83, 75, 0.16);  color: #ff8e88; }
+.badge-soft-primary { background: rgba(56, 152, 236, 0.16); color: #79b8ff; }
 
 .btn-icon-soft {
-    background: rgba(54, 185, 204, 0.1);
-    color: #36b9cc;
-    border: none;
-    width: 35px;
-    height: 35px;
-    border-radius: 8px;
-    transition: all 0.3s;
-}
-.btn-icon-soft:hover {
-    background: #36b9cc;
-    color: white;
-    transform: scale(1.05);
+    background: var(--ds-surface-alt);
+    border: 1px solid var(--ds-border);
+    color: #79b8ff;
+    width: 30px;
+    height: 30px;
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
 }
 
-/* --- RESPONSIVE LIST ITEM (PENGGANTI TABEL) --- */
-.transaction-item {
-    background-color: #2b2b40; /* Sedikit lebih terang dari background modal */
-    border: 1px solid #383854;
-    border-radius: 10px;
-    transition: all 0.2s ease-in-out;
+.btn-icon-soft:hover {
+    background: var(--ds-surface-hover);
+    color: #ffffff;
+}
+
+.transaction-item,
+.transaction-card {
+    background: var(--ds-surface-alt);
+    border: 1px solid var(--ds-border);
+    border-radius: 4px;
+    margin-bottom: 10px;
 }
 
 .transaction-item:hover {
-    background-color: #323248; /* Efek hover */
-    border-color: #4a4a6a;
-    transform: translateY(-2px); /* Efek naik sedikit */
+    background: var(--ds-surface-hover);
 }
 
-/* Styling Text agar Rapi */
-.text-label-small {
-    font-size: 10px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    color: #6c7293;
-    margin-bottom: 2px;
-}
-
-.member-name-lg {
-    font-size: 14px;
-    font-weight: 700;
-    color: #fff;
-}
-
-.pb-main-text {
-    font-family: 'Consolas', monospace;
-    font-size: 14px;
-    color: #00d2ff; /* Warna Cyan cerah untuk No PB */
-}
-
-/* Styling Kartu Transaksi Responsif */
-.transaction-card {
-    background-color: #2b2b40;
-    border: 1px solid #383854;
-    border-radius: 12px;
-    margin-bottom: 15px;
-    box-shadow: 0 4px 6px rgba(0,0,0,0.2);
-    transition: transform 0.2s;
-}
-
-.transaction-card:active {
-    transform: scale(0.98); /* Efek tekan saat di klik di HP */
-}
-
-/* Typography Khusus */
+.text-label-small,
 .card-label {
-    font-size: 10px;
-    color: #6c757d;
-    text-transform: uppercase;
-    font-weight: 600;
+    font-size: 0.7rem;
+    color: var(--ds-text-muted);
+    font-weight: 500;
     margin-bottom: 2px;
 }
 
 .card-value-main {
-    color: #fff;
-    font-weight: 700;
-    font-size: 14px;
-    line-height: 1.2;
+    color: var(--ds-text);
+    font-weight: 600;
+    font-size: 0.84rem;
+    line-height: 1.25;
 }
 
-.card-value-sub {
-    color: #00d2ff; /* Warna Cyan neon */
-    font-family: 'Consolas', monospace;
-    font-size: 13px;
-    margin-top: 2px;
-    word-break: break-all; /* Agar nomor PB panjang turun ke bawah di HP, bukan melebar */
+/* Modal nested table dark polish */
+#modalBodyContent .table-sm th,
+#modalBodyContentPlu .table-sm th,
+#modalBodyContentAdt .table-sm th {
+    background: var(--ds-surface-alt);
+    color: var(--ds-text-muted);
+    border-color: var(--ds-border);
+}
+
+/* Subtle dark scrollbars */
+.ds-app .table-responsive,
+.ds-modal-content .table-responsive,
+.ds-modal-content .modal-body {
+    scrollbar-width: thin;
+    scrollbar-color: #48515c var(--ds-surface-alt);
+}
+
+.ds-app .table-responsive::-webkit-scrollbar,
+.ds-modal-content .table-responsive::-webkit-scrollbar,
+.ds-modal-content .modal-body::-webkit-scrollbar {
+    height: 7px;
+    width: 7px;
+}
+
+.ds-app .table-responsive::-webkit-scrollbar-track,
+.ds-modal-content .table-responsive::-webkit-scrollbar-track,
+.ds-modal-content .modal-body::-webkit-scrollbar-track {
+    background: var(--ds-surface-alt);
+}
+
+.ds-app .table-responsive::-webkit-scrollbar-thumb,
+.ds-modal-content .table-responsive::-webkit-scrollbar-thumb,
+.ds-modal-content .modal-body::-webkit-scrollbar-thumb {
+    background: #48515c;
+    border-radius: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ds-app *,
+    .ds-modal-content * {
+        transition: none !important;
+        animation: none !important;
+    }
 }

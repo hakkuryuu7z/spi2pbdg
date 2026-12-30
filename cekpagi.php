@@ -92,10 +92,11 @@ if (!in_array($visitor_ip, $allowed_ips)) {
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css">
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap4.min.css">
-    <link rel="stylesheet" href="opredp/style.css">
+    <link rel="stylesheet" href="opredp/style.css?v=<?= @filemtime(__DIR__ . '/opredp/style.css') ?: time() ?>">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.min.css">
 
 
+<?php include("includes/orbital_head.php"); ?>
 </head>
 
 <body class="hacker-theme bg-dark hold-transition dark-mode sidebar-mini layout-fixed layout-navbar-fixed layout-footer-fixed">

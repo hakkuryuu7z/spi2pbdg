@@ -1,6 +1,7 @@
 .filter-panel {
-    background-color: #2b2f33;
-    border: 1px solid #444;
+    background-color: var(--orb-surface, #1A1A1A);
+    border: 1px solid var(--orb-border, rgba(203, 225, 204, 0.14));
+    border-radius: 8px;
 }
 
 #tabelEstimasiPenjualan {
@@ -9,15 +10,16 @@
 }
 
 #tabelEstimasiPenjualan thead th {
-    background-color: #23272b;
+    background-color: rgba(10, 12, 24, 0.44);
     white-space: nowrap;
-    border-color: #454d55;
-    font-size: 0.78rem;
+    border-color: rgba(203, 225, 204, 0.14);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.74rem;
 }
 
 #tabelEstimasiPenjualan tbody td {
     vertical-align: middle;
-    border-color: #3f474e;
+    border-color: rgba(203, 225, 204, 0.08);
     white-space: nowrap;
 }
 
@@ -28,49 +30,52 @@
 }
 
 .col-stock-ctn-head {
-    background-color: #665800 !important;
-    color: #fff3cd !important;
+    background-color: rgba(245, 185, 113, 0.18) !important;
+    color: #F5B971 !important;
 }
 
 .col-stock-ctn {
-    background-color: rgba(255, 193, 7, 0.14) !important;
-    color: #ffd54f;
+    background-color: rgba(245, 185, 113, 0.09) !important;
+    color: #F5B971;
     font-weight: 700;
 }
 
 .col-sim-head {
-    background-color: #0b4f6c !important;
-    color: #e3f2fd !important;
+    background-color: rgba(255, 122, 89, 0.18) !important;
+    color: #FF896B !important;
 }
 
 .input-simulasi-qty {
     width: 92px;
     text-align: right;
-    background-color: #1c1e22;
-    color: #4fc3f7;
-    border: 1px solid #3c8dbc;
-    font-weight: 700;
+    background-color: #121212;
+    color: #FF896B;
+    border: 1px solid rgba(255, 122, 89, 0.4);
+    border-radius: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
 }
 
 .input-simulasi-qty:focus {
-    background-color: #121417;
-    color: #81d4fa;
-    border-color: #00c0ef;
-    box-shadow: 0 0 0 0.15rem rgba(0, 192, 239, 0.25);
+    background-color: #121212;
+    color: #FFFFFF;
+    border-color: #FF7A59;
+    box-shadow: 0 0 0 3px rgba(255, 122, 89, 0.18);
 }
 
 .margin-pos {
-    color: #28d094;
+    color: #6EE7B7;
 }
 
 .margin-neg {
-    color: #ff6b6b;
+    color: #F25F5C;
 }
 
 .sub-val {
     display: block;
+    font-family: 'JetBrains Mono', monospace;
     font-size: 0.72rem;
-    color: #adb5bd;
+    color: #A1A1AA;
     font-weight: 400;
 }

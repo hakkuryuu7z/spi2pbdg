@@ -179,11 +179,11 @@ $(document).ready(function() {
     
     // --- A. SALES SIMPLE (ATAS) ---
     const areaChartOptions = {
-        series: [], colors: ['#00b894', '#f0932b'],
+        series: [], colors: ['#FF7A59', '#CBE1CC'],
         chart: { type: 'area', height: 380, toolbar: { show: false }, background: 'transparent', animations: { enabled: true } },
-        theme: { mode: 'dark' }, stroke: { curve: 'smooth', width: [3, 4] }, markers: { size: 5 }, xaxis: { categories: [] },
-        yaxis: [{ min: 0, title: { text: "Sales", style: { color: '#00b894' } }, labels: { formatter: val => formatRingkas(val).replace("Rp ", "") } }, { min: 0, opposite: true, title: { text: "Margin", style: { color: '#f0932b' } } }],
-        fill: { type: 'gradient', gradient: { shade: 'dark', type: "vertical", opacityFrom: 0.6, opacityTo: 0.1 } }, grid: { borderColor: 'rgba(255, 255, 255, 0.1)' }, legend: { position: 'bottom' }, dataLabels: { enabled: false },
+        theme: { mode: 'dark' }, stroke: { curve: 'smooth', width: [3, 3] }, markers: { size: 4 }, xaxis: { categories: [] },
+        yaxis: [{ min: 0, title: { text: "Sales", style: { color: '#FF7A59' } }, labels: { formatter: val => formatRingkas(val).replace("Rp ", "") } }, { min: 0, opposite: true, title: { text: "Margin", style: { color: '#CBE1CC' } } }],
+        fill: { type: 'gradient', gradient: { shade: 'dark', type: "vertical", opacityFrom: 0.45, opacityTo: 0.04 } }, grid: { borderColor: 'rgba(203, 225, 204, 0.09)' }, legend: { position: 'bottom' }, dataLabels: { enabled: false },
         tooltip: { theme: 'dark', y: { formatter: function (val) { return formatDetail(val); } } }
     };
     
@@ -191,7 +191,7 @@ $(document).ready(function() {
     const memberDonutOptions = {
         series: [],
         labels: ['Register', 'Member Aktif', 'Non Transaksi', 'Member Belanja'],
-        colors: ['#4e89f5', '#00c1a9', '#f76d6d', '#FEB019'],
+        colors: ['#7FB3D5', '#6EE7B7', '#F25F5C', '#FF7A59'],
         chart: { type: 'donut', height: 380, background: 'transparent' },
         plotOptions: {
             pie: {
@@ -216,21 +216,21 @@ $(document).ready(function() {
         tooltip: { theme: 'dark', y: { formatter: function(val) { return val + " Member"; } } }
     };
 
-    const distanceDonutOptions = { series: [], labels: [], colors: ['#4e89f5', '#00c1a9', '#f4bc42', '#f76d6d', '#8a79f7', '#0090d1'], chart: { type: 'donut', height: 380, background: 'transparent' }, theme: { mode: 'dark' }, legend: { position: 'bottom' }, plotOptions: { pie: { donut: { size: '65%', labels: { show: true, name: { show: true }, value: { show: true, color: '#fff' }, total: { show: true, showAlways: true, label: 'Total', color: '#fff', formatter: function (w) { return w.globals.seriesTotals.reduce((a, b) => { return a + b }, 0) } } } } } } };
+    const distanceDonutOptions = { series: [], labels: [], colors: ['#FF7A59', '#6EE7B7', '#F5B971', '#7FB3D5', '#CBE1CC', '#F25F5C'], chart: { type: 'donut', height: 380, background: 'transparent' }, theme: { mode: 'dark' }, legend: { position: 'bottom' }, plotOptions: { pie: { donut: { size: '65%', labels: { show: true, name: { show: true }, value: { show: true, color: '#fff' }, total: { show: true, showAlways: true, label: 'Total', color: '#fff', formatter: function (w) { return w.globals.seriesTotals.reduce((a, b) => { return a + b }, 0) } } } } } } };
     
-    const monthlyChartOptions = { series: [], colors: ['#00c1a9', '#f0932b'], chart: { height: 380, type: 'bar', background: 'transparent' }, theme: { mode: 'dark' }, plotOptions: { bar: { horizontal: false, columnWidth: '55%', borderRadius: 4 } }, dataLabels: { enabled: false }, stroke: { show: true, width: 2, colors: ['transparent'] }, xaxis: { categories: [] },
+    const monthlyChartOptions = { series: [], colors: ['#FF7A59', '#CBE1CC'], chart: { height: 380, type: 'bar', background: 'transparent' }, theme: { mode: 'dark' }, plotOptions: { bar: { horizontal: false, columnWidth: '55%', borderRadius: 4 } }, dataLabels: { enabled: false }, stroke: { show: true, width: 2, colors: ['transparent'] }, xaxis: { categories: [] },
     yaxis: [
-        { min: 0, seriesName: 'Sales', title: { text: 'Total Sales (Rp)', style: { color: '#00c1a9' } }, labels: { style: { colors: '#00c1a9' }, formatter: (val) => formatRingkas(val).replace("Rp ", "") } },
-        { min: 0, seriesName: 'Margin', opposite: true, title: { text: 'Total Margin (Rp)', style: { color: '#f0932b' } }, labels: { style: { colors: '#f0932b' }, formatter: (val) => formatRingkas(val).replace("Rp ", "") } }
+        { min: 0, seriesName: 'Sales', title: { text: 'Total Sales (Rp)', style: { color: '#FF7A59' } }, labels: { style: { colors: '#FF7A59' }, formatter: (val) => formatRingkas(val).replace("Rp ", "") } },
+        { min: 0, seriesName: 'Margin', opposite: true, title: { text: 'Total Margin (Rp)', style: { color: '#CBE1CC' } }, labels: { style: { colors: '#CBE1CC' }, formatter: (val) => formatRingkas(val).replace("Rp ", "") } }
     ],
-    grid: { borderColor: 'rgba(255,255,255,0.1)' }, legend: { position: 'bottom' }, tooltip: { shared: true, intersect: false, y: { formatter: function (val) { return formatDetail(val); } } } };
+    grid: { borderColor: 'rgba(203, 225, 204, 0.09)' }, legend: { position: 'bottom' }, tooltip: { shared: true, intersect: false, y: { formatter: function (val) { return formatDetail(val); } } } };
     
     // --- C. CHART TREND (BAWAH) ---
     const combinedTrendOptions = {
         series: [],
         chart: { type: 'area', height: 580, background: 'transparent', toolbar: { show: false }, zoom: { enabled: false }, parentHeightOffset: 0, redrawOnParentResize: true },
         theme: { mode: 'dark' },
-        colors: ['#2E93fA', '#FF9800', '#546E7A', '#FF4560', '#7E57C2', '#A5A5A5'],
+        colors: ['#FF7A59', '#6EE7B7', '#52525B', '#F5B971', '#7FB3D5', '#71717A'],
         stroke: { curve: 'monotoneCubic', width: 3, dashArray: [0, 0, 5, 0, 0, 5] },
         fill: { type: 'gradient', gradient: { shadeIntensity: 1, opacityFrom: 0.5, opacityTo: 0.05, stops: [0, 90, 100] } },
         markers: { size: 4, strokeWidth: 2, hover: { size: 6 } },
@@ -283,7 +283,7 @@ $(document).ready(function() {
     };
     
     // --- D. CHART PB (PB per MR) ---
-    const pbChartOptions = { series: [], chart: { type: 'bar', height: 350, background: 'transparent', toolbar: { show: false } }, colors: ['#00ffbf', '#ffc107'], plotOptions: { bar: { horizontal: false, columnWidth: '60%', borderRadius: 2 } }, dataLabels: { enabled: false }, xaxis: { categories: [], labels: { style: { colors: '#E0E0E0' } } }, yaxis: { min: 0 }, grid: { borderColor: 'rgba(255, 255, 255, 0.1)' }, theme: { mode: 'dark' }, legend: { position: 'top', labels: { colors: '#E0E0E0' } },
+    const pbChartOptions = { series: [], chart: { type: 'bar', height: 350, background: 'transparent', toolbar: { show: false } }, colors: ['#FF7A59', '#CBE1CC'], plotOptions: { bar: { horizontal: false, columnWidth: '60%', borderRadius: 3 } }, dataLabels: { enabled: false }, xaxis: { categories: [], labels: { style: { colors: '#A1A1AA' } } }, yaxis: { min: 0 }, grid: { borderColor: 'rgba(203, 225, 204, 0.09)' }, theme: { mode: 'dark' }, legend: { position: 'top', labels: { colors: '#E4E4E7' } },
         tooltip: { shared: true, intersect: false, theme: 'dark', y: { formatter: function (val) { return val + " Dokumen"; } } }
     };
 
@@ -294,7 +294,7 @@ $(document).ready(function() {
             animations: { enabled: true, easing: 'easeinout', speed: 800 },
             events: { dataPointSelection: function(event, chartContext, config) { let selectedIndex = config.dataPointIndex; let salesmanName = config.w.config.xaxis.categories[selectedIndex]; if(salesmanName) window.showDetailPbSalesman(salesmanName); } }
         },
-        colors: ['#00E396', '#008FFB', '#FEB019', '#FF4560', '#775DD0', '#3F51B5', '#546E7A', '#D4526E'],
+        colors: ['#FF7A59', '#6EE7B7', '#F5B971', '#7FB3D5', '#CBE1CC', '#F25F5C', '#A1A1AA', '#FF896B'],
         plotOptions: { bar: { horizontal: false, columnWidth: '50%', borderRadius: 4, distributed: true } },
         dataLabels: { enabled: true, style: { fontSize: '18px', fontWeight: '900', colors: ["#fff"] }, dropShadow: { enabled: true, top: 1, left: 1, blur: 2, opacity: 0.7 } },
         xaxis: { categories: [], labels: { style: { colors: '#E0E0E0', fontSize: '12px', fontWeight: 'bold' }, rotate: -45 }, axisBorder: { show: false }, axisTicks: { show: false } },
@@ -344,8 +344,8 @@ $('.btn-kec-limit').click(function() {
                 }
             }
         },
-        // [UPDATE] Warna: Hijau (Now), Abu-abu (Prev)
-        colors: ['#00E396', '#546E7A'],
+        // [UPDATE] Warna Orbital: Coral (Now), Zinc (Prev)
+        colors: ['#FF7A59', '#52525B'],
         plotOptions: {
             bar: {
                 horizontal: false, columnWidth: '65%', borderRadius: 4, 
@@ -1065,55 +1065,55 @@ $('.btn-kec-limit').click(function() {
                     let summaryHTML = `
                         <div class="row w-100 mx-0 mt-2 mb-4">
                             <div class="col-md-3 px-1 mb-2">
-                                <div class="p-3 rounded d-flex flex-column justify-content-center h-100" style="background: linear-gradient(135deg, rgba(0, 227, 150, 0.1) 0%, rgba(0,0,0,0) 100%); border-left: 4px solid #00E396;">
-                                    <span class="text-muted text-uppercase font-weight-bold" style="font-size: 10px; letter-spacing: 1px;">TOTAL SALES MR</span>
+                                <div class="orb-stat-block orb-stat-block--coral d-flex flex-column justify-content-center h-100">
+                                    <span class="orb-stat-block-label mb-0">Total Sales MR</span>
                                     <div class="d-flex align-items-baseline mt-1">
-                                        <h3 class="mb-0 font-weight-bold text-white" style="font-size: 1.6rem;">${formatRingkas(res.summary.total_mr_now).replace("Rp ", "")}</h3>
-                                        <span class="ml-1 text-success" style="font-size: 0.8rem;">Jt</span>
+                                        <h3 class="mb-0 font-weight-bold text-white" style="font-size: 1.55rem;">${formatRingkas(res.summary.total_mr_now).replace("Rp ", "")}</h3>
+                                        <span class="ml-1 text-primary orb-mono" style="font-size: 0.78rem;">Jt</span>
                                     </div>
-                                    <div class="d-flex align-items-center mt-2 pt-2 border-top border-secondary" style="border-color: rgba(255,255,255,0.1) !important;">
-                                        <i class="fas fa-wallet text-secondary mr-1" style="font-size: 0.8rem;"></i>
-                                        <span class="text-white font-weight-bold" style="font-size: 0.9rem;">${formatRingkas(res.summary.total_margin_mr)}</span>
-                                        <small class="text-secondary ml-1" style="font-size: 9px;">(Margin)</small>
+                                    <div class="d-flex align-items-center mt-2 pt-2" style="border-top: 1px solid rgba(203,225,204,0.1);">
+                                        <i class="fas fa-wallet text-muted mr-1" style="font-size: 0.75rem;"></i>
+                                        <span class="text-white font-weight-bold orb-mono" style="font-size: 0.85rem;">${formatRingkas(res.summary.total_margin_mr)}</span>
+                                        <small class="text-muted ml-1" style="font-size: 10px;">Margin</small>
                                     </div>
                                 </div>
                             </div>
 
                             <div class="col-md-3 px-1 mb-2">
-                                <div class="p-3 rounded d-flex flex-column justify-content-center h-100" style="background: linear-gradient(135deg, rgba(0, 143, 251, 0.1) 0%, rgba(0,0,0,0) 100%); border-left: 4px solid #008FFB;">
-                                    <span class="text-muted text-uppercase font-weight-bold" style="font-size: 10px; letter-spacing: 1px;">TOTAL SALES (+HJK)</span>
+                                <div class="orb-stat-block orb-stat-block--info d-flex flex-column justify-content-center h-100">
+                                    <span class="orb-stat-block-label mb-0">Total Sales (+HJK)</span>
                                     <div class="d-flex align-items-baseline mt-1">
-                                        <h3 class="mb-0 font-weight-bold text-white" style="font-size: 1.6rem;">${formatRingkas(res.summary.total_now).replace("Rp ", "")}</h3>
-                                        <span class="ml-1 text-info" style="font-size: 0.8rem;">Jt</span>
+                                        <h3 class="mb-0 font-weight-bold text-white" style="font-size: 1.55rem;">${formatRingkas(res.summary.total_now).replace("Rp ", "")}</h3>
+                                        <span class="ml-1 text-info orb-mono" style="font-size: 0.78rem;">Jt</span>
                                     </div>
-                                    <div class="d-flex align-items-center mt-2 pt-2 border-top border-secondary" style="border-color: rgba(255,255,255,0.1) !important;">
-                                        <i class="fas fa-wallet text-secondary mr-1" style="font-size: 0.8rem;"></i>
-                                        <span class="text-white font-weight-bold" style="font-size: 0.9rem;">${formatRingkas(res.summary.total_margin_all)}</span>
-                                        <small class="text-secondary ml-1" style="font-size: 9px;">(Margin)</small>
+                                    <div class="d-flex align-items-center mt-2 pt-2" style="border-top: 1px solid rgba(203,225,204,0.1);">
+                                        <i class="fas fa-wallet text-muted mr-1" style="font-size: 0.75rem;"></i>
+                                        <span class="text-white font-weight-bold orb-mono" style="font-size: 0.85rem;">${formatRingkas(res.summary.total_margin_all)}</span>
+                                        <small class="text-muted ml-1" style="font-size: 10px;">Margin</small>
                                     </div>
                                 </div>
                             </div>
 
                             <div class="col-md-3 px-1 mb-2">
-                                <div class="p-3 rounded d-flex flex-column justify-content-center h-100" style="background: linear-gradient(135deg, rgba(254, 176, 25, 0.1) 0%, rgba(0,0,0,0) 100%); border-left: 4px solid #FEB019;">
-                                    <span class="text-muted text-uppercase font-weight-bold" style="font-size: 10px; letter-spacing: 1px;">STRUK MR</span>
+                                <div class="orb-stat-block orb-stat-block--amber d-flex flex-column justify-content-center h-100">
+                                    <span class="orb-stat-block-label mb-0">Struk MR</span>
                                     <div class="d-flex align-items-center mt-1">
-                                        <h3 class="mb-0 font-weight-bold text-white" style="font-size: 1.8rem;">${res.summary.total_struk_mr}</h3>
-                                        <i class="fas fa-receipt ml-auto text-warning" style="opacity: 0.5; font-size: 1.5rem;"></i>
+                                        <h3 class="mb-0 font-weight-bold text-white" style="font-size: 1.7rem;">${res.summary.total_struk_mr}</h3>
+                                        <i class="fas fa-receipt ml-auto text-warning" style="opacity: 0.55; font-size: 1.35rem;"></i>
                                     </div>
-                                    <small class="text-secondary mt-1" style="font-size: 11px;">Transaksi Salesman</small>
+                                    <small class="text-muted mt-1" style="font-size: 11px;">Transaksi Salesman</small>
                                 </div>
                             </div>
 
                             <div class="col-md-3 px-1 mb-2">
-                                <div class="p-3 rounded d-flex flex-column justify-content-center h-100" style="background: #2b2f33; border: 1px solid #444;">
+                                <div class="orb-stat-block orb-stat-block--sage d-flex flex-column justify-content-center h-100">
                                     <div class="d-flex justify-content-between align-items-center mb-2">
-                                        <span class="text-muted text-uppercase font-weight-bold" style="font-size: 10px;">STRUK TOTAL</span>
-                                        <span class="text-white font-weight-bold" style="font-size: 1.2rem;">${res.summary.total_struk_all}</span>
+                                        <span class="orb-stat-block-label mb-0">Struk Total</span>
+                                        <span class="text-white font-weight-bold orb-mono" style="font-size: 1.15rem;">${res.summary.total_struk_all}</span>
                                     </div>
                                     <div class="btn-group w-100 mt-auto">
-                                        <button id="btn-sales-mr-month" class="btn btn-xs btn-outline-secondary ${salesMrMode==='monthly'?'active':''}" style="font-size: 10px;">Bulan Ini</button>
-                                        <button id="btn-sales-mr-today" class="btn btn-xs btn-outline-secondary ${salesMrMode==='daily'?'active':''}" style="font-size: 10px;">Hari Ini</button>
+                                        <button id="btn-sales-mr-month" class="btn btn-xs btn-outline-secondary ${salesMrMode==='monthly'?'active':''}" style="font-size: 10.5px;">Bulan Ini</button>
+                                        <button id="btn-sales-mr-today" class="btn btn-xs btn-outline-secondary ${salesMrMode==='daily'?'active':''}" style="font-size: 10.5px;">Hari Ini</button>
                                     </div>
                                 </div>
                             </div>
@@ -1179,9 +1179,9 @@ function updateSalesMrChartData() {
                 window.currentMarginData = res.margin_data || [];
                 window.prevMarginData = res.margin_prev_data || [];
 
-                // Label & Warna Dinamis
+                // Label & Warna Dinamis (Orbital Palette)
                 let labelLalu = (salesMrMode === 'monthly') ? 'Bulan Lalu' : 'Hari Lalu';
-                let colors = (salesMrMode === 'monthly') ? ['#00E396', '#008FFB'] : ['#FEB019', '#775DD0'];
+                let colors = (salesMrMode === 'monthly') ? ['#FF7A59', '#7FB3D5'] : ['#F5B971', '#A1A1AA'];
 
                 // Format tanggal untuk tampilan tooltip (DD/MM/YYYY)
                 const fmtDate = (d) => d.split('-').reverse().join('/');
@@ -1199,40 +1199,40 @@ function updateSalesMrChartData() {
                                 let salesman = w.globals.labels[dataPointIndex];
                                 
                                 let mgDiff = 0; if(marginPrev > 0) mgDiff = ((marginNow - marginPrev) / marginPrev) * 100;
-                                let mgColor = mgDiff >= 0 ? '#00E396' : '#FF4560';
+                                let mgClass = mgDiff >= 0 ? 'text-success' : 'text-danger';
                                 let mgIcon = mgDiff >= 0 ? '▲' : '▼';
 
                                 return `
-                                    <div class="p-3" style="background: #1e2226; border: 2px solid #444; font-size: 14px; min-width: 250px; border-radius: 8px;">
-                                        <div class="mb-2 font-weight-bold text-white border-bottom pb-2" style="font-size: 16px;">
-                                            <i class="fas fa-user-tie mr-2 text-warning"></i>${salesman}
+                                    <div class="orb-chart-tooltip">
+                                        <div class="orb-chart-tooltip-head">
+                                            <i class="fas fa-user-tie mr-2 text-primary"></i>${salesman}
                                         </div>
                                         
-                                        <div class="mb-3 p-2 rounded" style="background: rgba(255,255,255,0.05); font-size: 11px; border: 1px dashed #555;">
-                                            <div class="text-white">📅 Periode: <span class="text-success">${fmtDate(s)} - ${fmtDate(e)}</span></div>
-                                            <div class="text-secondary">🔄 Banding: <span class="text-info">${labelLalu}</span></div>
+                                        <div class="orb-chart-tooltip-meta">
+                                            <div>Periode: <span class="text-success font-weight-bold">${fmtDate(s)} - ${fmtDate(e)}</span></div>
+                                            <div>Banding: <span class="text-info font-weight-bold">${labelLalu}</span></div>
                                         </div>
 
                                         <div class="d-flex justify-content-between mb-1">
-                                            <span style="color:${colors[0]}">● Sales Ini:</span>
-                                            <span class="text-white font-weight-bold">${formatRupiahAsli(salesNow)}</span>
+                                            <span style="color:${colors[0]}">● Sales Ini</span>
+                                            <span class="font-weight-bold orb-mono" style="color: var(--orb-text);">${formatRupiahAsli(salesNow)}</span>
                                         </div>
-                                        <div class="d-flex justify-content-between mb-3">
-                                            <span style="color:${colors[1]}">● ${labelLalu}:</span>
-                                            <span class="text-muted">${formatRupiahAsli(salesPrev)}</span>
+                                        <div class="d-flex justify-content-between mb-2">
+                                            <span style="color:${colors[1]}">● ${labelLalu}</span>
+                                            <span class="text-muted orb-mono">${formatRupiahAsli(salesPrev)}</span>
                                         </div>
                                         
-                                        <div class="border-top pt-2 mt-2" style="border-color: #444 !important;"></div>
+                                        <div class="orb-chart-tooltip-div"></div>
                                         
                                         <div class="d-flex justify-content-between mb-1">
-                                            <span class="text-warning">Margin Ini:</span>
-                                            <span class="text-white font-weight-bold">${formatRupiahAsli(marginNow)}</span>
+                                            <span class="text-warning">Margin Ini</span>
+                                            <span class="font-weight-bold orb-mono" style="color: var(--orb-text);">${formatRupiahAsli(marginNow)}</span>
                                         </div>
                                         <div class="d-flex justify-content-between align-items-center">
-                                            <span class="text-secondary">Margin Lalu:</span>
+                                            <span class="text-muted">Margin Lalu</span>
                                             <div class="text-right">
-                                                <div class="text-muted" style="font-size:12px;">${formatRupiahAsli(marginPrev)}</div>
-                                                <div style="color:${mgColor}; font-weight:bold;">${mgIcon} ${Math.abs(mgDiff).toFixed(1)}%</div>
+                                                <div class="text-muted orb-mono" style="font-size:11.5px;">${formatRupiahAsli(marginPrev)}</div>
+                                                <div class="${mgClass} font-weight-bold orb-mono" style="font-size:12px;">${mgIcon} ${Math.abs(mgDiff).toFixed(1)}%</div>
                                             </div>
                                         </div>
                                     </div>`;
@@ -1243,36 +1243,36 @@ function updateSalesMrChartData() {
                 }
 
                 // --- 3. Render Summary HTML ---
-                const getGrowth = (n, p) => { n=parseFloat(n||0); p=parseFloat(p||0); if(p===0) return n>0?'New':'-'; let d=((n-p)/p)*100; let c=d>=0?'text-success':'text-danger'; return `<span class="${c}" style="font-size:14px; font-weight:900;"><i class="fas fa-arrow-${d>=0?'up':'down'}"></i> ${Math.abs(d).toFixed(1)}%</span>`; };
+                const getGrowth = (n, p) => { n=parseFloat(n||0); p=parseFloat(p||0); if(p===0) return n>0?'New':'-'; let d=((n-p)/p)*100; let c=d>=0?'text-success':'text-danger'; return `<span class="${c} orb-mono" style="font-size:12.5px; font-weight:700;"><i class="fas fa-arrow-${d>=0?'up':'down'}"></i> ${Math.abs(d).toFixed(1)}%</span>`; };
 
                 let summaryHTML = `
     <div class="row w-100 mx-0 mt-2 mb-4">
         <div class="col-md-3 px-1 mb-2">
-            <div class="p-3 rounded h-100" style="background: linear-gradient(135deg, rgba(0, 227, 150, 0.1) 0%, rgba(0,0,0,0) 100%); border-left: 4px solid #00E396;">
-                <div class="d-flex justify-content-between"><span>SALES MR</span> ${getGrowth(res.summary.total_mr_now, res.summary.total_mr_prev)}</div>
-                <h3 class="mb-0 font-weight-bold" style="font-size: 1.4rem;">${formatRupiahAsli(res.summary.total_mr_now)}</h3>
-                <div class="mt-2 border-top border-secondary pt-2 d-flex justify-content-between"><span>Lalu:</span> <b>${formatRupiahAsli(res.summary.total_mr_prev)}</b></div>
+            <div class="orb-stat-block orb-stat-block--coral h-100">
+                <div class="d-flex justify-content-between align-items-center"><span class="orb-stat-block-label mb-0">Sales MR</span> ${getGrowth(res.summary.total_mr_now, res.summary.total_mr_prev)}</div>
+                <h3 class="mb-0 mt-1 font-weight-bold" style="font-size: 1.35rem; color: var(--orb-text);">${formatRupiahAsli(res.summary.total_mr_now)}</h3>
+                <div class="mt-2 pt-2 d-flex justify-content-between small" style="border-top: 1px solid var(--orb-border-subtle); gap: 8px;"><span class="text-muted">Lalu:</span> <b class="orb-mono" style="color: var(--orb-text-body);">${formatRupiahAsli(res.summary.total_mr_prev)}</b></div>
             </div>
         </div>
         <div class="col-md-3 px-1 mb-2">
-            <div class="p-3 rounded h-100" style="background: linear-gradient(135deg, rgba(255, 69, 96, 0.1) 0%, rgba(0,0,0,0) 100%); border-left: 4px solid #FF4560;">
-                <div class="d-flex justify-content-between"><span>MARGIN MR</span> ${getGrowth(res.summary.total_margin_mr_now, res.summary.total_margin_mr_prev)}</div>
-                <h3 class="mb-0 font-weight-bold" style="font-size: 1.4rem;">${formatRupiahAsli(res.summary.total_margin_mr_now)}</h3>
-                <div class="mt-2 border-top border-secondary pt-2 d-flex justify-content-between"><span>Lalu:</span> <b>${formatRupiahAsli(res.summary.total_margin_mr_prev)}</b></div>
+            <div class="orb-stat-block orb-stat-block--sage h-100">
+                <div class="d-flex justify-content-between align-items-center"><span class="orb-stat-block-label mb-0">Margin MR</span> ${getGrowth(res.summary.total_margin_mr_now, res.summary.total_margin_mr_prev)}</div>
+                <h3 class="mb-0 mt-1 font-weight-bold" style="font-size: 1.35rem; color: var(--orb-text);">${formatRupiahAsli(res.summary.total_margin_mr_now)}</h3>
+                <div class="mt-2 pt-2 d-flex justify-content-between small" style="border-top: 1px solid var(--orb-border-subtle); gap: 8px;"><span class="text-muted">Lalu:</span> <b class="orb-mono" style="color: var(--orb-text-body);">${formatRupiahAsli(res.summary.total_margin_mr_prev)}</b></div>
             </div>
         </div>
         <div class="col-md-3 px-1 mb-2">
-            <div class="p-3 rounded h-100" style="background: linear-gradient(135deg, rgba(0, 143, 251, 0.1) 0%, rgba(0,0,0,0) 100%); border-left: 4px solid #008FFB;">
-                <div class="d-flex justify-content-between"><span>TOTAL SALES (+HJK)</span> ${getGrowth(res.summary.total_now, res.summary.total_prev)}</div>
-                <h3 class="mb-0 font-weight-bold" style="font-size: 1.4rem;">${formatRupiahAsli(res.summary.total_now)}</h3>
-                <div class="mt-2 border-top border-secondary pt-2 d-flex justify-content-between"><span>Lalu:</span> <b>${formatRupiahAsli(res.summary.total_prev)}</b></div>
+            <div class="orb-stat-block orb-stat-block--info h-100">
+                <div class="d-flex justify-content-between align-items-center"><span class="orb-stat-block-label mb-0">Total Sales (+HJK)</span> ${getGrowth(res.summary.total_now, res.summary.total_prev)}</div>
+                <h3 class="mb-0 mt-1 font-weight-bold" style="font-size: 1.35rem; color: var(--orb-text);">${formatRupiahAsli(res.summary.total_now)}</h3>
+                <div class="mt-2 pt-2 d-flex justify-content-between small" style="border-top: 1px solid var(--orb-border-subtle); gap: 8px;"><span class="text-muted">Lalu:</span> <b class="orb-mono" style="color: var(--orb-text-body);">${formatRupiahAsli(res.summary.total_prev)}</b></div>
             </div>
         </div>
         <div class="col-md-3 px-1 mb-2">
-            <div class="p-3 rounded h-100" style="background: #2b2f33; border: 1px solid #444;">
-                <div class="d-flex justify-content-between"><span>STRUK MR</span> ${getGrowth(res.summary.total_struk_mr, res.summary.total_struk_mr_prev)}</div>
-                <h3 class="mb-0 font-weight-bold" style="font-size: 1.8rem;">${parseInt(res.summary.total_struk_mr).toLocaleString('id-ID')}</h3>
-                <div class="mt-2 pt-2 border-top border-secondary d-flex justify-content-between"><span>Lalu:</span> <b>${parseInt(res.summary.total_struk_mr_prev).toLocaleString('id-ID')} Struk</b></div>
+            <div class="orb-stat-block orb-stat-block--amber h-100">
+                <div class="d-flex justify-content-between align-items-center"><span class="orb-stat-block-label mb-0">Struk MR</span> ${getGrowth(res.summary.total_struk_mr, res.summary.total_struk_mr_prev)}</div>
+                <h3 class="mb-0 mt-1 font-weight-bold" style="font-size: 1.55rem; color: var(--orb-text);">${parseInt(res.summary.total_struk_mr).toLocaleString('id-ID')}</h3>
+                <div class="mt-2 pt-2 d-flex justify-content-between small" style="border-top: 1px solid var(--orb-border-subtle); gap: 8px;"><span class="text-muted">Lalu:</span> <b class="orb-mono" style="color: var(--orb-text-body);">${parseInt(res.summary.total_struk_mr_prev).toLocaleString('id-ID')} Struk</b></div>
                 
                 <div class="btn-group w-100 mt-2">
                     <button id="btn-action-monthly" class="btn btn-xs btn-outline-success ${salesMrMode==='monthly'?'active':''}">Bulanan</button>
@@ -1384,33 +1384,33 @@ function updateSalesMrChartData() {
 
                     let html = `
                         <div class="col-md-4 px-1 mb-2">
-                            <div class="p-3 rounded h-100" style="background: linear-gradient(135deg, rgba(255, 69, 96, 0.1) 0%, rgba(0,0,0,0) 100%); border-left: 4px solid #FF4560;">
-                                <span class="text-muted text-uppercase font-weight-bold" style="font-size: 10px;">TOTAL ONGKIR</span>
-                                <h3 class="mb-0 font-weight-bold text-white mt-1">${formatRingkas(sum.total_ongkir).replace("Rp ", "")}</h3>
-                                <div class="mt-2 pt-2 border-top border-secondary text-white" style="font-size: 12px; border-color: rgba(255,255,255,0.1)!important;">
-                                    Detail: <b>${formatDetail(sum.total_ongkir)}</b>
+                            <div class="orb-stat-block orb-stat-block--danger h-100">
+                                <span class="orb-stat-block-label mb-0">Total Ongkir</span>
+                                <h3 class="mb-0 font-weight-bold mt-1" style="color: var(--orb-text);">${formatRingkas(sum.total_ongkir).replace("Rp ", "")}</h3>
+                                <div class="mt-2 pt-2 small" style="border-top: 1px solid var(--orb-border-subtle); color: var(--orb-text-body);">
+                                    Detail: <b class="orb-mono">${formatDetail(sum.total_ongkir)}</b>
                                 </div>
                             </div>
                         </div>
 
                         <div class="col-md-4 px-1 mb-2">
-                            <div class="p-3 rounded h-100" style="background: linear-gradient(135deg, rgba(0, 143, 251, 0.1) 0%, rgba(0,0,0,0) 100%); border-left: 4px solid #008FFB;">
-                                <span class="text-muted text-uppercase font-weight-bold" style="font-size: 10px;">TOTAL MARGIN</span>
-                                <h3 class="mb-0 font-weight-bold text-white mt-1">${formatRingkas(sum.total_margin).replace("Rp ", "")}</h3>
-                                <div class="mt-2 pt-2 border-top border-secondary text-white" style="font-size: 12px; border-color: rgba(255,255,255,0.1)!important;">
-                                    Detail: <b>${formatDetail(sum.total_margin)}</b>
+                            <div class="orb-stat-block orb-stat-block--info h-100">
+                                <span class="orb-stat-block-label mb-0">Total Margin</span>
+                                <h3 class="mb-0 font-weight-bold mt-1" style="color: var(--orb-text);">${formatRingkas(sum.total_margin).replace("Rp ", "")}</h3>
+                                <div class="mt-2 pt-2 small" style="border-top: 1px solid var(--orb-border-subtle); color: var(--orb-text-body);">
+                                    Detail: <b class="orb-mono">${formatDetail(sum.total_margin)}</b>
                                 </div>
                             </div>
                         </div>
 
                         <div class="col-md-4 px-1 mb-2">
-                            <div class="p-3 rounded h-100" style="background: #2b2f33; border: 1px solid #444;">
-                                <span class="text-muted text-uppercase font-weight-bold" style="font-size: 10px;">RATIO (ONGKIR / MARGIN)</span>
+                            <div class="orb-stat-block orb-stat-block--amber h-100">
+                                <span class="orb-stat-block-label mb-0">Ratio (Ongkir / Margin)</span>
                                 <div class="d-flex align-items-center mt-1">
                                     <h3 class="mb-0 font-weight-bold ${ratioColor}">${sum.total_ratio_persen}</h3>
-                                    <i class="fas fa-percent ml-auto text-secondary" style="opacity: 0.3; font-size: 1.5rem;"></i>
+                                    <i class="fas fa-percent ml-auto text-muted" style="opacity: 0.35; font-size: 1.4rem;"></i>
                                 </div>
-                                <div class="mt-2 text-secondary" style="font-size: 11px;">
+                                <div class="mt-2 text-muted" style="font-size: 11px;">
                                     Semakin kecil %, semakin efisien.
                                 </div>
                             </div>
@@ -1848,7 +1848,7 @@ function updateSalesMrChartData() {
                 distributed: true 
             }
         },
-        colors: ['#008FFB', '#00E396', '#FEB019', '#FF4560', '#775DD0', '#3F51B5', '#546E7A', '#D4526E'], 
+        colors: ['#FF7A59', '#6EE7B7', '#F5B971', '#7FB3D5', '#CBE1CC', '#FF896B', '#F25F5C', '#A1A1AA'], 
         dataLabels: {
             enabled: true,
             textAnchor: 'start',

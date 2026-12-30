@@ -161,26 +161,41 @@ function getHtmlLaporan($tipe, $labelMulai, $labelSelesai, $customData = null)
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="stylesheet" href="plugins/revealjs/dist/reveal.css">
     <link rel="stylesheet" href="plugins/revealjs/dist/theme/night.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
 
     <style>
         body {
-            background: linear-gradient(135deg, #0b131e 0%, #152a43 50%, #1b4b5a 100%) !important;
+            background-color: #171717 !important;
+            background-image:
+                radial-gradient(720px 340px at 88% 0%, rgba(255, 122, 89, 0.09), transparent 72%),
+                radial-gradient(rgba(203, 225, 204, 0.055) 1px, transparent 1px) !important;
+            background-size: 100% 100%, 24px 24px !important;
             overflow: hidden;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            color: #E4E4E7;
         }
 
         .reveal {
             background: transparent !important;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+        }
+
+        .reveal h1, .reveal h2, .reveal h3, .reveal h4 {
+            font-family: 'Inter', sans-serif !important;
+            letter-spacing: -0.025em;
+            color: #FFFFFF;
         }
 
         .wind-line {
             position: fixed;
-            height: 2px;
-            background: rgba(255, 255, 255, 0.25);
+            height: 1px;
+            background: rgba(203, 225, 204, 0.14);
             border-radius: 50%;
             z-index: 1;
             pointer-events: none;
-            animation: blow-wind 10s linear infinite;
+            animation: blow-wind 12s linear infinite;
         }
 
         @keyframes blow-wind {
@@ -333,8 +348,8 @@ function getHtmlLaporan($tipe, $labelMulai, $labelSelesai, $customData = null)
             top: 25px;
             right: 35px;
             z-index: 999;
-            height: 60px;
-            filter: drop-shadow(0 0 10px rgba(0, 210, 255, 0.4));
+            height: 54px;
+            filter: drop-shadow(0 0 12px rgba(255, 122, 89, 0.28));
             transition: transform 0.3s ease;
         }
 
@@ -343,8 +358,8 @@ function getHtmlLaporan($tipe, $labelMulai, $labelSelesai, $customData = null)
             top: 25px;
             left: 35px;
             z-index: 999;
-            height: 60px;
-            filter: drop-shadow(0 0 10px rgba(0, 210, 255, 0.4));
+            height: 54px;
+            filter: drop-shadow(0 0 12px rgba(255, 122, 89, 0.28));
             transition: transform 0.3s ease;
         }
 
@@ -356,7 +371,9 @@ function getHtmlLaporan($tipe, $labelMulai, $labelSelesai, $customData = null)
             height: 100%;
             padding: 20px 30px;
             overflow: hidden;
-            background: rgba(0, 0, 0, 0.3) !important;
+            background: rgba(26, 26, 26, 0.88) !important;
+            border: 1px solid rgba(203, 225, 204, 0.14);
+            border-radius: 8px;
             backdrop-filter: blur(8px);
             border-radius: 20px;
             border: 1px solid rgba(255, 255, 255, 0.05);

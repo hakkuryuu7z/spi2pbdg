@@ -1,17 +1,17 @@
-/* --- :ROOT (Palet Warna Modern Slate/Teal) --- */
+/* --- :ROOT (Orbital Operations Center Palette) --- */
 :root {
-    --bg-color: #18181b;       /* Latar belakang (Slate 900) */
-    --surface-color: #27272a;  /* Warna Panel (Slate 800) */
-    --primary-text: #f4f4f5;   /* Teks utama (Slate 100) */
-    --secondary-text: #a1a1aa; /* Teks sekunder (Slate 400) */
-    --border-color: #3f3f46;   /* Border (Slate 700) */
-    --accent-color: #2dd4bf;   /* Aksen (Teal 400) */
-    --accent-hover: #14b8a6;   /* Aksen hover (Teal 500) */
-    --row-hover: #3f3f46;     /* Hover baris tabel */
+    --bg-color: #171717;
+    --surface-color: #1A1A1A;
+    --primary-text: #FFFFFF;
+    --secondary-text: #A1A1AA;
+    --border-color: rgba(203, 225, 204, 0.14);
+    --accent-color: #FF7A59;
+    --accent-hover: #FF896B;
+    --row-hover: #262626;
     
-    --error-color: #f43f5e;    /* Merah */
-    --success-color: #4ade80;  /* Hijau */
-    --info-color: var(--accent-color); /* Info (pakai warna aksen) */
+    --error-color: #F25F5C;
+    --success-color: #6EE7B7;
+    --info-color: #CBE1CC;
 }
 
 html { box-sizing: border-box; }

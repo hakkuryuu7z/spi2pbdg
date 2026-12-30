@@ -2,10 +2,10 @@
    1. Card & Filter Styling
    ========================================= */
 .card-header.bg-primary {
-    background: linear-gradient(45deg, #007bff, #0056b3) !important;
+    background: #212121 !important;
     font-weight: 600;
-    letter-spacing: 0.5px;
-    border-bottom: none;
+    letter-spacing: -0.01em;
+    border-bottom: 1px solid rgba(203, 225, 204, 0.14);
 }
 
 .card-body {
@@ -32,56 +32,55 @@
 
 /* Header Tabel */
 #tableKasir thead th {
-    background-color: #343a40; /* Dark grey */
-    color: #ffffff;
-    text-transform: uppercase;
-    font-size: 0.85rem;
-    letter-spacing: 0.5px;
+    background-color: #212121;
+    color: #A1A1AA;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    letter-spacing: 0.03em;
     vertical-align: middle;
-    border-bottom: 2px solid #007bff; /* Garis biru di bawah header */
-    white-space: nowrap; /* Mencegah header turun baris */
+    border-bottom: 2px solid #FF7A59;
+    white-space: nowrap;
 }
 
 /* Sel Tabel */
 #tableKasir tbody td {
-    vertical-align: middle !important; /* Teks selalu di tengah vertikal */
-    padding: 12px 15px;
-    border-color: #4b545c; /* Warna border halus untuk dark mode */
+    vertical-align: middle !important;
+    padding: 11px 14px;
+    border-color: rgba(203, 225, 204, 0.08);
 }
 
 /* Baris Hover */
 #tableKasir tbody tr:hover {
-    background-color: rgba(0, 123, 255, 0.1) !important; /* Efek hover biru transparan */
-    transition: background-color 0.2s ease;
+    background-color: rgba(255, 122, 89, 0.07) !important;
+    transition: background-color 0.15s ease;
 }
 
 /* Kolom Angka (Total Belanja) */
 #tableKasir td.text-end, 
 #tableKasir td.text-right {
-    font-family: 'Consolas', 'Monaco', monospace; /* Font monospace untuk angka agar rata */
+    font-family: 'JetBrains Mono', monospace;
     font-weight: 600;
-    color: #ffd700; /* Warna emas/kuning agar angka duit menonjol */
-    letter-spacing: 0.5px;
+    color: #F5B971;
 }
 
 /* =========================================
    3. Grand Total Footer
    ========================================= */
 #tableKasir tfoot {
-    background-color: #454d55;
-    color: #fff;
-    border-top: 2px solid #adb5bd;
+    background-color: #121212;
+    color: #FFFFFF;
+    border-top: 2px solid rgba(203, 225, 204, 0.25);
 }
 
 #tableKasir tfoot td {
-    padding: 15px;
-    font-size: 1.1rem; /* Total lebih besar */
+    padding: 14px;
+    font-size: 1.05rem;
 }
 
 #grandTotalDisplay {
-    color: #28a745; /* Warna hijau sukses untuk total akhir */
-    font-family: 'Source Sans Pro', sans-serif;
-    font-weight: 800;
+    color: #6EE7B7;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
 }
 
 /* =========================================

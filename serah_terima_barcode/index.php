@@ -1,32 +1,31 @@
 <style>
-    /* Custom Styling - Relaxed & Clean Dark Mode */
+    /* Orbital Operations Harmonized Barcode Scan Card */
     .relaxed-card {
-        background-color: #343a40 !important;
-        /* Warna dark bawaan AdminLTE */
+        background-color: var(--orb-surface, #1A1A1A) !important;
+        border: 1px solid var(--orb-border, rgba(203, 225, 204, 0.14)) !important;
         border-radius: 8px;
-        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-        border-top: 3px solid #17a2b8;
-        /* Aksen biru info */
+        border-top: 2px solid var(--orb-primary, #FF7A59) !important;
     }
 
     .koli-badge-relaxed {
-        font-size: 1.1rem;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 1rem;
         font-weight: 600;
-        color: #fff;
-        background: #17a2b8;
+        color: #141414;
+        background: #FF7A59;
         padding: 6px 12px;
-        border-radius: 4px;
+        border-radius: 6px;
     }
 
     .table-relaxed th {
         border-top: none;
-        border-bottom: 2px solid #454d55 !important;
-        color: #adb5bd;
+        border-bottom: 1px solid rgba(203, 225, 204, 0.14) !important;
+        color: #A1A1AA;
     }
 
     .table-relaxed td {
-        border-top: 1px solid #454d55 !important;
-        color: #f8f9fa;
+        border-top: 1px solid rgba(203, 225, 204, 0.08) !important;
+        color: #E4E4E7;
     }
 
     /* Background putih khusus barcode biar gampang di-scan */

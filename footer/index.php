@@ -1,9 +1,14 @@
-<footer class="main-footer">
-  <strong>Copyright &copy; 2025-2026 <a href="https://www.instagram.com/spi_majalengka/" target="_blank">SPI 2P MAJALENGKA</a>.</strong>
-  All rights reserved.
-  <div class="float-right d-none d-sm-inline-block">
-    <b>SPI BDG</b> 2P
+<footer class="main-footer d-flex flex-wrap align-items-center justify-content-between">
+  <div>
+    <strong>&copy; 2025–2026 <a href="https://www.instagram.com/spi_majalengka/" target="_blank" rel="noopener">SPI 2P Bandung</a></strong>
+    <span class="d-none d-sm-inline"> &middot; EDP Operations Report</span>
+  </div>
+  <div class="orb-footer-meta">
+    <span class="d-none d-md-inline">Ctrl+K navigasi cepat</span>
+    <span class="orb-footer-badge">SPI BDG 2P</span>
   </div>
 </footer>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script src="sidebar/script.js"></script>
+<script src="sidebar/script.js?v=<?= @filemtime(__DIR__ . '/../sidebar/script.js') ?: time() ?>"></script>
+<script src="assets/orbital/orbital-cosmic.js?v=<?= @filemtime(__DIR__ . '/../assets/orbital/orbital-cosmic.js') ?: time() ?>"></script>
+<script src="assets/orbital/orbital-ui.js?v=<?= @filemtime(__DIR__ . '/../assets/orbital/orbital-ui.js') ?: time() ?>"></script>

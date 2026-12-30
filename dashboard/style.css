@@ -1,280 +1,559 @@
 /* ==========================================================================
-   1. STYLE KARTU GRAFIK & ANIMASI (BASE)
+   DASHBOARD UTAMA — Orbital Operations Center Surface & Components
    ========================================================================== */
 
-/* Animasi Fade In */
-@keyframes fadeInSlideUp {
-    from { opacity: 0; transform: translateY(20px); }
-    to { opacity: 1; transform: translateY(0); }
+/* 1. LIVE TELEMETRY STRIP */
+.orb-dash-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  background: var(--orb-surface);
+  border: 1px solid var(--orb-border);
+  border-radius: var(--orb-radius-card);
 }
 
-/* Card Utama dengan Efek Glassmorphism */
-.chart-card, .card-modern {
-    background: radial-gradient(circle at top left, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0) 40%), 
-                rgba(40, 42, 54, 0.4);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border-radius: 16px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
-    color: #f0f0f0;
-    width: 100%;
-    overflow: hidden; /* Penting untuk rounded corner */
-    animation: fadeInSlideUp 0.6s ease-out forwards;
-    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
-    height: 100%; /* Pastikan mengisi kolom */
+.orb-dash-bar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
 }
 
-/* Hover Effect pada Card */
-.chart-card:hover, .card-modern:hover {
-    border-color: rgba(132, 108, 255, 0.5);
-    box-shadow: 0 16px 40px 0 rgba(0, 0, 0, 0.4);
+.orb-live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 3px 10px;
+  border-radius: var(--orb-radius-pill);
+  background: var(--orb-primary-soft);
+  border: 1px solid var(--orb-primary-border);
+  color: var(--orb-primary);
+  font-family: var(--orb-font-mono);
+  font-size: 11px;
+  font-weight: 600;
 }
 
-/* Header Card */
-.chart-card .card-header, .card-modern .card-header {
-    background: transparent;
-    padding: 1rem 1.5rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+.orb-dash-meta {
+  font-family: var(--orb-font-mono);
+  font-size: 11.5px;
+  color: var(--orb-text-muted);
 }
 
-/* Header Gradient Khusus */
-.card-header-gradient-pink {
-    background: linear-gradient(135deg, rgba(232, 62, 140, 0.9) 0%, rgba(232, 62, 140, 0.4) 100%);
-    padding: 15px;
-}
-.card-header-gradient-blue {
-     background: linear-gradient(135deg, rgba(0, 143, 251, 0.9) 0%, rgba(0, 143, 251, 0.4) 100%);
-     padding: 15px;
-}
-
-/* Body Card */
-.chart-card .card-body, .card-modern .card-body {
-    padding: 1.5rem;
-    height: auto !important;
+.orb-dash-clock {
+  font-family: var(--orb-font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--orb-text);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }
 
-/* ==========================================================================
-   2. STAT CARD (KARTU ATAS - KECIL)
-   ========================================================================== */
-.stat-card {
-    background: rgba(255, 255, 255, 0.08);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    color: #f0f0f0;
-    transition: all 0.3s ease;
-    min-height: 125px;
-    display: flex;
-    align-items: center;
-    border-radius: 12px;
-}
-.stat-card:hover {
-    transform: translateY(-5px);
-    background: rgba(0, 123, 255, 0.25) !important;
-    border: 1px solid rgba(0, 123, 255, 0.3);
-}
-.icon-circle {
-    width: 60px; height: 60px; border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    color: white; transition: box-shadow 0.3s ease;
-}
-/* Glow Icon */
-.stat-card:hover .icon-circle.bg-info { box-shadow: 0 0 20px rgba(23, 162, 184, 0.8); }
-.stat-card:hover .icon-circle.bg-danger { box-shadow: 0 0 20px rgba(220, 53, 69, 0.8); }
-.stat-card:hover .icon-circle.bg-success { box-shadow: 0 0 20px rgba(40, 167, 69, 0.8); }
-.stat-card:hover .icon-circle.bg-warning { box-shadow: 0 0 20px rgba(255, 193, 7, 0.8); }
-
-/* ==========================================================================
-   3. NAVIGASI KECAMATAN (HORIZONTAL SCROLL)
-   ========================================================================== */
-.kecamatan-scroll-container {
-    display: flex;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    padding-bottom: 8px;
-    scrollbar-width: thin;
-    scrollbar-color: #e83e8c #2b2f33;
-}
-.kecamatan-scroll-container::-webkit-scrollbar { height: 6px; }
-.kecamatan-scroll-container::-webkit-scrollbar-track { background: #2b2f33; border-radius: 3px; }
-.kecamatan-scroll-container::-webkit-scrollbar-thumb { background-color: #e83e8c; border-radius: 3px; }
-
-.btn-kec-nav {
-    flex: 0 0 auto;
-    margin-right: 6px;
-    border-radius: 20px;
-    font-size: 10px;
-    padding: 5px 15px;
-    transition: all 0.2s;
-}
-.btn-kec-nav.active {
-    background-color: #e83e8c !important;
-    border-color: #e83e8c !important;
-    color: white !important;
-    box-shadow: 0 4px 8px rgba(232, 62, 140, 0.3);
+.orb-dash-clock small {
+  color: var(--orb-sage);
+  font-size: 12px;
+  font-weight: 600;
 }
 
-/* ==========================================================================
-   4. LIST PRODUK (COMPACT & SCROLLABLE)
-   ========================================================================== */
-.product-scroll-list {
-    height: 160px !important; /* FIXED HEIGHT AGAR SEJAJAR */
-    overflow-y: auto;
-    padding-right: 5px;
-    background: #23272b;
-}
-.product-scroll-list::-webkit-scrollbar { width: 4px; }
-.product-scroll-list::-webkit-scrollbar-track { background: #23272b; }
-.product-scroll-list::-webkit-scrollbar-thumb { background: #555; border-radius: 2px; }
-
-/* Item Produk */
-.list-item-product {
-    display: flex; align-items: center;
-    padding: 6px 8px; /* Padding kecil */
-    border-bottom: 1px solid rgba(255,255,255,0.05);
-    min-height: 35px;
-    transition: background 0.2s;
-}
-.list-item-product:hover { background: rgba(255,255,255,0.03); }
-
-/* Komponen List */
-.rank-badge {
-    width: 20px; height: 20px; border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 10px; font-weight: bold; margin-right: 8px;
-    color: #000; flex-shrink: 0;
-}
-.rank-1 { background: #FFD700; }
-.rank-2 { background: #C0C0C0; }
-.rank-3 { background: #CD7F32; }
-.rank-other { background: #495057; color: #fff; }
-
-.product-name {
-    flex-grow: 1; font-size: 10px; color: #ddd;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    margin-right: 5px;
-}
-.product-value {
-    font-size: 10px; font-weight: bold;
-    white-space: nowrap; min-width: 50px; text-align: right;
+/* 2. HERO TELEMETRY LEDGER (6-COLUMN ARCHITECTURAL STRIP) */
+.orb-kpi-ledger {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  background: var(--orb-surface);
+  border: 1px solid var(--orb-border);
+  border-radius: var(--orb-radius-card);
+  overflow: hidden;
+  margin-bottom: 18px;
+  box-shadow: var(--orb-shadow-card);
 }
 
-/* ==========================================================================
-   5. FILTER TANGGAL (CAPSULE STYLE)
-   ========================================================================== */
+.orb-kpi-cell {
+  padding: 16px 18px;
+  border-right: 1px solid var(--orb-border-subtle);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 112px;
+  transition: background-color var(--orb-dur-fast) var(--orb-ease-out);
+}
+
+.orb-kpi-cell:last-child {
+  border-right: none;
+}
+
+.orb-kpi-cell--primary {
+  border-top: 2px solid var(--orb-primary);
+  background: linear-gradient(180deg, rgba(255, 122, 89, 0.06) 0%, rgba(26, 26, 26, 0) 65%);
+}
+
+.orb-kpi-cell--clickable {
+  cursor: pointer;
+}
+.orb-kpi-cell--clickable:hover {
+  background: var(--orb-surface-raised);
+}
+.orb-kpi-cell--clickable:hover .orb-kpi-action {
+  color: var(--orb-primary);
+}
+
+.orb-kpi-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.orb-kpi-label {
+  font-family: var(--orb-font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--orb-text-muted);
+}
+
+.orb-kpi-icon {
+  width: 26px;
+  height: 26px;
+  border-radius: var(--orb-radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11.5px;
+  background: var(--orb-surface-raised);
+  border: 1px solid var(--orb-border-subtle);
+  color: var(--orb-text-muted);
+  flex-shrink: 0;
+}
+
+.orb-kpi-cell--primary .orb-kpi-icon {
+  background: var(--orb-primary-soft);
+  border-color: var(--orb-primary-border);
+  color: var(--orb-primary);
+}
+
+.orb-kpi-icon--sage   { color: var(--orb-sage); }
+.orb-kpi-icon--amber  { color: var(--orb-warn); }
+.orb-kpi-icon--info   { color: var(--orb-info); }
+.orb-kpi-icon--ok     { color: var(--orb-ok); }
+.orb-kpi-icon--coral  { color: var(--orb-primary); }
+
+.orb-kpi-value {
+  font-family: var(--orb-font-sans);
+  font-size: 1.38rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  color: var(--orb-text);
+  font-variant-numeric: tabular-nums;
+  word-break: break-word;
+}
+
+.orb-kpi-action {
+  font-family: var(--orb-font-mono);
+  font-size: 10.5px;
+  color: var(--orb-text-dim);
+  transition: color var(--orb-dur-fast) var(--orb-ease-out);
+}
+
+@media (max-width: 1399.98px) {
+  .orb-kpi-ledger {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .orb-kpi-cell {
+    border-bottom: 1px solid var(--orb-border-subtle);
+  }
+  .orb-kpi-cell:nth-child(3n) {
+    border-right: none;
+  }
+  .orb-kpi-cell:nth-last-child(-n+3) {
+    border-bottom: none;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .orb-kpi-ledger {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .orb-kpi-cell:nth-child(3n) {
+    border-right: 1px solid var(--orb-border-subtle);
+  }
+  .orb-kpi-cell:nth-child(2n) {
+    border-right: none;
+  }
+}
+
+@media (max-width: 479.98px) {
+  .orb-kpi-ledger {
+    grid-template-columns: 1fr;
+  }
+  .orb-kpi-cell {
+    border-right: none !important;
+  }
+}
+
+/* 3. CHART PANELS & HEADERS */
+.chart-card,
+.card-modern {
+  background: var(--orb-surface) !important;
+  border: 1px solid var(--orb-border) !important;
+  border-radius: var(--orb-radius-card) !important;
+  box-shadow: var(--orb-shadow-card) !important;
+  color: var(--orb-text-body);
+  width: 100%;
+  overflow: hidden;
+  height: 100%;
+  transition: border-color var(--orb-dur-base) var(--orb-ease-out);
+}
+
+.chart-card:hover,
+.card-modern:hover {
+  border-color: var(--orb-border-strong) !important;
+}
+
+.chart-card .card-header,
+.card-modern .card-header {
+  background: rgba(255, 255, 255, 0.015) !important;
+  padding: 14px 18px !important;
+  border-bottom: 1px solid var(--orb-border) !important;
+}
+
+.chart-card .card-body,
+.card-modern .card-body {
+  padding: 18px;
+  height: auto !important;
+  background: var(--orb-surface) !important;
+}
+
+.orb-panel-sub {
+  font-family: var(--orb-font-mono);
+  font-size: 11px;
+  color: var(--orb-text-dim);
+  margin-top: 2px;
+}
+
+/* 4. DATE RANGE CONTROLS */
+.orb-date-bar,
 .filter-capsule {
-    display: flex; align-items: center;
-    background: #0f1114;
-    border: 1px solid #444;
-    border-radius: 50px;
-    padding: 4px 15px;
-    box-shadow: inset 0 2px 4px rgba(0,0,0,0.5);
-    transition: all 0.3s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--orb-bg-deep);
+  border: 1px solid var(--orb-border);
+  border-radius: var(--orb-radius-control);
+  padding: 3px 6px 3px 10px;
+  transition: border-color var(--orb-dur-fast) var(--orb-ease-out);
 }
+
+.orb-date-bar:focus-within,
 .filter-capsule:focus-within {
-    border-color: #e83e8c;
-    box-shadow: 0 0 10px rgba(232, 62, 140, 0.3);
+  border-color: var(--orb-primary);
 }
 
+.orb-date-bar input[type="date"],
 .input-date-clean {
-    background: transparent !important;
-    border: none !important;
-    color: #e0e0e0 !important;
-    font-size: 11px; font-weight: 600;
-    width: 105px; padding: 0;
-    outline: none !important; box-shadow: none !important;
-    font-family: 'Segoe UI', sans-serif; text-align: center; cursor: pointer;
+  background: transparent !important;
+  border: none !important;
+  color: var(--orb-text) !important;
+  font-family: var(--orb-font-mono);
+  font-size: 11.5px;
+  font-weight: 500;
+  width: 116px;
+  padding: 2px 4px;
+  height: 26px;
+  outline: none !important;
+  box-shadow: none !important;
+  cursor: pointer;
 }
-.input-date-clean::-webkit-calendar-picker-indicator {
-    filter: invert(1) opacity(0.7);
-    cursor: pointer; width: 14px; height: 14px; margin-left: 5px;
-}
-.input-date-clean:focus { color: #fff !important; }
 
-.date-separator { color: #888; font-size: 11px; margin: 0 10px; user-select: none; }
+.orb-date-bar input[type="date"]::-webkit-calendar-picker-indicator,
+.input-date-clean::-webkit-calendar-picker-indicator {
+  filter: invert(0.85);
+  cursor: pointer;
+  opacity: 0.7;
+}
+
+.date-separator {
+  color: var(--orb-text-dim);
+  font-family: var(--orb-font-mono);
+  font-size: 11px;
+  user-select: none;
+}
 
 .btn-search-circle {
-    width: 28px; height: 28px; border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    background: linear-gradient(135deg, #e83e8c 0%, #c9186e 100%);
-    border: none; box-shadow: 0 2px 6px rgba(232, 62, 140, 0.4);
-    margin-left: 10px; cursor: pointer; transition: transform 0.2s;
+  width: 28px;
+  height: 26px;
+  border-radius: var(--orb-radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--orb-primary);
+  border: none;
+  color: #141414;
+  cursor: pointer;
+  transition: background-color var(--orb-dur-fast) var(--orb-ease-out);
 }
-.btn-search-circle:hover { transform: scale(1.1); background: linear-gradient(135deg, #ff5eb1 0%, #e02482 100%); }
-.btn-search-circle i { font-size: 12px; color: white; }
+.btn-search-circle:hover {
+  background: var(--orb-accent);
+}
+.btn-search-circle i {
+  font-size: 11px;
+  color: #141414;
+}
 
-/* ==========================================================================
-   6. CHART SCROLL WRAPPER & TOOLTIP FIX
-   ========================================================================== */
+/* 5. INLINE TREND & PB SUMMARY STRIPS */
+.orb-stat-block {
+  background: var(--orb-bg-deep);
+  border: 1px solid var(--orb-border-subtle);
+  border-left: 3px solid var(--orb-primary);
+  border-radius: var(--orb-radius-sm);
+  padding: 14px 16px;
+  height: 100%;
+}
+.orb-stat-block--coral  { border-left-color: var(--orb-primary); }
+.orb-stat-block--sage   { border-left-color: var(--orb-ok); }
+.orb-stat-block--amber  { border-left-color: var(--orb-warn); }
+.orb-stat-block--info   { border-left-color: var(--orb-info); }
+.orb-stat-block--danger { border-left-color: var(--orb-danger); }
+
+.orb-stat-block-label {
+  font-family: var(--orb-font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--orb-text-muted);
+  margin-bottom: 6px;
+}
+
+.orb-stat-block-val {
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--orb-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.orb-pb-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--orb-border-subtle);
+  margin-top: 14px;
+  padding-top: 14px;
+  gap: 12px;
+}
+@media (max-width: 767.98px) {
+  .orb-pb-strip { grid-template-columns: 1fr; }
+}
+
+.orb-pb-metric {
+  background: var(--orb-bg-deep);
+  border: 1px solid var(--orb-border-subtle);
+  border-radius: var(--orb-radius-sm);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.orb-pb-num {
+  font-size: 2rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 6. KECAMATAN PANEL, PRODUCT LISTS & HORIZONTAL NAV */
+.card-header-gradient-pink,
+.card-header-gradient-blue {
+  background: var(--orb-bg-deep) !important;
+  border-bottom: 1px solid var(--orb-border);
+  padding: 11px 14px;
+}
+.card-header-gradient-pink {
+  border-top: 2px solid var(--orb-primary);
+}
+.card-header-gradient-blue {
+  border-top: 2px solid var(--orb-sage);
+}
+
+.orb-kec-clickable {
+  cursor: pointer;
+  transition: border-color var(--orb-dur-fast) var(--orb-ease-out),
+              background-color var(--orb-dur-fast) var(--orb-ease-out);
+}
+.orb-kec-clickable:hover {
+  border-color: var(--orb-primary-border) !important;
+}
+
+.kecamatan-scroll-container {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 6px;
+  gap: 6px;
+}
+
+.btn-kec-nav {
+  flex: 0 0 auto;
+  border-radius: var(--orb-radius-pill);
+  font-family: var(--orb-font-mono);
+  font-size: 11px;
+  padding: 5px 13px;
+  background: var(--orb-surface);
+  border: 1px solid var(--orb-border);
+  color: var(--orb-text-muted);
+  transition: all var(--orb-dur-fast) var(--orb-ease-out);
+}
+.btn-kec-nav:hover {
+  border-color: var(--orb-border-strong);
+  color: var(--orb-text);
+}
+.btn-kec-nav.active {
+  background-color: var(--orb-primary) !important;
+  border-color: var(--orb-primary) !important;
+  color: #141414 !important;
+  font-weight: 600;
+}
+
+.product-scroll-list {
+  height: 168px !important;
+  overflow-y: auto;
+  padding-right: 4px;
+  background: var(--orb-bg-deep);
+}
+
+.list-item-product {
+  display: flex;
+  align-items: center;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--orb-border-subtle);
+  min-height: 36px;
+  transition: background-color var(--orb-dur-fast) ease;
+}
+.list-item-product:hover {
+  background: var(--orb-surface-raised);
+}
+
+.rank-badge {
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--orb-font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  margin-right: 9px;
+  flex-shrink: 0;
+}
+.rank-1 { background: var(--orb-primary); color: #141414; }
+.rank-2 { background: var(--orb-sage); color: #141414; }
+.rank-3 { background: var(--orb-warn); color: #141414; }
+.rank-other { background: var(--orb-surface-raised); color: var(--orb-text-muted); border: 1px solid var(--orb-border-subtle); }
+
+.product-name {
+  flex-grow: 1;
+  font-size: 12px;
+  color: var(--orb-text-body);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-right: 8px;
+}
+.product-value {
+  font-family: var(--orb-font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  min-width: 56px;
+  text-align: right;
+}
+
+/* 7. CHART SCROLL WRAPPER & FLOATING TOOLTIP */
 .chart-scroll-wrapper {
-    width: 100%;
-    height: 500px; /* Tinggi viewport chart */
-    overflow-y: auto;
-    overflow-x: hidden;
-    padding-right: 15px; /* Ruang untuk tooltip */
-    border: 1px solid rgba(255,255,255,0.05);
-    border-radius: 8px;
-    background: #23272b;
+  width: 100%;
+  height: 500px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 12px;
+  border: 1px solid var(--orb-border-subtle);
+  border-radius: var(--orb-radius-sm);
+  background: var(--orb-bg-deep);
 }
-.chart-scroll-wrapper::-webkit-scrollbar { width: 8px; }
-.chart-scroll-wrapper::-webkit-scrollbar-track { background: #1f2326; }
-.chart-scroll-wrapper::-webkit-scrollbar-thumb { background: #555; border-radius: 4px; }
 
-/* FIX TOOLTIP TERTUMPUK/KEPOTONG */
 .apexcharts-tooltip {
-    z-index: 999999 !important; /* Paksa paling atas */
-    overflow: visible !important;
-    white-space: normal !important;
-    background: #1e2226 !important;
-    border-color: #e83e8c !important;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.8) !important;
-}
-.apexcharts-xaxis-label {
-    font-size: 10px !important; fill: #A0A0A0 !important; font-family: sans-serif;
+  z-index: 999999 !important;
+  overflow: visible !important;
+  white-space: normal !important;
 }
 
-/* ==========================================================================
-   7. LOADING OVERLAY
-   ========================================================================== */
-.card-loading-overlay {
-    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-    background: rgba(33, 37, 41, 0.85); backdrop-filter: blur(4px);
-    z-index: 9999; display: flex; flex-direction: column;
-    justify-content: center; align-items: center; border-radius: 12px;
-    opacity: 0; transition: opacity 0.3s ease; pointer-events: none;
+.apexcharts-xaxis-label {
+  font-size: 10.5px !important;
+  fill: var(--orb-text-muted) !important;
+  font-family: var(--orb-font-mono) !important;
 }
-.card-loading-overlay.show { opacity: 1; pointer-events: auto; }
+
+.card-loading-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(23, 23, 23, 0.84);
+  backdrop-filter: blur(4px);
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  border-radius: var(--orb-radius-card);
+  opacity: 0;
+  transition: opacity 220ms var(--orb-ease-out);
+  pointer-events: none;
+}
+.card-loading-overlay.show {
+  opacity: 1;
+  pointer-events: auto;
+}
 
 .spinner-premium {
-    width: 40px; height: 40px;
-    border: 4px solid rgba(232, 62, 140, 0.2);
-    border-top: 4px solid #e83e8c;
-    border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 10px;
+  width: 34px;
+  height: 34px;
+  border: 2.5px solid var(--orb-border);
+  border-top-color: var(--orb-primary);
+  border-radius: 50%;
+  animation: orbSpin 0.85s linear infinite;
+  margin-bottom: 10px;
 }
-@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-.loading-text { color: #e83e8c; font-weight: bold; font-size: 11px; text-transform: uppercase; }
+@keyframes orbSpin {
+  to { transform: rotate(360deg); }
+}
 
-/* ==========================================================================
-   8. TEKS GLOW (ONKIR VS MARGIN)
-   ========================================================================== */
-.glow-margin { color: #ffca2c !important; text-shadow: 0 0 8px rgba(255, 202, 44, 0.6); font-weight: bold; }
-.glow-ongkir { color: #ff4d4d !important; text-shadow: 0 0 8px rgba(255, 77, 77, 0.6); font-weight: bold; }
-.glow-ratio  { color: #ff66b2 !important; text-shadow: 0 0 8px rgba(255, 102, 178, 0.6); font-weight: bold; }
-/* --- TOOLTIP MELAYANG ANTI-POTONG --- */
+.loading-text {
+  color: var(--orb-sage);
+  font-family: var(--orb-font-mono);
+  font-weight: 500;
+  font-size: 11px;
+}
+
+.glow-margin { color: var(--orb-warn) !important; font-weight: 600; }
+.glow-ongkir { color: var(--orb-danger) !important; font-weight: 600; }
+.glow-ratio  { color: var(--orb-primary) !important; font-weight: 600; }
+
 #floating-tooltip {
-    position: fixed;          /* Selalu mengambang relatif terhadap layar */
-    z-index: 99999999 !important; /* Layer paling atas */
-    display: none;            /* Sembunyi default */
-    pointer-events: none;     /* Mouse bisa tembus (gak ngehalangin klik) */
-    
-    /* Styling Tampilan */
-    background: #1e2226;
-    border: 1px solid #e83e8c; /* Border Pink */
-    border-radius: 8px;
-    box-shadow: 0 10px 40px rgba(0,0,0,0.8);
-    padding: 0;
-    width: auto;
-    max-width: 250px;
-    transition: top 0.1s ease, left 0.1s ease; /* Gerakan halus */
+  position: fixed;
+  z-index: 99999999 !important;
+  display: none;
+  pointer-events: none;
+  background: var(--orb-bg-deep);
+  border: 1px solid var(--orb-primary-border);
+  border-radius: var(--orb-radius-sm);
+  box-shadow: var(--orb-shadow-elevated);
+  padding: 0;
+  width: auto;
+  max-width: 260px;
+  transition: top 90ms ease, left 90ms ease;
 }

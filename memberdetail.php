@@ -17,8 +17,9 @@ include "api_akses_all.php";
     <link rel="stylesheet" href="plugins/overlayScrollbars/css/OverlayScrollbars.min.css">
     <!-- Theme style -->
     <link rel="stylesheet" href="dist/css/adminlte.min.css">
-    <link rel="stylesheet" href="detailmember/style.css">
+    <link rel="stylesheet" href="detailmember/style.css?v=<?= @filemtime(__DIR__ . '/detailmember/style.css') ?: time() ?>">
 
+<?php include("includes/orbital_head.php"); ?>
 </head>
 
 <body class="hold-transition dark-mode sidebar-mini layout-fixed layout-navbar-fixed layout-footer-fixed">

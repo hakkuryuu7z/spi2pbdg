@@ -1,8 +1,14 @@
 // State DB aktif ('prod' atau 'simulasi')
 let currentDbMode = localStorage.getItem('opredp_db_mode') || 'prod';
 let liveUpdateTimer = null;
+let currentDetailType = '';
 let currentDetailColumns = [];
 let currentDetailRows = [];
+let currentAllDetailRows = [];
+let currentSummaryColumns = [];
+let currentSummaryRows = [];
+let currentModalView = 'detail'; // 'summary' (Rekap Per PB) atau 'detail' (Detail Per Item)
+let activePbFilter = '';
 
 document.addEventListener('DOMContentLoaded', function() {
     const urlParams = new URLSearchParams(window.location.search);
@@ -145,11 +151,32 @@ function setupClickEvents() {
 
 function setupDetailSearchEvent() {
     const searchInput = document.getElementById('monthendDetailSearch');
-    if (!searchInput) return;
-    searchInput.addEventListener('input', function() {
-        const keyword = this.value.trim().toLowerCase();
-        renderMonthendDetailRows(keyword);
-    });
+    if (searchInput) {
+        searchInput.addEventListener('input', function() {
+            const keyword = this.value.trim().toLowerCase();
+            renderActiveModalTable(keyword);
+        });
+    }
+
+    const tabRekap = document.getElementById('tabBtnRekapPb');
+    const tabDetail = document.getElementById('tabBtnDetailItem');
+    if (tabRekap) {
+        tabRekap.addEventListener('click', function() {
+            switchMonthendModalView('summary');
+        });
+    }
+    if (tabDetail) {
+        tabDetail.addEventListener('click', function() {
+            switchMonthendModalView('detail');
+        });
+    }
+
+    const clearPbBtn = document.getElementById('btnClearPbFilter');
+    if (clearPbBtn) {
+        clearPbBtn.addEventListener('click', function() {
+            clearPbDrillFilter();
+        });
+    }
 }
 
 async function fetchPerusahaanInfo() {
@@ -208,20 +235,34 @@ async function fetchPerusahaanInfo() {
 
 async function openModalMonthendDetail(type) {
     $('#modalMonthendDetail').modal('show');
+    currentDetailType = type;
+    activePbFilter = '';
+    currentSummaryColumns = [];
+    currentSummaryRows = [];
+    currentDetailColumns = [];
+    currentDetailRows = [];
+    currentAllDetailRows = [];
+    currentModalView = 'detail';
 
     const titleEl = document.getElementById('monthendModalTitle');
     const subEl = document.getElementById('monthendModalSubtitle');
     const countEl = document.getElementById('monthendRowCount');
     const searchEl = document.getElementById('monthendDetailSearch');
+    const tabsEl = document.getElementById('monthendViewTabs');
+    const stripEl = document.getElementById('monthendSummaryStrip');
+    const pbPillEl = document.getElementById('monthendPbFilterPill');
     const thead = document.querySelector('#tableMonthendDetail thead');
     const tbody = document.querySelector('#tableMonthendDetail tbody');
 
     if (searchEl) searchEl.value = '';
+    if (tabsEl) tabsEl.classList.add('d-none');
+    if (stripEl) { stripEl.classList.add('d-none'); stripEl.innerHTML = ''; }
+    if (pbPillEl) pbPillEl.classList.add('d-none');
     if (titleEl) titleEl.innerHTML = '<i class="fas fa-terminal mr-2"></i> &gt;&gt; LOADING_DETAIL...';
     if (subEl) subEl.textContent = `DB: ${currentDbMode.toUpperCase()}`;
     if (countEl) countEl.textContent = 'LOADING...';
     thead.innerHTML = '';
-    tbody.innerHTML = '<tr><td colspan="10" class="text-center py-4" style="color: #a3e635;">&gt; ACCESSING DATABASE...<br>[||||||||||] LOADING</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="10" class="text-center py-4" style="color: var(--orb-primary);">Memuat data dari PostgreSQL...</td></tr>';
 
     try {
         const response = await fetch(withDb(`opredp/api_monthend_check.php?type=${encodeURIComponent(type)}&mode=detail`));
@@ -235,6 +276,9 @@ async function openModalMonthendDetail(type) {
         const data = result.data;
         currentDetailColumns = data.columns || [];
         currentDetailRows = data.rows || [];
+        currentAllDetailRows = currentDetailRows.slice();
+        currentSummaryColumns = data.summary_columns || [];
+        currentSummaryRows = data.summary_rows || [];
 
         if (titleEl) {
             titleEl.innerHTML = `<i class="fas fa-terminal mr-2"></i> &gt;&gt; ${escapeHtml(data.title)}`;
@@ -243,15 +287,18 @@ async function openModalMonthendDetail(type) {
             subEl.textContent = data.subtitle || '';
         }
 
-        // Render header
-        let headHtml = '<tr class="text-center">';
-        currentDetailColumns.forEach(col => {
-            headHtml += `<th class="th-group-cyan">${escapeHtml(col.label)}</th>`;
-        });
-        headHtml += '</tr>';
-        thead.innerHTML = headHtml;
-
-        renderMonthendDetailRows('');
+        const hasSummary = currentSummaryColumns.length > 0;
+        if (hasSummary) {
+            if (tabsEl) tabsEl.classList.remove('d-none');
+            const cPb = document.getElementById('tabCountRekapPb');
+            const cItem = document.getElementById('tabCountDetailItem');
+            if (cPb) cPb.textContent = currentSummaryRows.length.toLocaleString('id-ID');
+            if (cItem) cItem.textContent = currentAllDetailRows.length.toLocaleString('id-ID');
+            renderIntransitSummaryStrip(currentSummaryRows);
+            switchMonthendModalView('summary');
+        } else {
+            switchMonthendModalView('detail');
+        }
     } catch (error) {
         console.error(error);
         if (countEl) countEl.textContent = 'ERROR';
@@ -259,41 +306,167 @@ async function openModalMonthendDetail(type) {
     }
 }
 
-function renderMonthendDetailRows(keyword) {
+function renderIntransitSummaryStrip(summaryRows) {
+    const stripEl = document.getElementById('monthendSummaryStrip');
+    if (!stripEl) return;
+    const totalPb = summaryRows.length;
+    let totalPlu = 0;
+    let totalIntransit = 0;
+    let totalPack = 0;
+    summaryRows.forEach(r => {
+        totalPlu += Number(r.jml_plu || 0);
+        totalIntransit += Number(r.total_qty_intransit || 0);
+        totalPack += Number(r.total_qty_pack || 0);
+    });
+    stripEl.innerHTML = `
+        <div class="edp-summary-tile">
+            <div class="edp-summary-label">Total Dokumen PB</div>
+            <div class="edp-summary-val" style="color: var(--orb-primary);">${totalPb.toLocaleString('id-ID')} PB</div>
+        </div>
+        <div class="edp-summary-tile">
+            <div class="edp-summary-label">Total Baris PLU</div>
+            <div class="edp-summary-val">${totalPlu.toLocaleString('id-ID')} PLU</div>
+        </div>
+        <div class="edp-summary-tile">
+            <div class="edp-summary-label">Total Qty Intransit</div>
+            <div class="edp-summary-val" style="color: var(--orb-danger);">${totalIntransit.toLocaleString('id-ID')}</div>
+        </div>
+        <div class="edp-summary-tile">
+            <div class="edp-summary-label">Total Qty Pack</div>
+            <div class="edp-summary-val" style="color: var(--orb-ok);">${totalPack.toLocaleString('id-ID')}</div>
+        </div>
+    `;
+    stripEl.classList.remove('d-none');
+}
+
+function switchMonthendModalView(view) {
+    currentModalView = (view === 'summary' && currentSummaryColumns.length > 0) ? 'summary' : 'detail';
+    const tabRekap = document.getElementById('tabBtnRekapPb');
+    const tabDetail = document.getElementById('tabBtnDetailItem');
+    if (tabRekap) tabRekap.classList.toggle('active', currentModalView === 'summary');
+    if (tabDetail) tabDetail.classList.toggle('active', currentModalView === 'detail');
+
+    const pbPillEl = document.getElementById('monthendPbFilterPill');
+    if (pbPillEl) {
+        pbPillEl.classList.toggle('d-none', !(currentModalView === 'detail' && activePbFilter));
+    }
+
+    const cols = currentModalView === 'summary' ? currentSummaryColumns : currentDetailColumns;
+    const thead = document.querySelector('#tableMonthendDetail thead');
+    let headHtml = '<tr class="text-center">';
+    cols.forEach(col => {
+        headHtml += `<th class="th-group-cyan">${escapeHtml(col.label)}</th>`;
+    });
+    headHtml += '</tr>';
+    thead.innerHTML = headHtml;
+
+    const searchEl = document.getElementById('monthendDetailSearch');
+    const keyword = searchEl ? searchEl.value.trim().toLowerCase() : '';
+    renderActiveModalTable(keyword);
+}
+
+async function drillDownIntransitPb(nopb) {
+    if (!nopb) return;
+    activePbFilter = nopb;
+    const pbTextEl = document.getElementById('monthendPbFilterText');
+    const searchEl = document.getElementById('monthendDetailSearch');
+    const tbody = document.querySelector('#tableMonthendDetail tbody');
+    if (pbTextEl) pbTextEl.textContent = nopb;
+    if (searchEl) searchEl.value = '';
+
+    currentModalView = 'detail';
+    const tabRekap = document.getElementById('tabBtnRekapPb');
+    const tabDetail = document.getElementById('tabBtnDetailItem');
+    const pbPillEl = document.getElementById('monthendPbFilterPill');
+    if (tabRekap) tabRekap.classList.remove('active');
+    if (tabDetail) tabDetail.classList.add('active');
+    if (pbPillEl) pbPillEl.classList.remove('d-none');
+
+    // Render detail table header immediately & show loader
+    const thead = document.querySelector('#tableMonthendDetail thead');
+    let headHtml = '<tr class="text-center">';
+    currentDetailColumns.forEach(col => {
+        headHtml += `<th class="th-group-cyan">${escapeHtml(col.label)}</th>`;
+    });
+    headHtml += '</tr>';
+    thead.innerHTML = headHtml;
+    tbody.innerHTML = `<tr><td colspan="${currentDetailColumns.length || 10}" class="text-center py-4" style="color: var(--orb-primary);">Memuat detail item PB ${escapeHtml(nopb)}...</td></tr>`;
+
+    try {
+        const res = await fetch(withDb(`opredp/api_monthend_check.php?type=${encodeURIComponent(currentDetailType)}&mode=detail&nopb=${encodeURIComponent(nopb)}`));
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        if (json.status !== 'success') throw new Error(json.message || 'Gagal memuat detail PB');
+        currentDetailRows = json.data.rows || [];
+        renderActiveModalTable('');
+    } catch (err) {
+        console.error(err);
+        // Fallback filter lokal bila API gagal
+        currentDetailRows = currentAllDetailRows.filter(r => String(r.obi_nopb || '') === nopb);
+        renderActiveModalTable('');
+    }
+}
+
+function clearPbDrillFilter() {
+    activePbFilter = '';
+    currentDetailRows = currentAllDetailRows.slice();
+    const pbPillEl = document.getElementById('monthendPbFilterPill');
+    if (pbPillEl) pbPillEl.classList.add('d-none');
+    const searchEl = document.getElementById('monthendDetailSearch');
+    renderActiveModalTable(searchEl ? searchEl.value.trim().toLowerCase() : '');
+}
+
+function renderActiveModalTable(keyword) {
     const tbody = document.querySelector('#tableMonthendDetail tbody');
     const countEl = document.getElementById('monthendRowCount');
-    const colCount = currentDetailColumns.length || 1;
+    const isSummary = currentModalView === 'summary';
+    const cols = isSummary ? currentSummaryColumns : currentDetailColumns;
+    const rows = isSummary ? currentSummaryRows : currentDetailRows;
+    const colCount = cols.length || 1;
+    const unitLabel = isSummary ? 'PB' : 'ROWS';
 
     const filtered = keyword
-        ? currentDetailRows.filter(row =>
-            currentDetailColumns.some(col => {
+        ? rows.filter(row =>
+            cols.some(col => {
+                if (col.key === '_aksi') return false;
                 const v = row[col.key];
                 return v !== null && v !== undefined && String(v).toLowerCase().includes(keyword);
             })
         )
-        : currentDetailRows;
+        : rows;
 
     if (countEl) {
         countEl.textContent = keyword
-            ? `${filtered.length} / ${currentDetailRows.length} ROWS`
-            : `${currentDetailRows.length} ROWS`;
+            ? `${filtered.length} / ${rows.length} ${unitLabel}`
+            : `${rows.length} ${unitLabel}`;
     }
 
     if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="${colCount}" class="text-center py-4 text-muted">&gt; NO DATA FOUND (0 ROWS)</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="${colCount}" class="text-center py-4 text-muted">Tidak ada data yang cocok (0 ${unitLabel})</td></tr>`;
         return;
     }
 
     let html = '';
     filtered.forEach(row => {
         const isSelisihRow = row.status_cb && row.status_cb === 'SELISIH';
-        html += `<tr class="${isSelisihRow ? 'row-alert-danger' : ''}">`;
-        currentDetailColumns.forEach(col => {
+        const rowCls = [
+            isSelisihRow ? 'row-alert-danger' : '',
+            isSummary ? 'row-pb-clickable' : ''
+        ].filter(Boolean).join(' ');
+        const pbAttr = isSummary ? ` data-pb="${escapeHtml(row.obi_nopb || '')}"` : '';
+
+        html += `<tr class="${rowCls}"${pbAttr}>`;
+        cols.forEach(col => {
             const rawVal = row[col.key];
             const alignClass = col.align === 'right' ? 'text-right' : (col.align === 'center' ? 'text-center' : 'text-left');
             let display = '';
 
-            if (col.format === 'currency' || col.format === 'number') {
+            if (col.format === 'pb_drill') {
+                display = `<button type="button" class="btn btn-xs btn-outline-primary btn-pb-drill" data-pb="${escapeHtml(row.obi_nopb || '')}"><i class="fas fa-eye mr-1"></i>Item</button>`;
+            } else if (col.format === 'number_highlight') {
+                const num = Number(rawVal || 0);
+                display = `<span class="val-coral">${num.toLocaleString('id-ID')}</span>`;
+            } else if (col.format === 'currency' || col.format === 'number') {
                 const num = Number(rawVal || 0);
                 const extraClass = (col.key === 'jml_selisih' && num !== 0) ? 'text-danger font-weight-bold' : 'val-white';
                 display = `<span class="${extraClass}">${num.toLocaleString('id-ID')}</span>`;
@@ -312,13 +485,22 @@ function renderMonthendDetailRows(keyword) {
     });
 
     tbody.innerHTML = html;
+
+    if (isSummary) {
+        tbody.querySelectorAll('tr.row-pb-clickable').forEach(tr => {
+            tr.addEventListener('click', function() {
+                const pb = this.getAttribute('data-pb');
+                if (pb) drillDownIntransitPb(pb);
+            });
+        });
+    }
 }
 
 async function openModalMarginMinus() {
     $('#modalMarginMinus').modal('show');
 
     const tbody = document.querySelector('#tableMarginMinus tbody');
-    tbody.innerHTML = '<tr><td colspan="16" class="text-center py-4" style="color: #a3e635;">&gt; ACCESSING DATABASE...<br>[||||||||||] LOADING</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="16" class="text-center py-4" style="color: var(--orb-primary);">Memuat data Margin Minus...</td></tr>';
 
     try {
         const response = await fetch(withDb('opredp/api_marmin_detail.php'));
