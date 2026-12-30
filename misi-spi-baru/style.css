@@ -1,0 +1,538 @@
+/* Monitoring Misi SPI (AdminLTE 3 Dark-Mode compatible, scoped to #monPanel-misispi & #msFotoModal) */
+#monPanel-misispi {
+    margin-top: 0.25rem;
+    margin-bottom: 1.5rem;
+    color: #f1f5f9;
+}
+
+#monPanel-misispi .hidden {
+    display: none !important;
+}
+
+#monPanel-misispi .flex {
+    display: flex;
+}
+
+#monPanel-misispi .flex-wrap,
+#msFotoModal .flex-wrap {
+    flex-wrap: wrap;
+}
+
+#monPanel-misispi .items-center {
+    align-items: center;
+}
+
+#monPanel-misispi .items-end {
+    align-items: flex-end;
+}
+
+#msFotoModal .items-start {
+    align-items: flex-start;
+}
+
+#monPanel-misispi .justify-between,
+#msFotoModal .justify-between {
+    justify-content: space-between;
+}
+
+#monPanel-misispi .flex-1 {
+    flex: 1 1 0%;
+}
+
+#monPanel-misispi .min-w-0,
+#msFotoModal .min-w-0 {
+    min-width: 0;
+}
+
+#monPanel-misispi .block {
+    display: block;
+}
+
+#monPanel-misispi .w-full {
+    width: 100%;
+}
+
+#monPanel-misispi .whitespace-nowrap {
+    white-space: nowrap;
+}
+
+#monPanel-misispi .gap-1,
+#msFotoModal .gap-1 {
+    gap: 0.25rem;
+}
+
+#monPanel-misispi .gap-2 {
+    gap: 0.5rem;
+}
+
+#monPanel-misispi .gap-3,
+#msFotoModal .gap-3 {
+    gap: 0.75rem;
+}
+
+#monPanel-misispi .space-y-4 > * + * {
+    margin-top: 1rem;
+}
+
+#monPanel-misispi .space-y-1 > * + * {
+    margin-top: 0.25rem;
+}
+
+#monPanel-misispi .mt-1 {
+    margin-top: 0.25rem;
+}
+
+#monPanel-misispi .mb-1 {
+    margin-bottom: 0.25rem;
+}
+
+#monPanel-misispi .mb-2,
+#msFotoModal .mb-2 {
+    margin-bottom: 0.5rem;
+}
+
+#monPanel-misispi .mb-3 {
+    margin-bottom: 0.75rem;
+}
+
+#monPanel-misispi .mb-4 {
+    margin-bottom: 1rem;
+}
+
+#monPanel-misispi .p-3 {
+    padding: 0.75rem;
+}
+
+#monPanel-misispi .p-4,
+#msFotoModal .p-4 {
+    padding: 1rem;
+}
+
+#monPanel-misispi .px-3 {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+}
+
+#monPanel-misispi .py-2 {
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+}
+
+#monPanel-misispi .py-10 {
+    padding-top: 2.5rem;
+    padding-bottom: 2.5rem;
+}
+
+#monPanel-misispi .rounded-lg {
+    border-radius: 0.5rem;
+}
+
+#monPanel-misispi .rounded-xl,
+#msFotoModal .rounded-xl {
+    border-radius: 0.85rem;
+}
+
+#monPanel-misispi .text-\[10px\] {
+    font-size: 10px;
+    line-height: 1.3;
+}
+
+#monPanel-misispi .text-\[11px\],
+#msFotoModal .text-\[11px\] {
+    font-size: 11px;
+    line-height: 1.4;
+}
+
+#monPanel-misispi .text-xs,
+#msFotoModal .text-xs {
+    font-size: 0.75rem;
+    line-height: 1.4;
+}
+
+#monPanel-misispi .text-sm,
+#msFotoModal .text-sm {
+    font-size: 0.875rem;
+    line-height: 1.35;
+}
+
+#monPanel-misispi .font-normal {
+    font-weight: 400;
+}
+
+#monPanel-misispi .font-semibold,
+#msFotoModal .font-semibold {
+    font-weight: 600;
+}
+
+#monPanel-misispi .font-bold {
+    font-weight: 700;
+}
+
+#monPanel-misispi .font-black,
+#msFotoModal .font-black {
+    font-weight: 800;
+}
+
+#monPanel-misispi .uppercase {
+    text-transform: uppercase;
+}
+
+#monPanel-misispi .text-rose-500,
+#msFotoModal .text-rose-500 {
+    color: #fb7185;
+}
+
+#monPanel-misispi .text-amber-600 {
+    color: #fbbf24;
+}
+
+/* Kartu & chip — Orbital Operations Harmonized */
+.mon-dash-card {
+    background: var(--orb-surface, #1A1A1A);
+    border: 1px solid var(--orb-border, rgba(203, 225, 204, 0.14));
+    box-shadow: var(--orb-shadow-card, 0 8px 24px -12px rgba(0, 0, 0, 0.55));
+    color: #FFFFFF;
+}
+
+.mon-dash-chip {
+    background: var(--orb-bg-deep, #121212);
+    border: 1px solid var(--orb-border, rgba(203, 225, 204, 0.14));
+    border-left: 3px solid var(--orb-primary, #FF7A59);
+    min-width: 132px;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.mon-dash-chip:hover {
+    background: var(--orb-surface-raised, #212121);
+    border-color: rgba(255, 122, 89, 0.45);
+}
+
+.mon-dash-ink {
+    color: #FFFFFF;
+}
+
+.mon-dash-sub {
+    color: #A1A1AA;
+}
+
+.mon-input {
+    background: #121212;
+    color: #FFFFFF;
+    font-size: 12px;
+    padding: 7px 11px;
+    border-radius: 8px;
+    border: 1px solid rgba(203, 225, 204, 0.14);
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.mon-input:focus {
+    border-color: #FF7A59;
+    box-shadow: 0 0 0 2px rgba(255, 122, 89, 0.2);
+}
+
+.mon-input:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+#monPanel-misispi select.mon-input,
+#monPanel-misispi select {
+    background: #141821;
+    color: #f8fafc;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 12px;
+    outline: none;
+}
+
+#monPanel-misispi select:focus {
+    border-color: #3b82f6;
+}
+
+/* Tombol aksi */
+.mon-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    background: rgba(255, 255, 255, 0.06);
+    color: #e2e8f0;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+}
+
+.mon-btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.28);
+    color: #ffffff;
+}
+
+.mon-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.mon-btn-excel {
+    background: rgba(16, 185, 129, 0.18);
+    border-color: rgba(16, 185, 129, 0.45);
+    color: #34d399;
+}
+
+.mon-btn-excel:hover {
+    background: rgba(16, 185, 129, 0.3);
+    border-color: rgba(52, 211, 153, 0.7);
+    color: #ecfdf5;
+}
+
+/* Toolbar di atas tabel member */
+.mon-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 0.75rem;
+}
+
+.mon-count-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 9999px;
+    background: rgba(255, 122, 89, 0.12);
+    border: 1px solid rgba(255, 122, 89, 0.35);
+    color: #FF896B;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+/* Tabel modern dark */
+.mon-tb-wrap {
+    overflow: auto;
+    border: 1px solid var(--orb-border);
+    border-radius: 8px;
+    background: var(--orb-bg-deep);
+    scrollbar-width: thin;
+    scrollbar-color: var(--orb-border-strong) transparent;
+}
+
+.mon-tb-wrap::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+}
+
+.mon-tb-wrap::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.mon-tb-wrap::-webkit-scrollbar-thumb {
+    background: var(--orb-border-strong);
+    border-radius: 9999px;
+}
+
+.mon-tb-wrap::-webkit-scrollbar-thumb:hover {
+    background: var(--orb-primary);
+}
+
+.mon-tb {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 12.5px;
+    color: #e2e8f0;
+}
+
+.mon-tb thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #212121;
+    color: #A1A1AA;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    padding: 11px 12px;
+    border-bottom: 2px solid rgba(255, 122, 89, 0.4);
+    text-align: left;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.mon-tb thead th.text-right {
+    text-align: right;
+}
+
+.mon-tb thead th.text-center {
+    text-align: center;
+}
+
+/* Header 2 tingkat khusus tabel member per misi */
+.mon-tb-member thead tr.mon-head-top th {
+    top: 0;
+    height: 36px;
+    padding: 8px 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.mon-tb-member thead tr.mon-head-top th[rowspan="2"] {
+    border-bottom: 2px solid rgba(59, 130, 246, 0.35);
+    z-index: 3;
+}
+
+.mon-tb-member thead tr.mon-head-top th.mon-head-group {
+    text-align: center;
+    background: var(--orb-surface-raised);
+    color: var(--orb-primary);
+    border-left: 1px solid var(--orb-border);
+    border-right: 1px solid var(--orb-border);
+}
+
+.mon-tb-member thead tr.mon-head-sub th {
+    top: 36px;
+    padding: 7px 10px;
+    font-size: 10px;
+    background: var(--orb-bg-deep);
+    color: var(--orb-text-muted);
+    border-bottom: 2px solid var(--orb-primary-border);
+    border-left: 1px solid var(--orb-border-subtle);
+    text-align: center;
+    white-space: normal;
+    line-height: 1.25;
+    min-width: 145px;
+}
+
+.mon-tb-member tbody td.mon-cell-misi {
+    text-align: center;
+    border-left: 1px solid var(--orb-border-subtle);
+    min-width: 145px;
+}
+
+.mon-badge-skip {
+    background: var(--orb-surface-raised);
+    color: var(--orb-text-dim);
+    border: 1px dashed var(--orb-border-strong);
+    font-weight: 500;
+}
+
+.mon-tb tbody td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--orb-border-subtle);
+    vertical-align: middle;
+}
+
+.mon-tb tbody tr:nth-child(even) td {
+    background: rgba(128, 128, 128, 0.03);
+}
+
+.mon-tb tbody tr:hover td {
+    background: var(--orb-primary-soft);
+}
+
+.mon-tb tbody tr.is-active td {
+    background: var(--orb-primary-soft);
+}
+
+.mon-tb tbody tr.is-active td:first-child {
+    box-shadow: inset 3px 0 0 var(--orb-primary);
+}
+
+.mon-tb tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.mon-code {
+    display: inline-block;
+    font-family: var(--orb-font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--orb-surface-raised);
+    border: 1px solid var(--orb-border);
+    color: var(--orb-text);
+    letter-spacing: 0.02em;
+}
+
+.mon-mr-pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-family: var(--orb-font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--orb-info-soft);
+    border: 1px solid var(--orb-info-border);
+    color: var(--orb-info);
+    white-space: nowrap;
+}
+
+.mon-pb-list {
+    font-family: var(--orb-font-mono);
+    font-size: 11px;
+    color: var(--orb-text-body);
+    line-height: 1.5;
+}
+
+.mon-num-pill {
+    display: inline-block;
+    min-width: 28px;
+    text-align: center;
+    padding: 2px 8px;
+    border-radius: 9999px;
+    font-family: var(--orb-font-mono);
+    font-weight: 700;
+    background: var(--orb-surface-raised);
+    border: 1px solid var(--orb-border);
+    color: var(--orb-text);
+}
+
+.mon-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 9px;
+    border-radius: 9999px;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.3;
+    white-space: nowrap;
+    transition: transform 0.12s ease, opacity 0.12s ease;
+}
+
+.mon-badge[data-foto-km]:hover,
+button.mon-badge:hover {
+    transform: translateY(-1px);
+}
+
+.mon-badge-ok {
+    background: var(--orb-ok-soft);
+    color: var(--orb-ok);
+    border: 1px solid var(--orb-ok-border);
+}
+
+.mon-badge-warn {
+    background: var(--orb-warn-soft);
+    color: var(--orb-warn);
+    border: 1px solid var(--orb-warn-border);
+}
+
+.mon-badge-ng {
+    background: var(--orb-danger-soft);
+    color: var(--orb-danger);
+    border: 1px solid var(--orb-danger-border);
+}
+
+.mon-badge-net {
+    background: var(--orb-surface-raised);
+    color: var(--orb-text-muted);
+    border: 1px solid var(--orb-border);
+}

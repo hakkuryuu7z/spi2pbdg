@@ -1,34 +1,27 @@
-
 document.addEventListener('DOMContentLoaded', function () {
-    // Cari semua elemen dengan class 'confirm-link'
-    const confirmLinks = document.querySelectorAll('.confirm-link');
+    const sidebarLinks = document.querySelectorAll('.main-sidebar a.nav-link[href]:not([href="#"]):not([target="_blank"])');
+    let lastNavAt = 0;
 
-    confirmLinks.forEach(link => {
+    sidebarLinks.forEach(link => {
         link.addEventListener('click', function (e) {
-            // Mencegah link berpindah halaman secara langsung
-            e.preventDefault();
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || (typeof e.button === 'number' && e.button !== 0)) {
+                return;
+            }
 
-            // Ambil URL tujuan dari atribut 'data-url'
-            const url = this.getAttribute('data-url');
-            // Ambil nama menu dari tag <p> di dalamnya
-            const menuName = this.querySelector('p').innerText;
+            const now = Date.now();
+            if (now - lastNavAt < 1200) {
+                e.preventDefault();
+                return;
+            }
 
-            Swal.fire({
-                title: 'Konfirmasi',
-                text: `Anda akan membuka halaman ${menuName}. Lanjutkan?`,
-                icon: 'question',
-                showCancelButton: true,
-                confirmButtonColor: '#007bff', // Biru
-                cancelButtonColor: '#dc3545', // Merah
-                confirmButtonText: 'Ya, Lanjutkan!',
-                cancelButtonText: 'Batal'
-            }).then((result) => {
-                // Jika pengguna mengklik tombol "Ya"
-                if (result.isConfirmed) {
-                    // Arahkan ke URL tujuan
-                    window.location.href = url;
-                }
-            });
+            lastNavAt = now;
+            document.body.style.cursor = 'wait';
+            this.style.opacity = '0.65';
+
+            setTimeout(() => {
+                document.body.style.cursor = '';
+                this.style.opacity = '';
+            }, 1200);
         });
     });
 });

@@ -974,7 +974,49 @@ function lihatDetail(nomorPb) {
                         <div class="col-md-4 text-md-right"><strong>Ongkir:</strong><br><h4>${formatRupiah(header.ongkir)}</h4></div>
                     </div>`;
 
+                const qrData = response.qr_data || null;
+                if (qrData && qrData.encrypted) {
+                    contentHtml += `
+                        <hr>
+                        <div class="text-center">
+                            <div class="d-flex justify-content-center align-items-center mb-3">
+                                <strong class="mr-2"><i class="fas fa-qrcode mr-1"></i>QR Code:</strong>
+                                <select id="qrTypeSelect" class="form-control form-control-sm" style="width: auto; max-width: 220px;">
+                                    <option value="QR Serah Terima IPP" selected>QR Serah Terima IPP</option>
+                                    <option value="QR BPB TMI">QR BPB TMI</option>
+                                </select>
+                            </div>
+                            <div id="modalQrContainer" class="d-inline-block bg-white p-3 rounded shadow-sm"></div>
+                            <div class="mt-2 small text-muted">
+                                No. AWB: <strong class="text-light">${qrData.no_awb || '-'}</strong>
+                            </div>
+                        </div>`;
+                }
+
                 modalBody.html(contentHtml);
+
+                if (qrData && qrData.encrypted && typeof QRCode !== 'undefined') {
+                    const renderQr = (type) => {
+                        const qrEl = document.getElementById('modalQrContainer');
+                        if (!qrEl) return;
+                        qrEl.innerHTML = '';
+                        const encryptedText = qrData.encrypted[type] || '';
+                        if (encryptedText) {
+                            new QRCode(qrEl, {
+                                text: encryptedText,
+                                width: 240,
+                                height: 240,
+                                colorDark: '#000000',
+                                colorLight: '#ffffff',
+                                correctLevel: QRCode.CorrectLevel.M
+                            });
+                        }
+                    };
+                    renderQr('QR Serah Terima IPP');
+                    $('#qrTypeSelect').on('change', function() {
+                        renderQr($(this).val());
+                    });
+                }
             } else {
                 modalBody.html('<div class="alert alert-warning">Detail data tidak ditemukan.</div>');
             }
@@ -1484,10 +1526,10 @@ $(document).ready(function() {
     pickerChart.render();
 
     // --- Event Listener Filter Status ---
-    $('.status-filter-card').on('click', function() {
+    $('.status-filter-card').not('#reset-filter-card').on('click', function() {
         $('.status-filter-card .card').removeClass('active-card');
         $(this).find('.card').addClass('active-card');
-        const statusText = $(this).find('.text-muted').text().trim();
+        const statusText = $(this).find('.ds-status-label, .text-muted').first().text().trim();
         const statusFilter = statusText.toUpperCase();
         $('#searchInputPb').val(statusFilter);
         currentPage = 1;
@@ -1750,25 +1792,37 @@ $(document).ready(function() {
         renderPaginationPbAdt(totalPages);
     }
 
-    function renderPaginationPbAdt(totalPages) {
-        const paginationWrapper = $('#paginationWrapperPbAdt');
-        paginationWrapper.empty();
+    function renderWindowedPagination($wrapper, activePage, totalPages, useActionAttr) {
+        $wrapper.empty();
         if (!totalPages || totalPages <= 1) return;
 
-        // Tombol Previous
-        paginationWrapper.append(`<li class="page-item ${currentPbAdtPage === 1 ? 'disabled' : ''}"><a class="page-link" href="#" data-action="prev">Previous</a></li>`);
-        
-        // Angka Halaman (Batasi agar tidak terlalu panjang)
+        const prevAttr = useActionAttr ? 'data-action="prev"' : `data-page="${activePage - 1}"`;
+        const nextAttr = useActionAttr ? 'data-action="next"' : `data-page="${activePage + 1}"`;
+
+        $wrapper.append(`<li class="page-item ${activePage === 1 ? 'disabled' : ''}"><a class="page-link" href="#" ${prevAttr}>&lsaquo;</a></li>`);
+
+        const pages = [];
         for (let i = 1; i <= totalPages; i++) {
-             if (i === 1 || i === totalPages || (i >= currentPbAdtPage - 1 && i <= currentPbAdtPage + 1)) {
-                paginationWrapper.append(`<li class="page-item ${i === currentPbAdtPage ? 'active' : ''}"><a class="page-link" href="#" data-page="${i}">${i}</a></li>`);
-             } else if (i === currentPbAdtPage - 2 || i === currentPbAdtPage + 2) {
-                 paginationWrapper.append(`<li class="page-item disabled"><span class="page-link">...</span></li>`);
-             }
+            if (i === 1 || i === totalPages || (i >= activePage - 2 && i <= activePage + 2)) {
+                pages.push(i);
+            } else if (pages[pages.length - 1] !== '...') {
+                pages.push('...');
+            }
         }
 
-        // Tombol Next
-        paginationWrapper.append(`<li class="page-item ${currentPbAdtPage === totalPages ? 'disabled' : ''}"><a class="page-link" href="#" data-action="next">Next</a></li>`);
+        pages.forEach(p => {
+            if (p === '...') {
+                $wrapper.append('<li class="page-item disabled"><span class="page-link">&hellip;</span></li>');
+            } else {
+                $wrapper.append(`<li class="page-item ${p === activePage ? 'active' : ''}"><a class="page-link" href="#" data-page="${p}">${p}</a></li>`);
+            }
+        });
+
+        $wrapper.append(`<li class="page-item ${activePage === totalPages ? 'disabled' : ''}"><a class="page-link" href="#" ${nextAttr}>&rsaquo;</a></li>`);
+    }
+
+    function renderPaginationPbAdt(totalPages) {
+        renderWindowedPagination($('#paginationWrapperPbAdt'), currentPbAdtPage, totalPages, true);
     }
 
     // ======================================================
@@ -1829,14 +1883,7 @@ $(document).ready(function() {
     }
 
     function renderPagination(totalPages) {
-        const paginationWrapper = $('#paginationWrapperPb');
-        paginationWrapper.empty();
-        if (!totalPages || totalPages <= 1) return;
-        paginationWrapper.append(`<li class="page-item ${currentPage === 1 ? 'disabled' : ''}"><a class="page-link" href="#" data-page="${currentPage - 1}">Previous</a></li>`);
-        for (let i = 1; i <= totalPages; i++) {
-            paginationWrapper.append(`<li class="page-item ${i === currentPage ? 'active' : ''}"><a class="page-link" href="#" data-page="${i}">${i}</a></li>`);
-        }
-        paginationWrapper.append(`<li class="page-item ${currentPage === totalPages ? 'disabled' : ''}"><a class="page-link" href="#" data-page="${currentPage + 1}">Next</a></li>`);
+        renderWindowedPagination($('#paginationWrapperPb'), currentPage, totalPages, false);
     }
 
     function fetchPluData(tglMulai, tglSelesai) {
@@ -1880,14 +1927,7 @@ $(document).ready(function() {
     }
     
     function renderPluPagination(totalPages) {
-        const paginationWrapper = $('#paginationPluWrapper');
-        paginationWrapper.empty();
-        if (!totalPages || totalPages <= 1) return;
-        paginationWrapper.append(`<li class="page-item ${currentPluPage === 1 ? 'disabled' : ''}"><a class="page-link" href="#" data-page="${currentPluPage - 1}">Previous</a></li>`);
-        for (let i = 1; i <= totalPages; i++) {
-            paginationWrapper.append(`<li class="page-item ${i === currentPage ? 'active' : ''}"><a class="page-link" href="#" data-page="${i}">${i}</a></li>`);
-        }
-        paginationWrapper.append(`<li class="page-item ${currentPluPage === totalPages ? 'disabled' : ''}"><a class="page-link" href="#" data-page="${currentPluPage + 1}">Next</a></li>`);
+        renderWindowedPagination($('#paginationPluWrapper'), currentPluPage, totalPages, false);
     }
 
     function fetchAdtData() {

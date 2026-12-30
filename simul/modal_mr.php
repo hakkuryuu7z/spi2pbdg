@@ -1,44 +1,38 @@
 <div class="modal fade" id="modalDetailMember" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog modal-xl modal-dialog-centered" role="document">
-        <div class="modal-content modal-content-modern">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable" role="document">
+        <div class="modal-content mr-modal-content">
 
-            <div class="modal-header modal-header-modern">
+            <div class="modal-header mr-modal-hdr">
                 <div>
-                    <h5 class="modal-title font-weight-bold text-white" id="modalDetailTitle">Detail Member</h5>
-                    <small class="text-muted">Daftar toko yang telah dicover</small>
+                    <h5 class="modal-title mr-modal-title mb-0" id="modalDetailTitle">Detail Member</h5>
+                    <div class="mr-modal-sub">Daftar member yang terdaftar pada MR ini</div>
                 </div>
-                <button type="button" class="btn-close-modern" data-dismiss="modal" aria-label="Close">
-                    <i class="fas fa-times"></i>
+                <button type="button" class="close text-light" data-dismiss="modal" aria-label="Tutup">
+                    <span aria-hidden="true">&times;</span>
                 </button>
             </div>
 
-            <div class="modal-body modal-body-custom">
+            <div class="modal-body p-0">
                 <div class="table-responsive">
-                    <table class="table table-detail" width="100%">
+                    <table class="table table-dark mr-table mb-0">
                         <thead>
                             <tr>
-                                <th width="5%" class="text-center">No</th>
-                                <th width="15%">Kode</th>
-                                <th width="25%">Nama Member</th>
-                                <th width="40%">Alamat</th>
-                                <th width="15%" class="text-center">Tgl Reg</th>
+                                <th class="text-center" style="width:46px">No</th>
+                                <th style="width:120px">Kode</th>
+                                <th>Nama Member</th>
+                                <th>Alamat</th>
+                                <th style="width:120px">Tgl Reg</th>
                             </tr>
                         </thead>
-                        <tbody id="body_detail_member">
-                        </tbody>
+                        <tbody id="body_detail_member"></tbody>
                     </table>
                 </div>
             </div>
 
-            <div class="modal-footer border-top-0 d-flex justify-content-between align-items-center" style="padding: 15px 25px; background-color: #1e1e2d;">
-                <div class="text-muted small" id="pageInfo">
-                    Menampilkan 0 - 0 dari 0 data
-                </div>
-
-                <div id="paginationControls" class="pagination-container">
-                </div>
-
-                <button type="button" class="btn btn-outline-secondary btn-sm" data-dismiss="modal">Tutup</button>
+            <div class="modal-footer mr-modal-footer">
+                <div class="mr-page-info" id="pageInfo">Menampilkan 0 - 0 dari 0 data</div>
+                <div id="paginationControls" class="mr-pagination-wrap"></div>
+                <button type="button" class="mr-btn mr-btn-secondary" data-dismiss="modal">Tutup</button>
             </div>
         </div>
     </div>
@@ -47,23 +41,23 @@
 <!-- Modal Set Target PB -->
 <div class="modal fade" id="modalTargetPB" tabindex="-1" role="dialog" aria-labelledby="modalTargetPBLabel" aria-hidden="true">
     <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
-        <div class="modal-content" style="background-color: #252538; color: #d1d1d1; border: 1px solid #444;">
-            <div class="modal-header border-bottom-0">
-                <h5 class="modal-title text-white" id="modalTargetPBLabel"><i class="fas fa-bullseye text-danger"></i> Target PB Harian</h5>
-                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+        <div class="modal-content mr-modal-content">
+            <div class="modal-header mr-modal-hdr">
+                <h5 class="modal-title mr-modal-title mb-0" id="modalTargetPBLabel">Target PB Harian</h5>
+                <button type="button" class="close text-light" data-dismiss="modal" aria-label="Tutup">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
             <div class="modal-body">
-                <div class="form-group">
-                    <label for="input_target_pb">Target PB (Per MR)</label>
-                    <input type="number" class="form-control bg-dark border-secondary text-white text-center" id="input_target_pb" placeholder="Contoh: 15" min="0">
-                    <small class="text-muted mt-2 d-block text-center">Angka ini akan jadi patokan target harian per individu.</small>
+                <div class="form-group mb-0">
+                    <label for="input_target_pb" class="mr-field-label d-block mb-2">Target PB per MR</label>
+                    <input type="number" class="mr-input-number w-100" id="input_target_pb" placeholder="Contoh: 15" min="0">
+                    <small class="text-muted mt-2 d-block">Dipakai sebagai acuan capaian PB harian setiap MR.</small>
                 </div>
             </div>
-            <div class="modal-footer border-top-0 justify-content-center">
-                <button type="button" class="btn btn-sm btn-secondary" data-dismiss="modal">Batal</button>
-                <button type="button" class="btn btn-sm btn-danger px-4" onclick="saveTargetPB()">Simpan</button>
+            <div class="modal-footer mr-modal-footer justify-content-end">
+                <button type="button" class="mr-btn mr-btn-secondary" data-dismiss="modal">Batal</button>
+                <button type="button" class="mr-btn mr-btn-primary" onclick="saveTargetPB()">Simpan</button>
             </div>
         </div>
     </div>

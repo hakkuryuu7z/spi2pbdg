@@ -134,52 +134,60 @@ function renderDonutChart(labels, data) {
             labels: labels,
             datasets: [{
                 data: data,
-                backgroundColor: ['#00c9a7', '#f6d365', '#ff5e62', '#36A2EB', '#FFCE56', '#9966FF'],
+                backgroundColor: ['#3898ec', '#d99b38', '#3fb950', '#8b949e', '#e5534b', '#6e7681'],
                 borderWidth: 2,
-                borderColor: '#252538' // Sesuain sama background lu
+                borderColor: '#262b31'
             }]
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            cutoutPercentage: 60, // Bikin lubangnya agak pas
+            cutoutPercentage: 62,
             legend: {
-                position: 'right',
-                labels: { fontColor: '#d1d1d1', boxWidth: 12, padding: 15 }
+                position: 'bottom',
+                labels: {
+                    fontColor: '#9aa2ad',
+                    fontFamily: "'Plus Jakarta Sans', sans-serif",
+                    boxWidth: 10,
+                    padding: 10,
+                    fontSize: 11
+                }
             },
             tooltips: {
+                backgroundColor: '#1f2429',
+                borderColor: '#383f47',
+                borderWidth: 1,
+                titleFontColor: '#eceff4',
+                bodyFontColor: '#eceff4',
+                cornerRadius: 4,
                 callbacks: {
                     label: function(tooltipItem, data) {
                         var dataset = data.datasets[tooltipItem.datasetIndex];
                         var currentValue = dataset.data[tooltipItem.index];
-                        return data.labels[tooltipItem.index] + ": " + currentValue + " Member";
+                        return ' ' + data.labels[tooltipItem.index] + ': ' + new Intl.NumberFormat('id-ID').format(currentValue) + ' member';
                     }
                 }
             }
         },
-        // INI PLUGIN AJAIB BUAT NAMPILIN TEKS DI DALAM CHART
         plugins: [{
             afterDraw: function(chart) {
                 var ctx = chart.chart.ctx;
                 var dataset = chart.data.datasets[0];
                 var meta = chart.getDatasetMeta(0);
                 var total = dataset.data.reduce(function(a, b) { return a + b; }, 0);
+                if (total <= 0) return;
 
-                ctx.font = "bold 11px Arial";
+                ctx.font = "600 10px 'Plus Jakarta Sans', Arial, sans-serif";
                 ctx.fillStyle = "#ffffff";
                 ctx.textAlign = "center";
                 ctx.textBaseline = "middle";
 
                 meta.data.forEach(function(element, index) {
                     var value = dataset.data[index];
-                    if (value > 0) {
-                        var percentage = Math.round((value / total) * 100) + "%";
+                    var pctNum = Math.round((value / total) * 100);
+                    if (pctNum >= 6) {
                         var position = element.tooltipPosition();
-                        // Gambar bayangan text biar kebaca di warna terang
-                        ctx.shadowColor = "rgba(0,0,0,0.5)";
-                        ctx.shadowBlur = 4;
-                        ctx.fillText(percentage, position.x, position.y);
-                        ctx.shadowBlur = 0; // reset
+                        ctx.fillText(pctNum + "%", position.x, position.y);
                     }
                 });
             }
@@ -197,12 +205,12 @@ function loadMemberData() {
         var parts = tglLengkap.split('-'); 
         var year = parts[0];
         var monthIndex = parseInt(parts[1]) - 1; 
-        var namaBulan = ["JANUARI", "FEBRUARI", "MARET", "APRIL", "MEI", "JUNI", "JULI", "AGUSTUS", "SEPTEMBER", "OKTOBER", "NOVEMBER", "DESEMBER"];
-        $('#judul_mr').html('Target & Realisasi MR <span class="text-warning"> - ' + namaBulan[monthIndex] + ' ' + year + '</span>');
+        var namaBulan = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+        $('#judul_mr').text('Target & Realisasi MR (' + namaBulan[monthIndex] + ' ' + year + ')');
     }
 
-    var tglIndo = tglLengkap.split('-').reverse().join('-');
-    $('#th_harian').text('GET HARI INI (' + tglIndo + ')');
+    var tglIndo = tglLengkap.split('-').reverse().join('/');
+    $('#th_harian').text('GET (' + tglIndo + ')');
 
     $.ajax({
     url: 'simul/api_table_getmember.php', 
@@ -272,77 +280,71 @@ function loadMemberData() {
                 // Styling GET
                 var widthStyle = persen > 100 ? 100 : persen;
                 if (widthStyle < 0) widthStyle = 0;
-                var progressClass = persen >= 80 ? 'high' : ''; 
-                
-                // Styling PB Baru
+                var getBarCls = persen >= 80 ? 'is-ok' : (persen >= 50 ? '' : 'is-low');
+
+                // Styling PB
                 var widthStylePb = persen_pb > 100 ? 100 : persen_pb;
                 if (widthStylePb < 0) widthStylePb = 0;
+                var pbBarCls = persen_pb >= 80 ? 'is-ok' : 'is-pb';
 
                 var harianSign = harian > 0 ? '+' : '';
-                var harianClass = harian > 0 ? 'text-success' : 'text-muted';
+                var harianClass = harian > 0 ? 'mr-val-pos' : 'text-muted';
 
                 html += '<tr>';
-                html += '<td class="text-center text-muted">' + no++ + '</td>';
-                html += '<td><div class="font-weight-bold" style="color:#d1d1d1; font-size: 0.9rem;">' + mrName + '</div></td>';
-                html += '<td class="text-center"><span class="text-value-main">' + target + '</span></td>';
-                html += '<td class="text-center col-clickable" onclick="showDetailMember(\'' + mrName + '\')" title="Klik untuk lihat detail member"><span class="text-value-main">' + realisasi + '</span></td>';
-                html += '<td class="text-center text-muted"><span style="font-size: 1rem;">' + target_pb + '</span></td>';
-                html += '<td class="text-center font-weight-bold"><span class="text-info" style="font-size: 1.1rem;">' + jml_pb + '</span></td>';
-                
-                // ELEMENT BARU YANG DI-RENDER KE TABEL:
-                html += '<td class="text-center text-light"><span style="font-size: 0.95rem;">' + jml_adt + '</span></td>';
-                html += '<td class="text-center text-light"><span style="font-size: 0.95rem;">' + jml_cod + '</span></td>';
-                html += '<td class="text-right text-light"><span style="font-size: 0.9rem;">Rp ' + formatRupiahAdt + '</span></td>';
-                html += '<td class="text-right text-light"><span style="font-size: 0.9rem;">Rp ' + formatRupiahCod + '</span></td>';
-                html += '<td class="text-right font-weight-bold"><span class="text-success" style="font-size: 1rem;">Rp ' + formatRupiah + '</span></td>';
-                
-                // KOLOM ACHIEV PB & GET
-                html += '<td><div class="d-flex justify-content-between mb-1"><span class="percent-text text-warning">' + persen_pb + '%</span></div><div class="progress-track" style="background-color: rgba(255,193,7,0.1);"><div class="progress-fill" style="width: ' + widthStylePb + '%; background: linear-gradient(90deg, #ff9966, #ffc107);"></div></div></td>';
-                html += '<td><div class="d-flex justify-content-between mb-1"><span class="percent-text">' + persen + '%</span></div><div class="progress-track"><div class="progress-fill ' + progressClass + '" style="width: ' + widthStyle + '%"></div></div></td>';
-                html += '<td class="highlight-column text-center ' + harianClass + '"><span style="font-size:1.1rem">' + harianSign + harian + '</span></td>';
+                html += '<td class="text-center text-muted mr-nowrap">' + no++ + '</td>';
+                html += '<td class="font-weight-bold mr-nowrap">' + mrName + '</td>';
+                html += '<td class="text-right text-muted mr-nowrap">' + target + '</td>';
+                html += '<td class="text-right mr-nowrap"><button type="button" class="mr-num-link" onclick="showDetailMember(\'' + mrName + '\')" title="Lihat daftar member ' + mrName + '">' + realisasi + '</button></td>';
+                html += '<td class="text-right text-muted mr-nowrap">' + target_pb + '</td>';
+                html += '<td class="text-right font-weight-bold mr-nowrap">' + jml_pb + '</td>';
+                html += '<td class="text-right text-muted mr-nowrap">' + jml_adt + '</td>';
+                html += '<td class="text-right text-muted mr-nowrap">' + jml_cod + '</td>';
+                html += '<td class="text-right text-muted mr-nowrap">Rp ' + formatRupiahAdt + '</td>';
+                html += '<td class="text-right text-muted mr-nowrap">Rp ' + formatRupiahCod + '</td>';
+                html += '<td class="text-right font-weight-bold mr-nowrap">Rp ' + formatRupiah + '</td>';
+                html += '<td class="mr-nowrap"><div class="mr-bar-wrap"><span class="mr-bar-label">' + persen_pb + '%</span><div class="mr-bar-track"><div class="mr-bar-fill ' + pbBarCls + '" style="width:' + widthStylePb + '%"></div></div></div></td>';
+                html += '<td class="mr-nowrap"><div class="mr-bar-wrap"><span class="mr-bar-label">' + persen + '%</span><div class="mr-bar-track"><div class="mr-bar-fill ' + getBarCls + '" style="width:' + widthStyle + '%"></div></div></div></td>';
+                html += '<td class="mr-col-daily text-right mr-nowrap ' + harianClass + '">' + harianSign + harian + '</td>';
                 html += '</tr>';
             });
 
             // Perhitungan Total (Grand Total)
             var totPersen = totTarget > 0 ? Math.round((totGet / totTarget) * 100) : (totGet > 0 ? 100 : 0);
             var totWidthStyle = totPersen > 100 ? 100 : totPersen;
-            var totProgressClass = totPersen >= 80 ? 'high' : '';
-            
+            var totGetBarCls = totPersen >= 80 ? 'is-ok' : (totPersen >= 50 ? '' : 'is-low');
+
             // Perhitungan Total PB Baru
             var totPersenPb = totTargetPB > 0 ? Math.round((totJmlPB / totTargetPB) * 100) : (totJmlPB > 0 ? 100 : 0);
             var totWidthStylePb = totPersenPb > 100 ? 100 : totPersenPb;
+            var totPbBarCls = totPersenPb >= 80 ? 'is-ok' : 'is-pb';
 
             var formatTotRupiahAdt = new Intl.NumberFormat('id-ID').format(totRupiahAdt);
             var formatTotRupiahCod = new Intl.NumberFormat('id-ID').format(totRupiahCod);
             var formatTotRupiah = new Intl.NumberFormat('id-ID').format(totRupiah);
 
             $('#body_target_mr').html(html);
-            
-            // FOOTER BARU (GRAND TOTAL) SESUAI URUTAN
-            var footerHtml = '<tr class="footer-row" style="border-top: 2px solid #444; background-color: rgba(0,0,0,0.2); font-size:0.95rem;">';
-            footerHtml += '<td colspan="2" class="text-right text-white font-weight-bold" style="padding-right:20px;">TOTAL AREA</td>';
-            footerHtml += '<td class="text-center text-white font-weight-bold" style="font-size:1.1rem;">' + totTarget + '</td>';
-            footerHtml += '<td class="text-center text-white font-weight-bold" style="font-size:1.1rem;">' + totGet + '</td>';
-            footerHtml += '<td class="text-center text-muted font-weight-bold" style="font-size:1.1rem;">' + totTargetPB + '</td>';
-            footerHtml += '<td class="text-center text-info font-weight-bold" style="font-size:1.1rem;">' + totJmlPB + '</td>';
-            
-            // FOOTER BARU
-            footerHtml += '<td class="text-center text-white font-weight-bold" style="font-size:1rem;">' + totJmlAdt + '</td>';
-            footerHtml += '<td class="text-center text-white font-weight-bold" style="font-size:1rem;">' + totJmlCod + '</td>';
-            footerHtml += '<td class="text-right text-white font-weight-bold" style="font-size:1rem;">Rp ' + formatTotRupiahAdt + '</td>';
-            footerHtml += '<td class="text-right text-white font-weight-bold" style="font-size:1rem;">Rp ' + formatTotRupiahCod + '</td>';
-            footerHtml += '<td class="text-right text-success font-weight-bold" style="font-size:1.1rem;">Rp ' + formatTotRupiah + '</td>';
 
-            footerHtml += '<td><div class="d-flex justify-content-between mb-1"><span class="percent-text text-warning">' + totPersenPb + '%</span></div><div class="progress-track" style="background-color: rgba(255,193,7,0.1);"><div class="progress-fill" style="width: ' + totWidthStylePb + '%; background: linear-gradient(90deg, #ff9966, #ffc107);"></div></div></td>';
-            footerHtml += '<td><div class="d-flex justify-content-between mb-1"><span class="percent-text text-white">' + totPersen + '%</span></div><div class="progress-track" style="background-color: #555;"><div class="progress-fill ' + totProgressClass + '" style="width: ' + totWidthStyle + '%"></div></div></td>';
-            footerHtml += '<td class="text-center text-success font-weight-bold" style="font-size:1.1rem;">+' + totHarian + '</td></tr>';
-            
+            var footerHtml = '<tr>';
+            footerHtml += '<td colspan="2" class="mr-nowrap">Total</td>';
+            footerHtml += '<td class="text-right mr-nowrap">' + totTarget + '</td>';
+            footerHtml += '<td class="text-right mr-nowrap">' + totGet + '</td>';
+            footerHtml += '<td class="text-right text-muted mr-nowrap">' + totTargetPB + '</td>';
+            footerHtml += '<td class="text-right mr-nowrap">' + totJmlPB + '</td>';
+            footerHtml += '<td class="text-right mr-nowrap">' + totJmlAdt + '</td>';
+            footerHtml += '<td class="text-right mr-nowrap">' + totJmlCod + '</td>';
+            footerHtml += '<td class="text-right mr-nowrap">Rp ' + formatTotRupiahAdt + '</td>';
+            footerHtml += '<td class="text-right mr-nowrap">Rp ' + formatTotRupiahCod + '</td>';
+            footerHtml += '<td class="text-right mr-val-pos mr-nowrap">Rp ' + formatTotRupiah + '</td>';
+            footerHtml += '<td class="mr-nowrap"><div class="mr-bar-wrap"><span class="mr-bar-label">' + totPersenPb + '%</span><div class="mr-bar-track"><div class="mr-bar-fill ' + totPbBarCls + '" style="width:' + totWidthStylePb + '%"></div></div></div></td>';
+            footerHtml += '<td class="mr-nowrap"><div class="mr-bar-wrap"><span class="mr-bar-label">' + totPersen + '%</span><div class="mr-bar-track"><div class="mr-bar-fill ' + totGetBarCls + '" style="width:' + totWidthStyle + '%"></div></div></div></td>';
+            footerHtml += '<td class="text-right mr-val-pos mr-nowrap">+' + totHarian + '</td></tr>';
+
             $('#foot_target_mr').html(footerHtml);
 
             renderDonutChart(chartLabels, chartData);
 
         } else {
-                $('#body_target_mr').html('<tr><td colspan="6" class="text-center text-muted p-5">Data tidak ditemukan untuk tanggal ini.</td></tr>');
+                $('#body_target_mr').html('<tr><td colspan="14" class="text-center text-muted p-4">Belum ada data pada tanggal ini.</td></tr>');
                 $('#foot_target_mr').html('');
                 $('#info_total_member').text('0'); $('#info_target_bulanan').text('0');
                 if (mrDonutChart != null) mrDonutChart.destroy();
@@ -350,7 +352,7 @@ function loadMemberData() {
         },
         error: function(xhr, status, error) {
             console.error("Error load data:", error);
-            $('#body_target_mr').html('<tr><td colspan="6" class="text-center text-danger">Gagal memuat data.</td></tr>');
+            $('#body_target_mr').html('<tr><td colspan="14" class="text-center text-danger p-4">Gagal memuat data MR.</td></tr>');
         }
     });
 }
@@ -411,8 +413,8 @@ function loadGETComparison() {
                 $('#widget_get_sales_count').text(summary.total_mr);
                 $('#badge_periode_range').text(summary.start_display + ' - ' + summary.end_display);
 
-                var subtitle = 'Grafik analisis perolehan member periode <span class="text-info font-weight-bold">' + summary.start_display + '</span> s/d <span class="text-info font-weight-bold">' + summary.end_display + '</span> (Total: ' + summary.total_get + ' Member)';
-                $('#get_chart_subtitle').html(subtitle);
+                var subtitle = 'Periode ' + summary.start_display + ' s/d ' + summary.end_display + ' (' + summary.total_get + ' member)';
+                $('#get_chart_subtitle').text(subtitle);
 
                 // Siapkan data untuk Bar Chart
                 var chartLabels = [];
@@ -453,11 +455,11 @@ function renderGetBarChart(labels, data, fullData, summary) {
 
     for (var i = 0; i < data.length; i++) {
         if (data[i] === maxVal && maxVal > 0) {
-            bgColors.push('rgba(255, 193, 7, 0.85)');
-            borderColors.push('#ffc107');
+            bgColors.push('rgba(217, 155, 56, 0.85)');
+            borderColors.push('#d99b38');
         } else {
-            bgColors.push('rgba(0, 201, 167, 0.75)');
-            borderColors.push('#00d2ff');
+            bgColors.push('rgba(56, 152, 236, 0.82)');
+            borderColors.push('#3898ec');
         }
     }
 
@@ -466,13 +468,13 @@ function renderGetBarChart(labels, data, fullData, summary) {
         data: {
             labels: labels,
             datasets: [{
-                label: 'Jumlah GET Member',
+                label: 'GET Member',
                 data: data,
                 backgroundColor: bgColors,
                 borderColor: borderColors,
-                borderWidth: 1.5,
-                hoverBackgroundColor: 'rgba(0, 210, 255, 0.95)',
-                hoverBorderColor: '#ffffff'
+                borderWidth: 1,
+                hoverBackgroundColor: 'rgba(88, 166, 255, 0.95)',
+                hoverBorderColor: '#eceff4'
             }]
         },
         options: {
@@ -482,27 +484,26 @@ function renderGetBarChart(labels, data, fullData, summary) {
                 display: false
             },
             tooltips: {
-                backgroundColor: 'rgba(20, 20, 35, 0.95)',
-                titleFontColor: '#ffffff',
+                backgroundColor: '#1f2429',
+                titleFontColor: '#eceff4',
                 titleFontStyle: 'bold',
-                bodyFontColor: '#00d2ff',
-                borderColor: '#444',
+                bodyFontColor: '#eceff4',
+                borderColor: '#383f47',
                 borderWidth: 1,
-                cornerRadius: 8,
-                xPadding: 12,
-                yPadding: 10,
+                cornerRadius: 4,
+                xPadding: 10,
+                yPadding: 8,
                 callbacks: {
                     title: function(items, d) {
-                        return 'Salesman (MR): ' + items[0].xLabel;
+                        return 'MR: ' + items[0].xLabel;
                     },
                     label: function(item, d) {
                         var val = item.yLabel;
                         var mrItem = fullData[item.index];
                         var kontribusi = mrItem ? mrItem.kontribusi : 0;
                         return [
-                            ' GET Member: ' + val + ' Member',
-                            ' Kontribusi: ' + kontribusi + '%',
-                            ' (Klik batang untuk lihat detail)'
+                            ' GET: ' + val + ' member',
+                            ' Kontribusi: ' + kontribusi + '%'
                         ];
                     }
                 }
@@ -510,22 +511,21 @@ function renderGetBarChart(labels, data, fullData, summary) {
             scales: {
                 xAxes: [{
                     gridLines: {
-                        display: false,
-                        color: 'rgba(255, 255, 255, 0.05)'
+                        display: false
                     },
                     ticks: {
-                        fontColor: '#e2e2e2',
-                        fontStyle: 'bold',
-                        fontSize: 12
+                        fontColor: '#9aa2ad',
+                        fontSize: 11
                     }
                 }],
                 yAxes: [{
                     gridLines: {
-                        color: 'rgba(255, 255, 255, 0.08)',
-                        zeroLineColor: 'rgba(255, 255, 255, 0.2)'
+                        color: 'rgba(255, 255, 255, 0.06)',
+                        zeroLineColor: 'rgba(255, 255, 255, 0.12)'
                     },
                     ticks: {
-                        fontColor: '#8f9bb3',
+                        fontColor: '#9aa2ad',
+                        fontSize: 11,
                         beginAtZero: true,
                         precision: 0,
                         suggestedMax: maxVal > 0 ? maxVal + Math.ceil(maxVal * 0.15) + 1 : 5
@@ -556,12 +556,10 @@ function renderGetBarChart(labels, data, fullData, summary) {
                             var dataVal = dataset.data[index];
                             var pos = element.tooltipPosition();
                             c.save();
-                            c.font = "bold 12px Arial";
-                            c.fillStyle = "#ffffff";
+                            c.font = "600 11px 'Plus Jakarta Sans', Arial, sans-serif";
+                            c.fillStyle = "#eceff4";
                             c.textAlign = "center";
                             c.textBaseline = "bottom";
-                            c.shadowColor = "rgba(0, 0, 0, 0.9)";
-                            c.shadowBlur = 4;
                             c.fillText(dataVal, pos.x, pos.y - 4);
                             c.restore();
                         });
@@ -582,40 +580,20 @@ function renderRankGetTable(list, summary) {
 
     $.each(list, function(idx, item) {
         var rankNo = idx + 1;
-        var badgeClass = 'badge-dark text-muted';
-        var badgeText = '#' + rankNo;
+        var isTop = (rankNo === 1 && item.total_get > 0);
+        var barCls = isTop ? 'is-pb' : '';
 
-        if (rankNo === 1 && item.total_get > 0) {
-            badgeClass = 'badge-warning text-dark font-weight-bold';
-            badgeText = '<i class="fas fa-trophy mr-1"></i>#1';
-        } else if (rankNo === 2 && item.total_get > 0) {
-            badgeClass = 'badge-secondary text-white font-weight-bold';
-            badgeText = '#2';
-        } else if (rankNo === 3 && item.total_get > 0) {
-            badgeClass = 'badge-danger text-white font-weight-bold';
-            badgeText = '#3';
-        }
-
-        var barGradient = rankNo === 1 
-            ? 'linear-gradient(90deg, #ff9966, #ffc107)' 
-            : 'linear-gradient(90deg, #00c9a7, #00d2ff)';
-
-        html += '<tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">';
-        html += '  <td width="15%" class="align-middle" style="padding: 8px 4px;">';
-        html += '    <span class="badge ' + badgeClass + '" style="font-size:0.75rem;">' + badgeText + '</span>';
-        html += '  </td>';
-        html += '  <td width="55%" class="align-middle" style="padding: 8px 4px;">';
-        html += '    <div class="font-weight-bold text-white" style="font-size:0.9rem;">' + item.salesman + '</div>';
-        html += '    <div class="progress" style="height: 5px; background-color: rgba(255,255,255,0.1); border-radius: 4px; margin-top: 3px;">';
-        html += '      <div class="progress-bar" style="width: ' + item.kontribusi + '%; background: ' + barGradient + '; border-radius: 4px;"></div>';
+        html += '<tr>';
+        html += '  <td style="width:30px"><span class="mr-rank-no ' + (isTop ? 'is-top' : '') + '">' + rankNo + '</span></td>';
+        html += '  <td>';
+        html += '    <div class="d-flex justify-content-between align-items-baseline" style="font-size:0.82rem">';
+        html += '      <span class="font-weight-bold">' + item.salesman + '</span>';
+        html += '      <span class="text-muted" style="font-size:0.73rem">' + item.kontribusi + '%</span>';
         html += '    </div>';
-        html += '    <small class="text-muted" style="font-size: 0.7rem;">' + item.kontribusi + '% kontribusi</small>';
+        html += '    <div class="mr-bar-track mt-1"><div class="mr-bar-fill ' + barCls + '" style="width:' + item.kontribusi + '%"></div></div>';
         html += '  </td>';
-        html += '  <td width="30%" class="text-right align-middle" style="padding: 8px 4px;">';
-        html += '    <span class="font-weight-bold text-info mr-2" style="font-size:1.1rem;">' + item.total_get + '</span>';
-        html += '    <button class="btn btn-xs btn-outline-info" style="padding: 2px 6px; font-size: 0.7rem;" onclick="showDetailMemberRange(\'' + item.salesman + '\')" title="Lihat detail member ' + item.salesman + '">';
-        html += '      <i class="fas fa-eye"></i>';
-        html += '    </button>';
+        html += '  <td class="text-right mr-nowrap" style="width:92px">';
+        html += '    <button type="button" class="mr-num-link" onclick="showDetailMemberRange(\'' + item.salesman + '\')" title="Lihat detail member ' + item.salesman + '">' + item.total_get + ' mbr</button>';
         html += '  </td>';
         html += '</tr>';
     });
@@ -661,29 +639,26 @@ function loadPBComparison() {
                     var persen = parseFloat(item.persen);
                     var mrName = item.salesman;
 
-                    var gradientStyle = '';
-                    if(persen >= 90) gradientStyle = 'background: linear-gradient(90deg, #00c9a7, #00d2ff); box-shadow: 0 0 10px rgba(0,210,255,0.5);';
-                    else if(persen >= 70) gradientStyle = 'background: linear-gradient(90deg, #f6d365, #fda085);';
-                    else gradientStyle = 'background: linear-gradient(90deg, #ff9966, #ff5e62);';
+                    var barCls = persen >= 90 ? 'is-ok' : (persen >= 70 ? 'is-warn' : 'is-low');
 
                     html += '<tr>';
-                    html += '<td class="text-center text-muted">' + no++ + '</td>';
-                    html += '<td><div class="font-weight-bold" style="color:#e2e2e2;">' + mrName + '</div></td>';
-                    
-                    var todayClass = totalToday > 0 ? 'text-warning font-weight-bold' : 'text-muted';
+                    html += '<td class="text-center text-muted mr-nowrap">' + no++ + '</td>';
+                    html += '<td class="font-weight-bold mr-nowrap">' + mrName + '</td>';
+
+                    var todayClass = totalToday > 0 ? 'mr-val-warn font-weight-bold' : 'text-muted';
                     var todaySign = totalToday > 0 ? '+' : '';
-                    html += '<td class="text-center" style="border-right: 1px solid #444; background-color:rgba(255, 193, 7, 0.05);">';
-                    html += '   <span class="'+todayClass+'" style="font-size:1.1rem">' + todaySign + totalToday + '</span>';
-                    html += '   <div style="font-size:0.7rem; color:#888;">Valid: '+validToday+'</div>';
+                    html += '<td class="text-right mr-nowrap">';
+                    html += '  <span class="' + todayClass + '">' + todaySign + totalToday + '</span>';
+                    html += '  <div class="text-muted" style="font-size:0.71rem">Valid ' + validToday + '</div>';
                     html += '</td>';
 
-                    html += '<td class="text-center"><span class="text-value-main">' + totalRange + '</span></td>';
-                    html += '<td class="text-center"><span class="font-weight-bold text-success">' + validRange + '</span></td>';
-                    html += '<td class="text-center"><span class="font-weight-bold text-danger">' + batalRange + '</span></td>';
-                    
+                    html += '<td class="text-right font-weight-bold mr-nowrap">' + totalRange + '</td>';
+                    html += '<td class="text-right mr-val-pos mr-nowrap">' + validRange + '</td>';
+                    html += '<td class="text-right ' + (batalRange > 0 ? 'mr-val-neg' : 'text-muted') + ' mr-nowrap">' + batalRange + '</td>';
+
                     html += '<td>';
-                    html += '   <div class="d-flex justify-content-between mb-1"><span class="small font-weight-bold text-white">' + persen + '% Valid</span></div>';
-                    html += '   <div class="progress-track"><div style="height:100%; border-radius:10px; width:'+persen+'%; '+gradientStyle+'"></div></div>';
+                    html += '  <div class="mr-bar-wrap"><span class="mr-bar-label">' + persen + '% valid</span>';
+                    html += '  <div class="mr-bar-track"><div class="mr-bar-fill ' + barCls + '" style="width:' + persen + '%"></div></div></div>';
                     html += '</td></tr>';
                 });
                 $('#body_pb_mr').html(html);
@@ -808,49 +783,49 @@ function renderSleeperTable() {
         
         var statusBadge = '';
         if (item.status_saat_ini === 'Sleeper Kembali') {
-            statusBadge = '<span class="badge badge-warning" style="font-weight:600; padding:5px 8px;"><i class="fas fa-undo-alt mr-1"></i>Sleeper Kembali</span>';
+            statusBadge = '<span class="mr-tag mr-tag-return">Sleeper Kembali</span>';
         } else {
-            statusBadge = '<span class="badge badge-danger" style="font-weight:600; padding:5px 8px;"><i class="fas fa-bed mr-1"></i>Sleeper</span>';
+            statusBadge = '<span class="mr-tag mr-tag-sleeper">Sleeper</span>';
         }
 
         var tglRegis = item.tgl_registrasi ? item.tgl_registrasi : '-';
-        var tglBelanja = item.tgl_struk_terakhir ? item.tgl_struk_terakhir : '<span class="text-muted font-italic">Belum Belanja</span>';
+        var tglBelanja = item.tgl_struk_terakhir ? item.tgl_struk_terakhir : '<span class="text-muted">Belum belanja</span>';
         var alamatText = item.alamat ? item.alamat : '-';
-        var salesmanBadge = item.no_salesman ? '<span class="badge badge-dark border border-secondary text-info">' + item.no_salesman + '</span>' : '-';
+        var salesmanBadge = item.no_salesman ? '<span class="mr-tag">' + item.no_salesman + '</span>' : '-';
 
         html += '<tr>';
-        html += '<td class="text-center text-muted">' + actualNo + '</td>';
-        html += '<td><span class="badge badge-secondary" style="font-size:0.9em; background-color:#343a40; border:1px solid #555;">' + item.kdmember + '</span></td>';
-        html += '<td class="font-weight-bold text-light">' + item.nama_member + '</td>';
-        html += '<td class="small text-muted" style="line-height:1.2; max-width:220px;">' + alamatText + '</td>';
-        html += '<td class="text-center text-info font-weight-bold">' + tglRegis + '</td>';
-        html += '<td class="text-center text-danger font-weight-bold">' + tglBelanja + '</td>';
-        html += '<td class="text-center font-weight-bold text-warning">' + item.bulan_tidur_sekarang + ' bln</td>';
-        html += '<td class="text-center">' + salesmanBadge + '</td>';
-        html += '<td class="text-center">' + statusBadge + '</td>';
-        html += '<td class="text-right text-success font-weight-bold small">Rp ' + omzetFormatted + '</td>';
+        html += '<td class="text-center text-muted mr-nowrap">' + actualNo + '</td>';
+        html += '<td class="mr-code font-weight-bold mr-nowrap">' + item.kdmember + '</td>';
+        html += '<td class="font-weight-bold">' + item.nama_member + '</td>';
+        html += '<td class="small text-muted" style="line-height:1.3; max-width:240px;">' + alamatText + '</td>';
+        html += '<td class="mr-nowrap text-muted">' + tglRegis + '</td>';
+        html += '<td class="mr-nowrap">' + tglBelanja + '</td>';
+        html += '<td class="text-right mr-nowrap mr-val-warn font-weight-bold">' + item.bulan_tidur_sekarang + ' bln</td>';
+        html += '<td class="text-center mr-nowrap">' + salesmanBadge + '</td>';
+        html += '<td class="text-center mr-nowrap">' + statusBadge + '</td>';
+        html += '<td class="text-right mr-nowrap font-weight-bold">Rp ' + omzetFormatted + '</td>';
         html += '</tr>';
     });
 
     $('#body_sleeper').html(html);
     var showEnd = endIndex > totalItems ? totalItems : endIndex;
-    $('#sleeperPageInfo').html('Menampilkan <span class="text-white">' + (startIndex + 1) + '</span> - <span class="text-white">' + showEnd + '</span> dari <span class="text-white">' + totalItems + '</span> Member Sleeper');
+    $('#sleeperPageInfo').text('Menampilkan ' + (startIndex + 1) + '–' + showEnd + ' dari ' + totalItems + ' member');
     renderSleeperPagination(totalItems);
 }
 
 function renderSleeperPagination(totalItems) {
     var totalPages = Math.ceil(totalItems / sleeperItemsPerPage);
     if (totalPages <= 1) { $('#sleeperPaginationControls').html(''); return; }
-    var html = '<ul class="pagination-modern">';
+    var html = '<ul class="mr-pagination">';
     var prevDisabled = currentSleeperPage === 1 ? 'disabled' : '';
-    html += '<li class="page-item-modern ' + prevDisabled + '" onclick="if(!this.classList.contains(\'disabled\')) changeSleeperPage(' + (currentSleeperPage - 1) + ')"><span class="page-link-modern"><i class="fas fa-chevron-left"></i></span></li>';
+    html += '<li class="mr-page-item ' + prevDisabled + '"><button type="button" class="mr-page-btn" ' + (prevDisabled ? 'disabled' : 'onclick="changeSleeperPage(' + (currentSleeperPage - 1) + ')"') + '>&lsaquo;</button></li>';
     var startPage = Math.max(1, currentSleeperPage - 2); var endPage = Math.min(totalPages, currentSleeperPage + 2);
     for (var i = startPage; i <= endPage; i++) {
         var activeClass = i === currentSleeperPage ? 'active' : '';
-        html += '<li class="page-item-modern ' + activeClass + '" onclick="changeSleeperPage(' + i + ')"><span class="page-link-modern">' + i + '</span></li>';
+        html += '<li class="mr-page-item ' + activeClass + '"><button type="button" class="mr-page-btn" onclick="changeSleeperPage(' + i + ')">' + i + '</button></li>';
     }
     var nextDisabled = currentSleeperPage === totalPages ? 'disabled' : '';
-    html += '<li class="page-item-modern ' + nextDisabled + '" onclick="if(!this.classList.contains(\'disabled\')) changeSleeperPage(' + (currentSleeperPage + 1) + ')"><span class="page-link-modern"><i class="fas fa-chevron-right"></i></span></li></ul>';
+    html += '<li class="mr-page-item ' + nextDisabled + '"><button type="button" class="mr-page-btn" ' + (nextDisabled ? 'disabled' : 'onclick="changeSleeperPage(' + (currentSleeperPage + 1) + ')"') + '>&rsaquo;</button></li></ul>';
     $('#sleeperPaginationControls').html(html);
 }
 
@@ -1010,32 +985,32 @@ function renderDetailTable() {
     var slicedData = data.slice(startIndex, endIndex); var html = '';
     
     $.each(slicedData, function(i, item){
-        var actualNo = startIndex + i + 1; 
-        html += '<tr><td class="text-center text-muted">' + actualNo + '</td>';
-        html += '<td><span class="badge-code">' + item.kode + '</span></td>';
-        html += '<td class="font-weight-bold text-white">' + item.nama + '</td>';
-        html += '<td class="small text-muted" style="line-height:1.2;">' + item.alamat + '</td>';
-        html += '<td class="text-center text-info">' + item.tgl_reg + '</td></tr>';
+        var actualNo = startIndex + i + 1;
+        html += '<tr><td class="text-center text-muted mr-nowrap">' + actualNo + '</td>';
+        html += '<td class="mr-code font-weight-bold mr-nowrap">' + item.kode + '</td>';
+        html += '<td class="font-weight-bold">' + item.nama + '</td>';
+        html += '<td class="small text-muted" style="line-height:1.3;">' + item.alamat + '</td>';
+        html += '<td class="mr-nowrap text-muted">' + item.tgl_reg + '</td></tr>';
     });
     $('#body_detail_member').html(html);
     var showEnd = endIndex > totalItems ? totalItems : endIndex;
-    $('#pageInfo').text('Menampilkan ' + (startIndex + 1) + ' - ' + showEnd + ' dari ' + totalItems + ' data');
+    $('#pageInfo').text('Menampilkan ' + (startIndex + 1) + '–' + showEnd + ' dari ' + totalItems + ' data');
     renderPaginationControls(totalItems);
 }
 
 function renderPaginationControls(totalItems) {
     var totalPages = Math.ceil(totalItems / itemsPerPage);
     if (totalPages <= 1) { $('#paginationControls').html(''); return; }
-    var html = '<ul class="pagination-modern">';
+    var html = '<ul class="mr-pagination">';
     var prevDisabled = currentDetailPage === 1 ? 'disabled' : '';
-    html += '<li class="page-item-modern ' + prevDisabled + '" onclick="if(!this.classList.contains(\'disabled\')) changeDetailPage(' + (currentDetailPage - 1) + ')"><span class="page-link-modern"><i class="fas fa-chevron-left"></i></span></li>';
+    html += '<li class="mr-page-item ' + prevDisabled + '"><button type="button" class="mr-page-btn" ' + (prevDisabled ? 'disabled' : 'onclick="changeDetailPage(' + (currentDetailPage - 1) + ')"') + '>&lsaquo;</button></li>';
     var startPage = Math.max(1, currentDetailPage - 2); var endPage = Math.min(totalPages, currentDetailPage + 2);
     for (var i = startPage; i <= endPage; i++) {
         var activeClass = i === currentDetailPage ? 'active' : '';
-        html += '<li class="page-item-modern ' + activeClass + '" onclick="changeDetailPage(' + i + ')"><span class="page-link-modern">' + i + '</span></li>';
+        html += '<li class="mr-page-item ' + activeClass + '"><button type="button" class="mr-page-btn" onclick="changeDetailPage(' + i + ')">' + i + '</button></li>';
     }
     var nextDisabled = currentDetailPage === totalPages ? 'disabled' : '';
-    html += '<li class="page-item-modern ' + nextDisabled + '" onclick="if(!this.classList.contains(\'disabled\')) changeDetailPage(' + (currentDetailPage + 1) + ')"><span class="page-link-modern"><i class="fas fa-chevron-right"></i></span></li></ul>';
+    html += '<li class="mr-page-item ' + nextDisabled + '"><button type="button" class="mr-page-btn" ' + (nextDisabled ? 'disabled' : 'onclick="changeDetailPage(' + (currentDetailPage + 1) + ')"') + '>&rsaquo;</button></li></ul>';
     $('#paginationControls').html(html);
 }
 

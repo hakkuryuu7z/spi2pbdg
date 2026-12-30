@@ -15,6 +15,9 @@ if (!$conn) {
     exit;
 }
 
+// Batasi waktu eksekusi query agar laporan berat tidak menggantung & menghabiskan koneksi DB
+@pg_query($conn, "SET statement_timeout = '15s'");
+
 // date_default_timezone_set('asia/jakarta');
 
 // $formatter = new IntlDateFormatter(
