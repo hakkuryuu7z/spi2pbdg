@@ -4,6 +4,8 @@ if (session_status() === PHP_SESSION_NONE) {
   @session_start();
 }
 require_once __DIR__ . '/../includes/branch_info.php';
+require_once __DIR__ . '/../includes/whitelist_helper.php';
+$orbIsEdpIp = whitelist_is_ip_allowed(whitelist_get_client_ip(), 'edp');
 
 // Ambil nama file halaman saat ini (case-insensitive check untuk Monitoring_pareto.php)
 $current_page = basename($_SERVER['PHP_SELF']);
@@ -100,7 +102,7 @@ $current_page_lower = strtolower($current_page);
           $evaluasi_open = in_array($current_page_lower, $evaluasi_pages) ? 'menu-open' : '';
 
           // Grup OPR EDP
-          $edp_pages = ['cekpagi.php', 'monitoringoperasi.php', 'data_export_center.php'];
+          $edp_pages = ['cekpagi.php', 'monitoringoperasi.php', 'data_export_center.php', 'pengaturan_whitelist.php', 'setup.php'];
           $edp_active = in_array($current_page_lower, $edp_pages) ? 'active' : '';
           $edp_open = in_array($current_page_lower, $edp_pages) ? 'menu-open' : '';
 
@@ -125,6 +127,8 @@ $current_page_lower = strtolower($current_page);
           $pareto_active = ($current_page_lower == 'monitoring_pareto.php') ? 'active' : '';
           $cek_pagi_active = ($current_page_lower == 'cekpagi.php') ? 'active' : '';
           $monitoring_db_active = ($current_page_lower == 'monitoringoperasi.php') ? 'active' : '';
+          $whitelist_active = ($current_page_lower == 'pengaturan_whitelist.php') ? 'active' : '';
+          $setup_active = ($current_page_lower == 'setup.php') ? 'active' : '';
           $ongkir_vs_margin = ($current_page_lower == 'ongkir_vs_margin.php') ? 'active' : '';
           $report_spi = ($current_page_lower == 'report.php') ? 'active' : '';
           $export_active = ($current_page_lower == 'data_export_center.php') ? 'active' : '';
@@ -335,6 +339,18 @@ $current_page_lower = strtolower($current_page);
                 <a href="data_export_center.php" class="nav-link <?php echo $export_active; ?>">
                   <i class="fas fa-file-excel nav-icon"></i>
                   <p>Export Laporan</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="pengaturan_whitelist.php" class="nav-link <?php echo $whitelist_active; ?>">
+                  <i class="fas fa-user-shield nav-icon"></i>
+                  <p>Pengaturan Whitelist</p>
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="setup.php" class="nav-link <?php echo $setup_active; ?>">
+                  <i class="fas fa-sliders-h nav-icon"></i>
+                  <p>Pengaturan Sistem</p>
                 </a>
               </li>
             </ul>

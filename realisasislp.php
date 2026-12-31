@@ -1,6 +1,5 @@
 <?php
-// include "dashboard/query.php";
-
+require_once __DIR__ . '/api_akses_all.php';
 ?>
 <!DOCTYPE html>
 <html lang="en">

@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/api_akses_all.php'; ?>
 <!DOCTYPE html>
 <html lang="id">
 

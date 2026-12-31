@@ -9,7 +9,18 @@
  */
 
 if (!defined('KODEIGR_CABANG')) {
-    define('KODEIGR_CABANG', '2P');
+    $__misiBranchCode = '2P';
+    $__branchInfoFile = dirname(__DIR__) . '/includes/branch_info.php';
+    if (is_file($__branchInfoFile)) {
+        require_once $__branchInfoFile;
+        if (function_exists('orb_branch_code')) {
+            $__detectedCode = trim(orb_branch_code());
+            if ($__detectedCode !== '') {
+                $__misiBranchCode = $__detectedCode;
+            }
+        }
+    }
+    define('KODEIGR_CABANG', $__misiBranchCode);
 }
 
 /**
@@ -102,60 +113,21 @@ function ecKeluar(array $data, int $status = 200): void
 }
 
 /**
- * Ambil IP pengunjung (konsisten dengan api_akses_all.php).
+ * Ambil IP pengunjung (delegasi ke includes/whitelist_helper.php).
  */
 function misiGetClientIp(): string
 {
-    $headers = [
-        'HTTP_CLIENT_IP',
-        'HTTP_X_FORWARDED_FOR',
-        'HTTP_X_FORWARDED',
-        'HTTP_X_CLUSTER_CLIENT_IP',
-        'HTTP_FORWARDED_FOR',
-        'HTTP_FORWARDED',
-        'REMOTE_ADDR',
-    ];
-    foreach ($headers as $key) {
-        if (!empty($_SERVER[$key])) {
-            $parts = explode(',', (string) $_SERVER[$key]);
-            return trim($parts[0]);
-        }
-    }
-    return 'UNKNOWN';
+    require_once dirname(__DIR__) . '/includes/whitelist_helper.php';
+    return whitelist_get_client_ip();
 }
 
 /**
- * Daftar IP whitelist dari api_akses_all.php.
+ * Cek IP whitelist terpusat dari config/whitelist.json.
  */
 function misiIpDiizinkan(string $ip): bool
 {
-    $allowedIps = [
-        '172.26.15.1',
-        '172.26.15.2',
-        '172.26.3.3',
-        '172.26.11.6',
-        '172.26.11.11',
-        '172.26.11.12',
-        '100.95.22.11',
-        '172.26.15.3',
-        '172.26.15.4',
-        '172.26.15.5',
-        '172.26.15.6',
-        '192.168.152.2',
-        '172.26.15.19',
-        '192.168.173.30',
-        '100.90.67.47',
-        '192.168.164.12',
-        '100.106.176.100',
-        '192.168.195.70',
-        '172.26.24.21',
-        '172.26.19.20',
-        '100.79.188.34',
-        '172.26.6.21',
-        '100.91.197.89',
-        '172.26.34.7',
-    ];
-    return in_array($ip, $allowedIps, true);
+    require_once dirname(__DIR__) . '/includes/whitelist_helper.php';
+    return whitelist_is_ip_allowed($ip, 'general');
 }
 
 /**

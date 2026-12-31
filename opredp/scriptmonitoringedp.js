@@ -53,9 +53,11 @@ function syncDbSwitcherUI() {
 
     const dbLabel = document.getElementById('DB_PGSQL_LABEL');
     if (dbLabel) {
-        dbLabel.textContent = currentDbMode === 'simulasi'
-            ? 'DB PGSQL (172.31.147.181)'
-            : 'DB PGSQL (172.31.147.216)';
+        const hosts = window.OPREDP_DB_HOSTS || {};
+        const hostLabel = currentDbMode === 'simulasi'
+            ? (hosts.simulasi || 'SIMULASI')
+            : (hosts.prod || 'PROD');
+        dbLabel.textContent = 'DB PGSQL (' + hostLabel + ')';
     }
 }
 

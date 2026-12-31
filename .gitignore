@@ -73,3 +73,4 @@ ad.js
 /connection
 .env
 misi-spi-baru/.env
+/config/whitelist.json

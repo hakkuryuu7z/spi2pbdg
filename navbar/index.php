@@ -27,6 +27,8 @@ $orbRouteMap = [
   'cekpagi.php'               => ['OPR EDP', 'Cek Seting Pagi'],
   'monitoringoperasi.php'     => ['OPR EDP', 'Monitoring DB'],
   'data_export_center.php'    => ['OPR EDP', 'Export Laporan'],
+  'pengaturan_whitelist.php'  => ['OPR EDP', 'Pengaturan Whitelist'],
+  'setup.php'                 => ['OPR EDP', 'Pengaturan Sistem'],
 ];
 $orbRoute = $orbRouteMap[$orbPageKey] ?? [$ORB_BRANCH_NAME, 'Operations'];
 $orbRoleLabel = isset($_SESSION['role']) && $_SESSION['role'] !== ''

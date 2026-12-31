@@ -1,0 +1,22 @@
+{
+  "updated_at": "2026-01-01T00:00:00+07:00",
+  "updated_by_ip": "template",
+  "entries": [
+    {
+      "ip": "127.0.0.1",
+      "label": "Localhost Server (IPv4)",
+      "edp": true,
+      "active": true,
+      "created_at": "2026-01-01T00:00:00+07:00",
+      "updated_at": "2026-01-01T00:00:00+07:00"
+    },
+    {
+      "ip": "::1",
+      "label": "Localhost Server (IPv6)",
+      "edp": true,
+      "active": true,
+      "created_at": "2026-01-01T00:00:00+07:00",
+      "updated_at": "2026-01-01T00:00:00+07:00"
+    }
+  ]
+}

@@ -4,34 +4,15 @@
  * serta pembacaan periode aktif dari TBMASTER_PERUSAHAAN.
  */
 
+require_once dirname(__DIR__) . '/includes/app_config.php';
+
 function getOprEdpDbConfig($mode = null)
 {
     if ($mode === null) {
         $mode = isset($_REQUEST['db']) ? strtolower(trim($_REQUEST['db'])) : 'prod';
     }
 
-    $configs = [
-        'prod' => [
-            'mode'   => 'prod',
-            'label'  => 'PROD',
-            'host'   => '172.31.147.216',
-            'port'   => '5432',
-            'dbname' => 'spibdg2p',
-            'user'   => 'edp',
-            'pass'   => '3dp1grVIEW',
-        ],
-        'simulasi' => [
-            'mode'   => 'simulasi',
-            'label'  => 'SIMULASI',
-            'host'   => '172.31.147.181',
-            'port'   => '5432',
-            'dbname' => 'simspibdg2p',
-            'user'   => 'simspibdg2p',
-            'pass'   => 'simspibdg2p',
-        ],
-    ];
-
-    return isset($configs[$mode]) ? $configs[$mode] : $configs['prod'];
+    return app_get_db_config($mode);
 }
 
 function getOprEdpConnection(&$configOut = null)

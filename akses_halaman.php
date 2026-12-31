@@ -1,105 +1,48 @@
 <?php
+if (session_status() === PHP_SESSION_NONE && !headers_sent()) {
+    @session_start();
+}
+require_once __DIR__ . '/includes/app_config.php';
+app_require_setup_or_redirect(false);
 require_once __DIR__ . '/includes/branch_info.php';
+require_once __DIR__ . '/includes/whitelist_helper.php';
 
-// Salin fungsi Anda ke sini
-function get_user_ip()
-{
-    $ip_address = '';
-    if (isset($_SERVER['HTTP_CLIENT_IP'])) {
-        $ip_address = $_SERVER['HTTP_CLIENT_IP'];
-    } elseif (isset($_SERVER['HTTP_X_FORWARDED_FOR'])) {
-        $ip_list = explode(',', $_SERVER['HTTP_X_FORWARDED_FOR']);
-        $ip_address = trim($ip_list[0]);
-    } elseif (isset($_SERVER['HTTP_X_FORWARDED'])) {
-        $ip_address = $_SERVER['HTTP_X_FORWARDED'];
-    } elseif (isset($_SERVER['HTTP_X_CLUSTER_CLIENT_IP'])) {
-        $ip_address = $_SERVER['HTTP_X_CLUSTER_CLIENT_IP'];
-    } elseif (isset($_SERVER['HTTP_FORWARDED_FOR'])) {
-        $ip_address = $_SERVER['HTTP_FORWARDED_FOR'];
-    } elseif (isset($_SERVER['HTTP_FORWARDED'])) {
-        $ip_address = $_SERVER['HTTP_FORWARDED'];
-    } elseif (isset($_SERVER['REMOTE_ADDR'])) {
-        $ip_address = $_SERVER['REMOTE_ADDR'];
-    } else {
-        $ip_address = 'UNKNOWN';
+if (!function_exists('get_user_ip')) {
+    function get_user_ip(): string
+    {
+        return whitelist_get_client_ip();
     }
-
-    return $ip_address;
+}
+if (!function_exists('get_client_ip')) {
+    function get_client_ip(): string
+    {
+        return whitelist_get_client_ip();
+    }
 }
 
-// --- INI BAGIAN LOGIKA UNTUK BLOKIR IP ---
+$visitor_ip = whitelist_get_client_ip();
 
-$allowed_ips = [
-    '172.26.15.1',
-    '172.26.15.2',
-    '172.26.15.3',
-    '172.26.15.4',
-    '172.26.15.5',
-    '172.26.15.6',
-    '192.168.250.8',
-    '172.26.11.6',
-    '100.95.22.11',
-    '100.79.110.74',
-    '172.26.24.21',
-    '192.168.164.12',
-    '192.168.152.2',
-    // '100.111.77.91',
-    '172.26.15.19',
-    '192.168.173.30',
-    '100.90.67.47',
-    '192.168.164.12',
-    '100.106.176.100',
-    '192.168.195.70',
-    '172.26.19.20',
-    '100.79.188.34',
-    '172.26.6.21',
-    '172.26.11.11',
-    '172.26.11.12',
-    '100.91.197.89',
-    '172.26.34.7',
-    '172.26.15.21',
-    // '100.80.192.56',
-    // '127.0.0.1', 
-    '172.26.15.18',
-];
-
-$visitor_ip = get_user_ip();
-
-if (in_array($visitor_ip, $allowed_ips)) {
-    http_response_code(403);
-    header("Location:index.php");
-    die();
+// Jika IP sudah terdaftar aktif di whitelist umum, langsung arahkan ke dashboard (HTTP 302 bersih)
+if (whitelist_is_ip_allowed($visitor_ip, 'general')) {
+    header('Location: ' . whitelist_root_url('index.php'), true, 302);
+    exit();
 }
 
-// ... sisa kode halaman Anda ...
-
-session_start(); // <<< WAJIB ADA DI PALING ATAS
-
-// --- BLOK LOGIKA PENTING ---
-// 1. Cek jika Checker
-if (isset($_SESSION['role']) && $_SESSION['role'] == 'checker') {
-    header("Location: realisasislp.php");
-    die();
+// --- BLOK LOGIKA ROLE SESSION ---
+if (isset($_SESSION['role']) && $_SESSION['role'] === 'checker') {
+    header('Location: ' . whitelist_root_url('realisasislp.php'), true, 302);
+    exit();
 }
-// 2. Cek jika MR (TAMBAHAN BARU)
-if (isset($_SESSION['role']) && $_SESSION['role'] == 'mr') {
-    // Ganti 'dashboard_mr.php' dengan halaman tujuan MR yang sebenarnya
-    header("Location: targetmr.php");
-    die();
-}
-// --------------------------
-
-// (Fungsi get_client_ip duplicate Anda saya biarkan, tapi sebaiknya pakai satu saja)
-function get_client_ip()
-{
-    // ... logika sama dengan get_user_ip ...
-    // Untuk mempersingkat jawaban, saya gunakan logika yang sama
-    return get_user_ip();
+if (isset($_SESSION['role']) && $_SESSION['role'] === 'mr') {
+    header('Location: ' . whitelist_root_url('targetmr.php'), true, 302);
+    exit();
 }
 
-$visitor_ip = get_client_ip();
 $wa_message = urlencode("Halo, saya pengunjung. Mohon whitelist alamat IP saya: " . $visitor_ip);
-$wa_link = "https://wa.me/081214764122?text=" . $wa_message;
+$edp_wa_num = app_normalize_wa_number(app_env_get('EDP_WA_NUMBER', ''));
+$wa_link = $edp_wa_num !== ''
+    ? ("https://wa.me/" . $edp_wa_num . "?text=" . $wa_message)
+    : ("https://wa.me/?text=" . $wa_message);
 
 ?>
 <!DOCTYPE html>
@@ -611,6 +554,10 @@ $wa_link = "https://wa.me/081214764122?text=" . $wa_message;
                 </div>
             </div>
             <div class="gate-top-actions">
+                <a href="pengaturan_whitelist.php" class="gate-theme-btn" style="text-decoration:none;" title="Login Admin EDP untuk kelola whitelist">
+                    <i class="fas fa-user-shield" aria-hidden="true"></i>
+                    <span>Admin EDP</span>
+                </a>
                 <button type="button" class="gate-theme-btn" id="gateThemeToggle" aria-label="Ganti tema Light atau Dark">
                     <i class="fas fa-sun icon-sun" aria-hidden="true"></i>
                     <i class="fas fa-moon icon-moon" aria-hidden="true"></i>

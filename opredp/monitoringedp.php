@@ -280,12 +280,19 @@
                 </div>
             </div>
         </div>
+        <?php
+        require_once __DIR__ . '/db_connect.php';
+        $__oprProdCfg = getOprEdpDbConfig('prod');
+        $__oprSimCfg  = getOprEdpDbConfig('simulasi');
+        $__oprProdHost = $__oprProdCfg['host'] !== '' ? $__oprProdCfg['host'] : 'PROD';
+        $__oprSimHost  = $__oprSimCfg['host'] !== '' ? $__oprSimCfg['host'] : 'SIMULASI';
+        ?>
         <div class="col-xl-2 col-lg-3 col-md-4 col-sm-6 mb-4">
             <div class="stat-card h-100">
                 <div class="card-body">
                     <i class="fas fa-database card-icon"></i>
                     <div class="info-text">
-                        <div class="text-label" id="DB_PGSQL_LABEL">DB PGSQL (172.31.147.216)</div>
+                        <div class="text-label" id="DB_PGSQL_LABEL">DB PGSQL (<?= htmlspecialchars($__oprProdHost) ?>)</div>
                         <div class="h4 data-value" id="DB_PGSQL_STATUS">CHECKING...</div>
                     </div>
                 </div>
@@ -295,4 +302,10 @@
 </div>
 <?php include('modalmonitoringedp.php') ?>
 
+<script>
+window.OPREDP_DB_HOSTS = {
+    prod: <?= json_encode($__oprProdHost, JSON_UNESCAPED_UNICODE) ?>,
+    simulasi: <?= json_encode($__oprSimHost, JSON_UNESCAPED_UNICODE) ?>
+};
+</script>
 <script src="opredp/scriptmonitoringedp.js?v=<?= @filemtime(__DIR__ . '/scriptmonitoringedp.js') ?: time() ?>"></script>
