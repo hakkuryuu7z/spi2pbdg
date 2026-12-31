@@ -341,6 +341,60 @@
     startOrbitalClock();
     initCommandPalette();
 
+    /* Tamper-resistant Author Copyright Guard */
+    (function initAuthorGuard() {
+      var sig = atob('SGFra3VyeXV1N3o=');
+      var url = atob('aHR0cHM6Ly9naXRodWIuY29tL2hha2t1cnl1dTd6');
+      var hash = '5ec01ef03857';
+      var restoring = false;
+
+      function ensureMark() {
+        if (restoring) return;
+        restoring = true;
+        try {
+          var footer = document.querySelector('footer.main-footer');
+          if (!footer) return;
+          var el = footer.querySelector('[data-orb-sig="' + hash + '"]');
+          var year = Math.max(2026, new Date().getFullYear());
+          var branch = (window.ORB_BRANCH_NAME || '').trim();
+          var expectedHtml =
+            '&copy; 2025&ndash;' + year + ' ' +
+            (branch ? '<strong>' + branch.replace(/</g, '&lt;') + '</strong> &middot; ' : '') +
+            'Crafted by <a href="' + url + '" target="_blank" rel="noopener noreferrer" style="font-weight:700;">' + sig + '</a>';
+
+          if (!el) {
+            var host = footer.querySelector('div') || footer;
+            el = document.createElement('span');
+            el.className = 'orb-copyright-lock';
+            el.setAttribute('data-orb-sig', hash);
+            el.innerHTML = expectedHtml;
+            host.insertBefore(el, host.firstChild);
+          } else {
+            if ((el.textContent || '').indexOf(sig) === -1) {
+              el.innerHTML = expectedHtml;
+            }
+            var cs = window.getComputedStyle(el);
+            if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.5) {
+              el.style.setProperty('display', 'inline', 'important');
+              el.style.setProperty('visibility', 'visible', 'important');
+              el.style.setProperty('opacity', '1', 'important');
+            }
+          }
+        } finally {
+          restoring = false;
+        }
+      }
+
+      ensureMark();
+      if (typeof MutationObserver !== 'undefined') {
+        var footerEl = document.querySelector('footer.main-footer');
+        if (footerEl) {
+          var obs = new MutationObserver(ensureMark);
+          obs.observe(footerEl, { childList: true, subtree: true, characterData: true, attributes: true });
+        }
+      }
+    })();
+
     /* Auto-portal Bootstrap modals to <body> so glass backdrop-filter never traps z-index */
     if (typeof window.jQuery !== 'undefined') {
       window.jQuery(document).on('show.bs.modal', '.modal', function () {

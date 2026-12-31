@@ -607,6 +607,10 @@ $wa_link = $edp_wa_num !== ''
                 </div>
             </a>
         </section>
+
+        <footer style="margin-top:26px;text-align:center;font-size:12px;color:var(--orb-text-muted);opacity:0.85;">
+            <?= orb_render_copyright($ORB_BRANCH_NAME) ?>
+        </footer>
     </main>
 
     <div id="visitorModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="titleVisitor">

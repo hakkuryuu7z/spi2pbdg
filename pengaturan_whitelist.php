@@ -110,6 +110,7 @@ if (!$wlIsAuthenticated) :
 
       <div class="wl-login-foot">
         <a href="index.php"><i class="fas fa-arrow-left"></i> Kembali ke Dashboard</a>
+        <div style="margin-top:10px;font-size:11.5px;color:#71717A;"><?= orb_render_copyright($ORB_BRANCH_NAME) ?></div>
       </div>
     </section>
   </main>

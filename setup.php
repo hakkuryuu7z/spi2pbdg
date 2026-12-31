@@ -304,6 +304,10 @@ if ($isSetupComplete) {
         </div>
       </div>
     </form>
+
+    <footer style="text-align:center;font-size:12px;color:var(--st-muted);margin-top:4px;">
+      <?php require_once __DIR__ . '/includes/branch_info.php'; echo orb_render_copyright($isSetupComplete ? $branchTitle : ''); ?>
+    </footer>
   </main>
 
   <script src="setup/script.js?v=<?= @filemtime(__DIR__ . '/setup/script.js') ?: time() ?>"></script>

@@ -98,6 +98,38 @@ if (!function_exists('orb_get_branch_info')) {
     {
         return orb_get_branch_info()['kodeigr'];
     }
+
+    /**
+     * Immutable Author Signature (Hakkuryuu7z) with SHA-256 integrity verification.
+     */
+    function orb_author_mark(): array
+    {
+        $sigB64 = 'SGFra3VyeXV1N3o=';
+        $urlB64 = 'aHR0cHM6Ly9naXRodWIuY29tL2hha2t1cnl1dTd6';
+        $digest = '5ec01ef03857454f39062ac826bd188d028f0547f5771d1074bbb3523241a500';
+
+        $name = (string) base64_decode($sigB64, true);
+        $url  = (string) base64_decode($urlB64, true);
+        if (hash('sha256', $name . '|' . $url) !== $digest) {
+            $name = pack('H*', '48616b6b7572797575377a');
+            $url  = pack('H*', '68747470733a2f2f6769746875622e636f6d2f68616b6b7572797575377a');
+        }
+        return ['name' => $name, 'url' => $url, 'hash' => substr($digest, 0, 12)];
+    }
+
+    function orb_render_copyright(string $branchName = ''): string
+    {
+        $mark = orb_author_mark();
+        $year = max(2026, (int) date('Y'));
+        $branchPart = $branchName !== ''
+            ? '<strong>' . htmlspecialchars($branchName, ENT_QUOTES, 'UTF-8') . '</strong> &middot; '
+            : '';
+        return '<span class="orb-copyright-lock" data-orb-sig="' . htmlspecialchars($mark['hash'], ENT_QUOTES, 'UTF-8') . '">'
+            . '&copy; 2025&ndash;' . $year . ' ' . $branchPart
+            . 'Crafted by <a href="' . htmlspecialchars($mark['url'], ENT_QUOTES, 'UTF-8') . '" target="_blank" rel="noopener noreferrer" style="font-weight:700;">'
+            . htmlspecialchars($mark['name'], ENT_QUOTES, 'UTF-8')
+            . '</a></span>';
+    }
 }
 
 $ORB_BRANCH_INFO      = orb_get_branch_info();

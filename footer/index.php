@@ -1,7 +1,7 @@
 <?php require_once __DIR__ . '/../includes/branch_info.php'; ?>
 <footer class="main-footer d-flex flex-wrap align-items-center justify-content-between">
   <div>
-    <strong>&copy; 2025–2026 <a href="https://www.instagram.com/spi_majalengka/" target="_blank" rel="noopener"><?= htmlspecialchars($ORB_BRANCH_NAME) ?></a></strong>
+    <?= orb_render_copyright($ORB_BRANCH_NAME) ?>
     <span class="d-none d-sm-inline"> &middot; EDP Operations Report</span>
   </div>
   <div class="orb-footer-meta">
