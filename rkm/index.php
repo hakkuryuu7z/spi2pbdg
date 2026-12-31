@@ -6,9 +6,9 @@
             <div class="rkm-panel-head">
                 <div>
                     <h2 class="rkm-panel-title">Pengaturan Jadwal</h2>
-                    <div class="rkm-panel-sub" id="rkmDbStatusText">Memuat daftar member cabang 2P...</div>
+                    <div class="rkm-panel-sub" id="rkmDbStatusText">Memuat data member...</div>
                 </div>
-                <button type="button" class="rkm-btn rkm-btn-icon" id="btnReloadMembers" onclick="RKM.loadMembers(true)" title="Muat ulang data member dari database">
+                <button type="button" class="rkm-btn rkm-btn-icon" id="btnReloadMembers" onclick="RKM.loadMembers(true)" title="Muat ulang data">
                     <i class="fas fa-sync-alt"></i>
                 </button>
             </div>
@@ -17,8 +17,8 @@
                 <!-- 1. Rentang Tanggal -->
                 <div class="rkm-field-group">
                     <div class="rkm-label-row">
-                        <label class="rkm-label" for="rkmStartDate"><span class="rkm-step-num">1</span> Rentang Tanggal RKM</label>
-                        <span class="rkm-chip-count" id="rkmActiveDaysBadge">0 hari kerja</span>
+                        <label class="rkm-label" for="rkmStartDate"><span class="rkm-step-num">1</span> Tanggal RKM</label>
+                        <span class="rkm-chip-count" id="rkmActiveDaysBadge">0 hari</span>
                     </div>
                     <div class="rkm-date-grid">
                         <div>
@@ -38,14 +38,14 @@
                     </div>
                     <label class="rkm-check-line mt-2">
                         <input type="checkbox" id="rkmSkipSunday" checked onchange="RKM.updateDayCountBadge()">
-                        <span>Lewati hari Minggu (tidak dijadwalkan)</span>
+                        <span>Lewati hari Minggu</span>
                     </label>
                 </div>
 
                 <!-- 2. Target Kunjungan Harian -->
                 <div class="rkm-field-group" id="rkmGroupQuota" style="display:none">
                     <div class="rkm-label-row">
-                        <label class="rkm-label" for="rkmQuotaPerDay">Target Member / PIC / Hari</label>
+                        <label class="rkm-label" for="rkmQuotaPerDay">Member per Hari</label>
                         <div class="rkm-quota-presets">
                             <button type="button" class="rkm-q-chip" onclick="RKM.setQuota(10)">10</button>
                             <button type="button" class="rkm-q-chip" onclick="RKM.setQuota(12)">12</button>
@@ -55,30 +55,27 @@
                     </div>
                     <div class="rkm-quota-input-wrap">
                         <input type="number" id="rkmQuotaPerDay" class="rkm-input rkm-input-mono" min="1" max="100" value="15">
-                        <span class="rkm-quota-unit">toko / hari untuk tiap PIC</span>
+                        <span class="rkm-quota-unit">member / PIC / hari</span>
                     </div>
                     <label class="rkm-check-line mt-2">
                         <input type="checkbox" id="rkmAutoRefill" checked>
-                        <span>Isi penuh otomatis tanggal akhir dengan member yang jeda RKM-nya paling lama</span>
+                        <span>Isi otomatis sisa hari dari member yang paling lama belum dikunjungi</span>
                     </label>
                 </div>
 
                 <!-- 3. Strategi Rute Wilayah -->
                 <div class="rkm-field-group" id="rkmGroupRouteMode" style="display:none">
-                    <label class="rkm-label" for="rkmRouteMode">Pengelompokan Wilayah &amp; Rute</label>
+                    <label class="rkm-label" for="rkmRouteMode">Urutan Rute</label>
                     <select id="rkmRouteMode" class="rkm-select">
-                        <option value="cluster_gps" selected>Cluster Kecamatan &amp; Kelurahan + Rute GPS Terdekat (Rekomendasi)</option>
-                        <option value="pure_gps">Radius Koordinat GPS Terdekat (Lintas Batas Desa)</option>
-                        <option value="alpha_wilayah">Urut Abjad Kecamatan &amp; Kelurahan + Rute GPS</option>
+                        <option value="cluster_gps" selected>Per Kecamatan &amp; Kelurahan (Terdekat)</option>
+                        <option value="pure_gps">Koordinat Terdekat (Bebas Wilayah)</option>
+                        <option value="alpha_wilayah">Abjad Kecamatan &amp; Kelurahan (A–Z)</option>
                     </select>
-                    <div class="rkm-help-note">
-                        Mengurutkan toko berdekatan per kelurahan &amp; kecamatan lalu menyambung titik A ke B dengan jarak koordinat terpendek.
-                    </div>
                 </div>
 
                 <!-- 4. Filter & Prioritas Tipe Member -->
                 <div class="rkm-field-group" id="rkmGroupTypes" style="display:none">
-                    <label class="rkm-label">Cakupan Tipe Member</label>
+                    <label class="rkm-label">Tipe Member</label>
                     <div class="rkm-type-checks">
                         <label class="rkm-type-pill">
                             <input type="checkbox" class="rkm-type-cb" value="Sleeper" checked onchange="RKM.renderPicList()">
@@ -98,21 +95,21 @@
                     </div>
                     <label class="rkm-check-line mt-2">
                         <input type="checkbox" id="rkmPrioritizeSleeper">
-                        <span>Dahulukan wilayah yang banyak member Sleeper &amp; Belum Aktivasi</span>
+                        <span>Prioritaskan area Sleeper &amp; Belum Aktivasi</span>
                     </label>
                 </div>
 
                 <!-- 5. Pemilihan PIC / Advisor -->
                 <div class="rkm-field-group rkm-field-group-last">
                     <div class="rkm-label-row">
-                        <label class="rkm-label mb-0"><span class="rkm-step-num">2</span> PIC / Advisor Ditugaskan</label>
+                        <label class="rkm-label mb-0"><span class="rkm-step-num">2</span> Pilih PIC</label>
                         <div class="rkm-inline-links">
                             <button type="button" class="rkm-link-btn" onclick="RKM.toggleAllPics(true)">Pilih semua</button>
                             <span class="rkm-sep-dot">&middot;</span>
                             <button type="button" class="rkm-link-btn" onclick="RKM.toggleAllPics(false)">Kosongkan</button>
                         </div>
                     </div>
-                    <div class="rkm-mini-hint mb-2">Sesuaikan kolom <em>Username Advisor</em> di kanan jika username akun RKM berbeda dengan kode PIC.</div>
+                    <div class="rkm-mini-hint mb-2">Edit username di sebelah kanan jika berbeda dengan kode PIC.</div>
 
                     <div class="rkm-pic-list" id="rkmPicList">
                         <div class="rkm-skeleton-box">Memuat daftar PIC...</div>
@@ -122,21 +119,20 @@
                 <!-- 5b. Rute per PIC: titik awal / urutan kecamatan -->
                 <div class="rkm-field-group" id="rkmWilayahSection" style="display:none">
                     <div class="rkm-label-row">
-                        <label class="rkm-label"><i class="fas fa-map-marked-alt mr-1" style="color:var(--orb-primary)"></i> 3. Rute per PIC <span class="rkm-optional-tag">opsional</span></label>
+                        <label class="rkm-label"><span class="rkm-step-num">3</span> Area Awal per PIC <span class="rkm-optional-tag">opsional</span></label>
                         <button type="button" class="rkm-link-btn" onclick="RKM.resetWilayahPerTanggal()">Reset</button>
                     </div>
-                    <div class="rkm-help-note mb-2">Pilih titik awal (kecamatan/kelurahan) atau urutan kecamatan manual. Kosong = otomatis dari rute terdekat.</div>
+                    <div class="rkm-help-note mb-2">Atur kecamatan/kelurahan awal atau urutan manual. Kosongkan untuk otomatis.</div>
                     <div id="rkmWilayahCalendar" class="rkm-route-list"></div>
                 </div>
 
                 <div class="rkm-setup-hint" id="rkmSetupHint">
-                    <i class="fas fa-arrow-down mr-1"></i>
-                    Pilih rentang tanggal dan minimal satu PIC untuk membuka pengaturan rute &amp; pratinjau.
+                    Pilih tanggal dan minimal satu PIC untuk lanjut.
                 </div>
 
                 <div class="rkm-generate-bar" id="rkmGenerateBar" style="display:none">
                     <button type="button" class="rkm-btn rkm-btn-primary rkm-btn-block" id="btnGenerateSchedule" onclick="RKM.generateSchedule()">
-                        <i class="fas fa-magic mr-2"></i> Tampilkan Pratinjau Jadwal RKM
+                        <i class="fas fa-calendar-check mr-2"></i> Buat Jadwal
                     </button>
                 </div>
             </div>
@@ -151,50 +147,49 @@
                         <i class="fas fa-arrow-left mr-1"></i> Pengaturan
                     </button>
                     <div>
-                        <h2 class="rkm-panel-title">Pratinjau Template Jadwal</h2>
-                        <div class="rkm-panel-sub" id="rkmPreviewSubtitle">Pilih PIC dan rentang tanggal di kiri, lalu klik Tampilkan Pratinjau Jadwal RKM.</div>
+                        <h2 class="rkm-panel-title">Hasil Jadwal RKM</h2>
+                        <div class="rkm-panel-sub" id="rkmPreviewSubtitle">Atur tanggal dan PIC terlebih dahulu.</div>
                     </div>
                 </div>
                 <div class="rkm-export-actions">
-                    <button type="button" class="rkm-btn rkm-btn-secondary" id="btnToggleExportOpts" onclick="RKM.toggleExportOptions()" title="Pengaturan kolom opsional template">
-                        <i class="fas fa-sliders-h mr-1"></i> Kolom Template
+                    <button type="button" class="rkm-btn rkm-btn-secondary" id="btnToggleExportOpts" onclick="RKM.toggleExportOptions()" title="Atur kolom opsional">
+                        <i class="fas fa-sliders-h mr-1"></i> Opsi Kolom
                     </button>
                     <button type="button" class="rkm-btn rkm-btn-secondary" id="btnExportCsv" onclick="RKM.exportFile('csv')" disabled>
-                        <i class="fas fa-file-csv mr-1"></i> Unduh CSV
+                        <i class="fas fa-file-csv mr-1"></i> Export CSV
                     </button>
                     <button type="button" class="rkm-btn rkm-btn-primary" id="btnExportXlsx" onclick="RKM.exportFile('xlsx')" disabled>
-                        <i class="fas fa-file-excel mr-1"></i> Export Excel (.xlsx)
+                        <i class="fas fa-file-excel mr-1"></i> Export Excel
                     </button>
                 </div>
             </div>
 
-            <!-- Collapsible Export Column Settings (Default matches user's instruction: optional fields blank except Tipe Member) -->
+            <!-- Collapsible Export Column Settings -->
             <div class="rkm-export-opts-drawer" id="rkmExportOptsDrawer" hidden>
                 <div class="rkm-export-opts-inner">
                     <div class="rkm-export-opts-title">
-                        <i class="fas fa-info-circle mr-1"></i>
-                        Format Sheet <code>Template Jadwal</code> (8 kolom baku). Kolom opsional dikosongkan secara bawaan agar sistem RKM mengambil Nama Toko &amp; Koordinat otomatis dari database lokal.
+                        Sheet <code>Template Jadwal</code> (8 kolom). Kolom opsional default kosong.
                     </div>
                     <div class="rkm-export-opts-checks">
                         <label class="rkm-check-line">
                             <input type="checkbox" id="expFillTipe" checked>
-                            <span>Isi <strong>Tipe Member</strong> (Aktif / Sleeper / Belum Aktivasi)</span>
+                            <span>Tipe Member</span>
                         </label>
                         <label class="rkm-check-line">
                             <input type="checkbox" id="expFillNamaToko">
-                            <span>Isi <strong>Nama Toko</strong> (opsional)</span>
+                            <span>Nama Toko</span>
                         </label>
                         <label class="rkm-check-line">
                             <input type="checkbox" id="expFillCabang" checked>
-                            <span>Isi <strong>Cabang (2P)</strong> — selalu 2P sesuai cus_kodeigr</span>
+                            <span>Cabang (2P)</span>
                         </label>
                         <label class="rkm-check-line">
                             <input type="checkbox" id="expFillKoordinat">
-                            <span>Isi <strong>Latitude &amp; Longitude</strong> (opsional)</span>
+                            <span>Latitude &amp; Longitude</span>
                         </label>
                         <label class="rkm-check-line">
                             <input type="checkbox" id="expOnlyFilteredPic">
-                            <span>Export hanya tab PIC yang sedang dibuka</span>
+                            <span>Hanya PIC yang sedang dibuka</span>
                         </label>
                     </div>
                 </div>
@@ -203,17 +198,17 @@
             <!-- Ringkasan Angka Jadwal -->
             <div class="rkm-ledger-strip" id="rkmSummaryStrip">
                 <div class="rkm-ledger-cell">
-                    <span class="rkm-ledger-label">Total Kunjungan</span>
+                    <span class="rkm-ledger-label">Total Jadwal</span>
                     <strong class="rkm-ledger-val" id="sumTotalRows">0</strong>
-                    <span class="rkm-ledger-meta" id="sumPicDaysMeta">Belum digenerate</span>
+                    <span class="rkm-ledger-meta" id="sumPicDaysMeta">-</span>
                 </div>
                 <div class="rkm-ledger-cell">
                     <span class="rkm-ledger-label">Member Unik</span>
                     <strong class="rkm-ledger-val" id="sumUniqueMembers">0</strong>
-                    <span class="rkm-ledger-meta" id="sumRefillMeta">0 pengisian ulang</span>
+                    <span class="rkm-ledger-meta" id="sumRefillMeta">0 ulang</span>
                 </div>
                 <div class="rkm-ledger-cell">
-                    <span class="rkm-ledger-label">Komposisi Member</span>
+                    <span class="rkm-ledger-label">Status Member</span>
                     <div class="rkm-comp-badges" id="sumTypeBreakdown">
                         <span class="rkm-badge rkm-badge-sleeper">0 Sleeper</span>
                         <span class="rkm-badge rkm-badge-unact">0 Belum Aktif</span>
@@ -221,9 +216,9 @@
                     </div>
                 </div>
                 <div class="rkm-ledger-cell">
-                    <span class="rkm-ledger-label">Rata-rata Jarak Antar Toko</span>
+                    <span class="rkm-ledger-label">Rata-rata Jarak</span>
                     <strong class="rkm-ledger-val" id="sumAvgDist">-</strong>
-                    <span class="rkm-ledger-meta" id="sumClusterMeta">Estimasi garis lurus GPS</span>
+                    <span class="rkm-ledger-meta" id="sumClusterMeta">Antar titik toko</span>
                 </div>
             </div>
 
@@ -242,13 +237,13 @@
                         <option value="Aktif">Aktif</option>
                     </select>
                     <select id="fltCycle" class="rkm-select rkm-select-sm" onchange="RKM.applyTableFilter()">
-                        <option value="ALL">Semua siklus</option>
-                        <option value="PRIMARY">Siklus utama (kunjungan ke-1)</option>
-                        <option value="REFILL">Pengisian ulang (jeda lama)</option>
+                        <option value="ALL">Semua kunjungan</option>
+                        <option value="PRIMARY">Kunjungan ke-1</option>
+                        <option value="REFILL">Kunjungan ulang</option>
                     </select>
                     <div class="rkm-search-wrap">
                         <i class="fas fa-search"></i>
-                        <input type="text" id="fltSearch" class="rkm-input rkm-input-sm" placeholder="Cari kode, toko, kelurahan, kecamatan..." oninput="RKM.applyTableFilter()">
+                        <input type="text" id="fltSearch" class="rkm-input rkm-input-sm" placeholder="Cari kode, nama toko, kelurahan..." oninput="RKM.applyTableFilter()">
                     </div>
                 </div>
             </div>
@@ -269,9 +264,9 @@
                 <div class="rkm-empty-icon">
                     <i class="fas fa-route"></i>
                 </div>
-                <h3 class="rkm-empty-title">Siap menyusun jadwal RKM otomatis</h3>
+                <h3 class="rkm-empty-title">Belum ada jadwal</h3>
                 <p class="rkm-empty-desc">
-                    Pilih siapa saja PIC yang bertugas, tentukan kuota member per hari (misalnya 15 atau 12 toko), dan pilih rentang tanggal. Sistem akan mengelompokkan rute per kelurahan &amp; kecamatan terdekat serta mengisi penuh kekurangan di tanggal akhir dari member yang jeda kunjungannya paling lama.
+                    Pilih tanggal dan PIC, lalu klik Buat Jadwal.
                 </p>
             </div>
 
@@ -287,10 +282,10 @@
                                 <th style="width:98px">Kode</th>
                                 <th>Nama Toko</th>
                                 <th>Kelurahan &amp; Kecamatan</th>
-                                <th class="text-right" style="width:96px">Est. Jarak</th>
+                                <th class="text-right" style="width:96px">Jarak</th>
                                 <th class="text-center" style="width:126px">Tipe Member</th>
-                                <th class="text-center" style="width:132px">Siklus</th>
-                                <th class="text-center" style="width:46px" title="Hapus baris dari jadwal">Aksi</th>
+                                <th class="text-center" style="width:132px">Kunjungan</th>
+                                <th class="text-center" style="width:46px" title="Hapus baris">Aksi</th>
                             </tr>
                         </thead>
                         <tbody id="rkmPreviewBody"></tbody>

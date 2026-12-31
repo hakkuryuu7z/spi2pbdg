@@ -157,7 +157,7 @@ var RKM = (function () {
         var e = $('#rkmEndDate').val();
         var skipSun = $('#rkmSkipSunday').is(':checked');
         var dates = getWorkingDates(s, e, skipSun);
-        $('#rkmActiveDaysBadge').text(dates.length + ' hari aktif');
+        $('#rkmActiveDaysBadge').text(dates.length + ' hari');
         renderWilayahCalendar();
         updateStepVisibility();
     }
@@ -225,7 +225,7 @@ var RKM = (function () {
     function loadMembers(isManualRefresh) {
         var $btn = $('#btnReloadMembers');
         $btn.find('i').addClass('fa-spin');
-        $('#rkmDbStatusText').text('Mengambil data member & status sleeper...');
+        $('#rkmDbStatusText').text('Memuat data member...');
 
         $.ajax({
             url: 'rkm/api_get_members_rkm.php',
@@ -258,7 +258,7 @@ var RKM = (function () {
 
                 $('#rkmDbStatusText').text(
                     new Intl.NumberFormat('id-ID').format(state.allMembers.length) +
-                    ' member ditemukan (' + state.picsMeta.length + ' PIC)'
+                    ' member · ' + state.picsMeta.length + ' PIC'
                 );
 
                 renderPicList();
@@ -416,20 +416,20 @@ var RKM = (function () {
             html += '<label class="rkm-route-radio"><input type="radio" name="rkmMode_' + escapeHtml(pic) + '" value="manual" ' + (cfg.mode === 'manual' ? 'checked' : '') + ' onchange="RKM.setRouteMode(\'' + escapeHtml(pic) + '\',\'manual\')"><span>Manual</span></label>';
             html += '</div></div>';
             if (cfg.mode !== 'manual') {
-                html += '<div class="rkm-route-sub">Titik awal (opsional) — rute lanjut ke toko terdekat</div>';
-                html += '<select class="rkm-select rkm-select-sm rkm-route-select" onchange="RKM.setStartKec(\'' + escapeHtml(pic) + '\', this.value)"><option value="">Mulai dari semua wilayah (auto)</option>';
+                html += '<div class="rkm-route-sub">Titik awal (opsional)</div>';
+                html += '<select class="rkm-select rkm-select-sm rkm-route-select" onchange="RKM.setStartKec(\'' + escapeHtml(pic) + '\', this.value)"><option value="">Otomatis (semua wilayah)</option>';
                 kecList.forEach(function (kec) { html += '<option value="' + escapeHtml(kec) + '"' + (cfg.startKec === kec ? ' selected' : '') + '>' + escapeHtml(kec) + ' (' + tree[kec].count + ')</option>'; });
                 html += '</select>';
                 if (cfg.startKec) {
                     var kelList = Object.keys(tree[cfg.startKec].kelSet).sort();
-                    html += '<select class="rkm-select rkm-select-sm rkm-route-select" onchange="RKM.setStartKel(\'' + escapeHtml(pic) + '\', this.value)"><option value="">Semua kelurahan di ' + escapeHtml(cfg.startKec) + '</option>';
+                    html += '<select class="rkm-select rkm-select-sm rkm-route-select" onchange="RKM.setStartKel(\'' + escapeHtml(pic) + '\', this.value)"><option value="">Semua kelurahan</option>';
                     kelList.forEach(function (kel) { html += '<option value="' + escapeHtml(kel) + '"' + (cfg.startKel === kel ? ' selected' : '') + '>' + escapeHtml(kel) + ' (' + tree[cfg.startKec].kelSet[kel] + ')</option>'; });
                     html += '</select>';
                 }
             } else {
                 var draft = state.seqDraft[pic] || { kec: kecList[0] || '', kel: '' };
                 if (!state.seqDraft[pic]) state.seqDraft[pic] = draft;
-                html += '<div class="rkm-route-sub">Urutan kecamatan/kelurahan yang ingin dikunjungi</div>';
+                html += '<div class="rkm-route-sub">Urutan wilayah manual</div>';
                 html += '<div class="rkm-seq-add">';
                 html += '<select class="rkm-select rkm-select-sm rkm-route-select" onchange="RKM.setSeqDraftKec(\'' + escapeHtml(pic) + '\', this.value)">';
                 kecList.forEach(function (kec) { html += '<option value="' + escapeHtml(kec) + '"' + (draft.kec === kec ? ' selected' : '') + '>' + escapeHtml(kec) + '</option>'; });
@@ -441,7 +441,7 @@ var RKM = (function () {
                 html += '<button type="button" class="rkm-btn rkm-btn-secondary" style="height:30px;padding:0 9px" onclick="RKM.addSequence(\'' + escapeHtml(pic) + '\')" title="Tambah ke urutan"><i class="fas fa-plus"></i></button>';
                 html += '</div>';
                 html += '<div class="rkm-seq-list">';
-                if (!cfg.sequence.length) html += '<span class="rkm-seq-empty">Belum ada urutan — kosong = otomatis.</span>';
+                if (!cfg.sequence.length) html += '<span class="rkm-seq-empty">Belum ada urutan.</span>';
                 cfg.sequence.forEach(function (key, idx) {
                     var parts = key.split('|');
                     var label = parts[0] + (parts[1] ? ' › ' + parts[1] : '');
@@ -576,7 +576,7 @@ var RKM = (function () {
             $('#rkmMapLegend').html('<span class="rkm-badge">0 titik dengan GPS</span>');
             return;
         }
-        $('#rkmMapHint').text(withCoord.length + ' titik • garis = urutan kunjungan per hari per PIC');
+        $('#rkmMapHint').text(withCoord.length + ' titik · klik marker untuk detail');
         // Group by pic+date for polylines
         var groups = {};
         withCoord.forEach(function (r) { var k = r.pic + '|' + r.tanggal; if (!groups[k]) groups[k] = []; groups[k].push(r); });
@@ -1240,7 +1240,7 @@ var RKM = (function () {
        ====================================================================== */
     function generateSchedule() {
         if (!state.allMembers.length) {
-            showToast('warning', 'Data Member Belum Siap', 'Tunggu data member selesai dimuat atau klik tombol muat ulang.');
+            showToast('warning', 'Data belum termuat', 'Tunggu sebentar atau klik muat ulang.');
             return;
         }
 
@@ -1250,7 +1250,7 @@ var RKM = (function () {
         var dates = getWorkingDates(startYmd, endYmd, skipSun);
 
         if (!dates.length) {
-            showToast('warning', 'Rentang Tanggal Tidak Valid', 'Pastikan tanggal mulai tidak melebihi tanggal selesai dan terdapat minimal 1 hari aktif.');
+            showToast('warning', 'Tanggal tidak valid', 'Pastikan tanggal mulai tidak melebihi tanggal selesai.');
             return;
         }
 
@@ -1265,13 +1265,13 @@ var RKM = (function () {
             .filter(function (pic) { return !!state.selectedPics[pic]; });
 
         if (!chosenPics.length) {
-            showToast('warning', 'Belum Ada PIC Dipilih', 'Centang minimal satu PIC / Advisor yang akan ditugaskan untuk RKM.');
+            showToast('warning', 'Pilih PIC dulu', 'Centang minimal satu PIC.');
             return;
         }
 
         var allowedTypes = getCheckedMemberTypes();
         if (Object.keys(allowedTypes).length === 0) {
-            showToast('warning', 'Tipe Member Kosong', 'Centang minimal satu tipe member (Sleeper, Belum Aktivasi, atau Aktif).');
+            showToast('warning', 'Pilih tipe member', 'Centang minimal satu tipe member.');
             return;
         }
 
@@ -1402,15 +1402,15 @@ var RKM = (function () {
         $('#sumTotalRows').text(fmt.format(total));
         $('#sumPicDaysMeta').text(
             total > 0
-                ? activePicsCnt + ' PIC × ' + activeDatesCnt + ' hari aktif'
-                : 'Belum digenerate'
+                ? activePicsCnt + ' PIC × ' + activeDatesCnt + ' hari'
+                : '-'
         );
 
         $('#sumUniqueMembers').text(fmt.format(uniqueCnt));
         $('#sumRefillMeta').text(
             refillCount > 0
-                ? fmt.format(refillCount) + ' slot pengisian ulang tanggal akhir'
-                : 'Semua kunjungan siklus ke-1'
+                ? fmt.format(refillCount) + ' kunjungan ulang'
+                : 'Semua kunjungan ke-1'
         );
 
         $('#sumTypeBreakdown').html(
@@ -1422,18 +1422,18 @@ var RKM = (function () {
         if (distCnt > 0) {
             var avgKm = distSum / distCnt;
             $('#sumAvgDist').text(avgKm.toFixed(2) + ' km');
-            $('#sumClusterMeta').text('Dari ' + fmt.format(distCnt) + ' perpindahan antar toko');
+            $('#sumClusterMeta').text('Dari ' + fmt.format(distCnt) + ' rute antar toko');
         } else {
             $('#sumAvgDist').text('-');
-            $('#sumClusterMeta').text('Estimasi garis lurus GPS');
+            $('#sumClusterMeta').text('Antar titik toko');
         }
 
         if (total > 0) {
             var qInfo = quotaOpt || parseInt($('#rkmQuotaPerDay').val(), 10) || 15;
             var sortedDates = Object.keys(dateSet).sort();
             $('#rkmPreviewSubtitle').text(
-                'Periode ' + sortedDates[0] + ' s/d ' + sortedDates[sortedDates.length - 1] +
-                ' · Target ' + qInfo + ' member/PIC/hari · Sheet export: Template Jadwal'
+                sortedDates[0] + ' s/d ' + sortedDates[sortedDates.length - 1] +
+                ' · ' + qInfo + ' member/hari'
             );
         }
     }
@@ -1525,7 +1525,7 @@ var RKM = (function () {
         var $tbody = $('#rkmPreviewBody');
         if (!slice.length) {
             $tbody.html(
-                '<tr><td colspan="11" class="text-center py-4 text-muted">Tidak ada baris jadwal yang cocok dengan filter pencarian saat ini.</td></tr>'
+                '<tr><td colspan="11" class="text-center py-4 text-muted">Tidak ada data yang cocok.</td></tr>'
             );
             $('#rkmPageInfo').text('Menampilkan 0 jadwal');
             $('#rkmPagination').empty();
@@ -1550,8 +1550,8 @@ var RKM = (function () {
             }
 
             var cycleBadge = r.is_refill
-                ? '<span class="rkm-badge rkm-badge-refill-cycle" title="Dijadwalkan sebelumnya pada ' + escapeHtml(r.prev_rkm_date || '-') + '">Ulang' + (r.gap_days !== null ? ' &middot; ' + r.gap_days + ' hr' : '') + '</span>'
-                : '<span class="rkm-badge rkm-badge-primary-cycle">Utama</span>';
+                ? '<span class="rkm-badge rkm-badge-refill-cycle" title="Sebelumnya: ' + escapeHtml(r.prev_rkm_date || '-') + '">Ulang' + (r.gap_days !== null ? ' (' + r.gap_days + ' hr)' : '') + '</span>'
+                : '<span class="rkm-badge rkm-badge-primary-cycle">Baru</span>';
 
             var distHtml;
             if (r.urutan === 1 || r.leg_km === null) {
@@ -1718,13 +1718,13 @@ var RKM = (function () {
 
     function exportFile(format) {
         if (!state.generatedRows.length) {
-            showToast('warning', 'Jadwal Belum Tersedia', 'Klik Tampilkan Pratinjau Jadwal RKM terlebih dahulu.');
+            showToast('warning', 'Jadwal masih kosong', 'Klik Buat Jadwal terlebih dahulu.');
             return;
         }
 
         var payload = buildTemplateExportMatrix();
         if (payload.rowCount === 0) {
-            showToast('warning', 'Data Export Kosong', 'Tidak ada baris jadwal untuk PIC yang dipilih.');
+            showToast('warning', 'Data kosong', 'Tidak ada jadwal untuk PIC yang dipilih.');
             return;
         }
 
