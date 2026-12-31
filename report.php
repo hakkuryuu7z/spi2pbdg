@@ -128,7 +128,7 @@ include "api_akses_all.php";
     <script src="plugins/chart.js/Chart.min.js"></script>
 
     <script src="dist/js/pages/dashboard2.js"></script>
-    <script src="report_spi/script.js"></script>
+    <script src="report_spi/script.js?v=<?php echo filemtime('report_spi/script.js'); ?>"></script>
     <script src="dist/js/jquery.dataTables.min.js"></script>
     <script src="dist/js/dataTables.bootstrap4.min.js"></script>
     <script src="plugins/sweetalert2/sweetalert2.all.min.js"></script>

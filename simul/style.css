@@ -1,11 +1,14 @@
-.table { color: #E4E4E7; }
+.table { color: var(--orb-text-body); }
         
         /* Sticky Header (Vertical Scroll) */
         .table thead.thead-dark th {
             position: sticky;
             z-index: 10;
-            background-color: #212121;
-            border-color: rgba(203, 225, 204, 0.14);
+            background-color: var(--orb-surface-raised);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-color: var(--orb-border);
+            color: var(--orb-text);
         }
         .table thead.thead-dark tr:first-child th {
             top: 0;
@@ -18,16 +21,19 @@
 
         /* Striped Rows */
         .table-striped tbody tr:nth-of-type(odd) {
-            background-color: rgba(255, 255, 255, 0.03);
+            background-color: rgba(255, 255, 255, 0.025);
         }
         .table-striped tbody tr:nth-of-type(even) {
             background-color: transparent;
         }
+        html[data-orb-theme="light"] .table-striped tbody tr:nth-of-type(odd) {
+            background-color: rgba(15, 23, 42, 0.025);
+        }
         .table tbody tr {
-             border-color: rgba(203, 225, 204, 0.08);
+             border-color: var(--orb-border);
         }
         .table-hover tbody tr:hover {
-            background-color: rgba(255, 122, 89, 0.08);
+            background-color: rgba(255, 122, 89, 0.09);
         }
 
         /* Scrollable Container */
@@ -38,9 +44,9 @@
 
         /* Input Styling */
         .form-control.pb-ctn {
-            background-color: #121212 !important;
-            color: #FFFFFF !important;
-            border: 1px solid rgba(203, 225, 204, 0.18);
+            background-color: var(--orb-bg-deep) !important;
+            color: var(--orb-text) !important;
+            border: 1px solid var(--orb-border-strong);
             width: 100px;
             margin: auto;
             text-align: right;
@@ -56,32 +62,37 @@
             margin: 0;
         }
         .form-control.pb-ctn:focus {
-            background-color: #121212 !important;
-            border-color: #FF7A59;
+            background-color: var(--orb-bg-deep) !important;
+            border-color: var(--orb-primary);
             box-shadow: 0 0 0 3px rgba(255, 122, 89, 0.18);
         }
         .pb-pcs, .dsi-hari {
-            background-color: #141414 !important;
+            background-color: rgba(255, 255, 255, 0.04) !important;
             font-family: 'JetBrains Mono', monospace;
             font-weight: 600;
         }
-        .dsi-hari { color: #FF896B !important; }
+        html[data-orb-theme="light"] .pb-pcs,
+        html[data-orb-theme="light"] .dsi-hari {
+            background-color: rgba(15, 23, 42, 0.04) !important;
+        }
+        .dsi-hari { color: var(--orb-primary) !important; }
 
         /* Search Input */
         .search-input {
-            background-color: #121212;
-            color: #FFFFFF;
-            border-color: rgba(203, 225, 204, 0.14);
+            background-color: var(--orb-bg-deep);
+            color: var(--orb-text);
+            border-color: var(--orb-border);
         }
         .search-input:focus {
-            background-color: #121212;
-            color: #FFFFFF;
-            border-color: #FF7A59;
+            background-color: var(--orb-bg-deep);
+            color: var(--orb-text);
+            border-color: var(--orb-primary);
             box-shadow: none;
         }
         .input-group-text.dark-bg {
-            background-color: #212121;
-            border-color: rgba(203, 225, 204, 0.14);
+            background-color: var(--orb-surface-raised);
+            color: var(--orb-text-muted) !important;
+            border-color: var(--orb-border);
         }
         
         
@@ -104,21 +115,40 @@
         .table tbody td:nth-child(2) { position: sticky; left: 50px; z-index: 5; }
         .table tbody td:nth-child(3) { position: sticky; left: 150px; z-index: 5; }
         
-        /* 4. [PENTING] Beri background pada sel <td> sticky agar tidak transparan */
-        .table-striped tbody tr:nth-of-type(odd) td:nth-child(1),
-        .table-striped tbody tr:nth-of-type(odd) td:nth-child(2),
-        .table-striped tbody tr:nth-of-type(odd) td:nth-child(3) {
-            background-color: #1F1F1F;
+        /* 4. Frosted Glass Sticky Columns (tetap terbaca saat horizontal scroll, nebula tetap terasa) */
+        #pareto-table.table-striped tbody tr:nth-of-type(odd) td:nth-child(1),
+        #pareto-table.table-striped tbody tr:nth-of-type(odd) td:nth-child(2),
+        #pareto-table.table-striped tbody tr:nth-of-type(odd) td:nth-child(3) {
+            background-color: rgba(14, 18, 32, 0.72);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
         }
-        .table-striped tbody tr:nth-of-type(even) td:nth-child(1),
-        .table-striped tbody tr:nth-of-type(even) td:nth-child(2),
-        .table-striped tbody tr:nth-of-type(even) td:nth-child(3) {
-            background-color: #1A1A1A;
+        #pareto-table.table-striped tbody tr:nth-of-type(even) td:nth-child(1),
+        #pareto-table.table-striped tbody tr:nth-of-type(even) td:nth-child(2),
+        #pareto-table.table-striped tbody tr:nth-of-type(even) td:nth-child(3) {
+            background-color: rgba(18, 22, 38, 0.66);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
         }
-        .table-hover tbody tr:hover td:nth-child(1),
-        .table-hover tbody tr:hover td:nth-child(2),
-        .table-hover tbody tr:hover td:nth-child(3) {
-            background-color: #272727;
+        #pareto-table.table-hover tbody tr:hover td:nth-child(1),
+        #pareto-table.table-hover tbody tr:hover td:nth-child(2),
+        #pareto-table.table-hover tbody tr:hover td:nth-child(3) {
+            background-color: rgba(34, 40, 62, 0.80);
+        }
+        html[data-orb-theme="light"] #pareto-table.table-striped tbody tr:nth-of-type(odd) td:nth-child(1),
+        html[data-orb-theme="light"] #pareto-table.table-striped tbody tr:nth-of-type(odd) td:nth-child(2),
+        html[data-orb-theme="light"] #pareto-table.table-striped tbody tr:nth-of-type(odd) td:nth-child(3) {
+            background-color: rgba(248, 250, 255, 0.72) !important;
+        }
+        html[data-orb-theme="light"] #pareto-table.table-striped tbody tr:nth-of-type(even) td:nth-child(1),
+        html[data-orb-theme="light"] #pareto-table.table-striped tbody tr:nth-of-type(even) td:nth-child(2),
+        html[data-orb-theme="light"] #pareto-table.table-striped tbody tr:nth-of-type(even) td:nth-child(3) {
+            background-color: rgba(255, 255, 255, 0.66) !important;
+        }
+        html[data-orb-theme="light"] #pareto-table.table-hover tbody tr:hover td:nth-child(1),
+        html[data-orb-theme="light"] #pareto-table.table-hover tbody tr:hover td:nth-child(2),
+        html[data-orb-theme="light"] #pareto-table.table-hover tbody tr:hover td:nth-child(3) {
+            background-color: rgba(255, 240, 235, 0.84) !important;
         }
         /* --- [AKHIR PERBAIKAN] --- */
         
@@ -134,15 +164,15 @@
 
 /* Efek Hover */
 .sortable:hover {
-    background-color: #495057 !important;
-    color: #fff;
+    background-color: var(--orb-surface-hover) !important;
+    color: var(--orb-primary);
 }
 
-/* State AKTIF (Sedang di-sort) - Warna Biru */
+/* State AKTIF (Sedang di-sort) - Orbital Coral */
 .sortable.active-sort {
-    background-color: #007bff !important; /* Biru Bootstrap */
-    color: white !important;
-    border-bottom: 2px solid #66b0ff;
+    background-color: rgba(255, 122, 89, 0.24) !important;
+    color: var(--orb-text) !important;
+    border-bottom: 2px solid var(--orb-primary);
 }
 
 /* Styling Icon FontAwesome */

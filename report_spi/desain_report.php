@@ -20,7 +20,7 @@ if (file_exists($file_json)) {
 }
 ?>
 
-<div class="card" style="background-color: #242633; color: white; border: 1px solid #3b3f4f;">
+<div class="card">
     <div class="card-header bg-info d-flex justify-content-between align-items-center flex-wrap" style="gap: 10px;">
         <h3 class="card-title m-0 font-weight-bold text-white"><i class="fas fa-paint-brush mr-2"></i> Canva Style - Editor Desain Slide</h3>
         <div class="d-flex align-items-center flex-wrap" style="gap: 8px;">
@@ -38,7 +38,7 @@ if (file_exists($file_json)) {
 
     <div class="card-body">
         <!-- 🔹 BAR TEMA WARNA GLOBAL (DEFAULT PRESETS) -->
-        <div class="card mb-4" style="background: #1a1c24; border: 1px solid #3b3f4f;">
+        <div class="card mb-4">
             <div class="card-body p-3">
                 <div class="row align-items-center">
                     <div class="col-lg-6 mb-2 mb-lg-0">
@@ -142,7 +142,7 @@ if (file_exists($file_json)) {
     `;
 
     const customUI = `
-        <div class="custom-settings mt-3 p-3 rounded" style="display:none; background-color: #1a1c24; border: 1px dashed #00d2ff;">
+        <div class="custom-settings mt-3 p-3 rounded" style="display:none; background: var(--orb-bg-deep); border: 1px dashed var(--orb-info); backdrop-filter: blur(12px);">
             <h6 class="text-info mb-3"><i class="fas fa-tools"></i> Mini Canva Editor</h6>
             <div class="row mb-3">
                 <div class="col-md-6 mb-3">
@@ -267,7 +267,7 @@ if (file_exists($file_json)) {
             </div>
 
             <!-- 🔹 BOX KUSTOMISASI DESAIN & WARNA SLIDE -->
-            <div class="p-3 mb-3 rounded" style="background-color: #171922; border: 1px solid #323647;">
+            <div class="p-3 mb-3 rounded" style="background: var(--orb-bg-deep); border: 1px solid var(--orb-border); backdrop-filter: blur(12px);">
                 <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap" style="gap: 5px;">
                     <span class="text-warning font-weight-bold" style="font-size: 13px;">
                         <i class="fas fa-palette mr-1"></i> Desain &amp; Warna Slide (Default &amp; Custom)
@@ -626,7 +626,7 @@ if (file_exists($file_json)) {
             <div class="text-left" style="max-height: 450px; overflow-y: auto;">
                 <p class="text-muted small mb-2"><i class="fas fa-info-circle mr-1 text-info"></i> Pilih nomor tujuan di kolom "Pindah Ke" untuk langsung memindahkan posisi slide.</p>
                 <table class="table table-sm table-dark table-striped text-sm mb-0">
-                    <thead style="background: #151722; position: sticky; top: 0; z-index: 2;">
+                    <thead style="position: sticky; top: 0; z-index: 2;">
                         <tr>
                             <th style="width: 45px;" class="text-center">No</th>
                             <th>Judul Header Slide</th>

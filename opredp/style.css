@@ -17,6 +17,8 @@ body.hacker-theme::after {
 
 .hacker-theme .card {
     background-color: var(--orb-surface);
+    backdrop-filter: blur(16px) saturate(155%);
+    -webkit-backdrop-filter: blur(16px) saturate(155%);
     border: 1px solid var(--orb-border);
     border-radius: var(--orb-radius-card);
     box-shadow: var(--orb-shadow-card);

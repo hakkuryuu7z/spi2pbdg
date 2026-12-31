@@ -1,7 +1,7 @@
 <!-- Tab Navigasi Utama -->
 <div class="row mb-3">
     <div class="col-12 d-flex justify-content-between align-items-center flex-wrap" style="gap: 10px;">
-        <ul class="nav nav-pills" id="reportMainTabs" role="tablist" style="background: rgba(255,255,255,0.06); padding: 5px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.12);">
+        <ul class="nav nav-pills" id="reportMainTabs" role="tablist" style="background: var(--orb-surface); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); padding: 5px; border-radius: 8px; border: 1px solid var(--orb-border);">
             <li class="nav-item">
                 <a class="nav-link active font-weight-bold" id="tab-data-link" data-toggle="pill" href="#tab-data-laporan" role="tab" aria-controls="tab-data-laporan" aria-selected="true">
                     <i class="fas fa-chart-line mr-2"></i> Data &amp; Grafik Laporan
@@ -83,23 +83,23 @@
             <div class="card-body">
                 <div>
                     <table id="tabelSalesKecamatan" class="table table-sm table-bordered table-striped table-hover text-sm" style="width: 100%;">
-                        <thead style="background-color: #a9d08e; color: #000;">
+                        <thead>
                             <tr>
-                                <th rowspan="2" class="text-center align-middle">KECAMATAN</th>
-                                <th id="thBulanDari" colspan="2" class="text-center border-bottom-0 text-uppercase">BULAN DARI</th>
-                                <th id="thBulanSampai" colspan="2" class="text-center border-bottom-0 text-uppercase">BULAN SAMPAI</th>
-                                <th rowspan="2" class="text-center align-middle">GROWTH<br><small>(Sales)</small></th>
-                                <th id="thKontribusi" rowspan="2" class="text-center align-middle">KONTRIBUSI<br><small>(Bl. Sampai)</small></th>
+                                <th rowspan="2" class="text-center align-middle orb-th-neutral">KECAMATAN</th>
+                                <th id="thBulanDari" colspan="2" class="text-center border-bottom-0 text-uppercase orb-th-info">BULAN DARI</th>
+                                <th id="thBulanSampai" colspan="2" class="text-center border-bottom-0 text-uppercase orb-th-ok">BULAN SAMPAI</th>
+                                <th rowspan="2" class="text-center align-middle orb-th-warn">GROWTH<br><small>(Sales)</small></th>
+                                <th id="thKontribusi" rowspan="2" class="text-center align-middle orb-th-accent">KONTRIBUSI<br><small>(Bl. Sampai)</small></th>
                             </tr>
                             <tr>
-                                <th class="text-center">Sales</th>
-                                <th class="text-center">Margin</th>
-                                <th class="text-center border-left">Sales</th>
-                                <th class="text-center">Margin</th>
+                                <th class="text-center orb-th-info-sub">Sales</th>
+                                <th class="text-center orb-th-info-sub">Margin</th>
+                                <th class="text-center border-left orb-th-ok-sub">Sales</th>
+                                <th class="text-center orb-th-ok-sub">Margin</th>
                             </tr>
                         </thead>
                         <tbody></tbody>
-                        <tfoot style="background-color: #d9e1f2; font-weight: bold; color: #000;">
+                        <tfoot class="orb-tfoot">
                             <tr>
                                 <td class="text-right">GRAND TOTAL</td>
                                 <td class="text-right"></td>
@@ -124,15 +124,15 @@
             <div class="card-body">
                 <div>
                     <table id="tabelMemberKecamatan" class="table table-sm table-bordered table-striped table-hover text-sm" style="width: 100%;">
-                        <thead style="background-color: #9bc2e6; color: #000;">
+                        <thead>
                             <tr>
-                                <th class="text-center" style="width: 10%;">#</th>
-                                <th class="text-center">KECAMATAN</th>
-                                <th class="text-center">MEMBER</th>
+                                <th class="text-center orb-th-info" style="width: 10%;">#</th>
+                                <th class="text-center orb-th-info">KECAMATAN</th>
+                                <th class="text-center orb-th-info">MEMBER</th>
                             </tr>
                         </thead>
                         <tbody></tbody>
-                        <tfoot style="background-color: #d9e1f2; font-weight: bold; color: #000;">
+                        <tfoot class="orb-tfoot">
                             <tr>
                                 <td colspan="2" class="text-right">Grand Total</td>
                                 <td class="text-center">0</td>
@@ -153,17 +153,17 @@
             <div class="card-body">
                 <div class="table-responsive">
                     <table id="tabelVariabel" class="table table-bordered table-striped table-hover text-sm">
-                        <thead style="background-color: #b4c6e7; color: #000;">
+                        <thead>
                             <tr>
-                                <th rowspan="2" class="text-center align-middle" style="width: 5%;">No.</th>
-                                <th rowspan="2" class="text-center align-middle" style="width: 35%;">Variabel</th>
-                                <th id="thVarP1" rowspan="2" class="text-center align-middle">BULAN DARI</th>
-                                <th id="thVarP2" rowspan="2" class="text-center align-middle">BULAN SAMPAI</th>
-                                <th colspan="2" class="text-center border-bottom-0">Growth</th>
+                                <th rowspan="2" class="text-center align-middle orb-th-neutral" style="width: 5%;">No.</th>
+                                <th rowspan="2" class="text-center align-middle orb-th-neutral" style="width: 35%;">Variabel</th>
+                                <th id="thVarP1" rowspan="2" class="text-center align-middle orb-th-info">BULAN DARI</th>
+                                <th id="thVarP2" rowspan="2" class="text-center align-middle orb-th-ok">BULAN SAMPAI</th>
+                                <th colspan="2" class="text-center border-bottom-0 orb-th-warn">Growth</th>
                             </tr>
                             <tr>
-                                <th class="text-center">Qty/Rph</th>
-                                <th class="text-center">%</th>
+                                <th class="text-center orb-th-warn-sub">Qty/Rph</th>
+                                <th class="text-center orb-th-warn-sub">%</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -181,10 +181,10 @@
                 <h3 class="card-title m-0"><i class="fas fa-chart-area mr-2"></i> Grafik Pertumbuhan Member Kumulatif</h3>
 
                 <form id="formTarget" class="form-inline m-0">
-                    <label class="mr-2 font-weight-bold">Set Target:</label>
+                    <label class="mr-2 mb-0 font-weight-bold">Set Target:</label>
                     <input type="month" id="inputTargetBulan" class="form-control form-control-sm mr-2" required>
                     <input type="number" id="inputTargetValue" class="form-control form-control-sm mr-2" placeholder="Target Kumulatif" required>
-                    <button type="submit" class="btn btn-dark btn-sm"><i class="fas fa-save mr-1"></i> Simpan Target</button>
+                    <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-save mr-1"></i> Simpan Target</button>
                 </form>
             </div>
             <div class="card-body">
@@ -330,7 +330,7 @@
         <div class="card">
             <div class="card-header bg-primary">
                 <h3 class="card-title"><i class="fas fa-truck mr-2"></i> Rekap PB Masuk</h3>
-                <select id="limitDataPb" class="form-control form-control-sm w-auto text-dark font-weight-bold" onchange="renderTabelDanGrafikPb()">
+                <select id="limitDataPb" class="form-control form-control-sm w-auto font-weight-bold" onchange="renderTabelDanGrafikPb()">
                     <option value="all">Semua Data</option>
                     <option value="3">3 Bulan Terakhir</option>
                     <option value="5" selected>5 Bulan Terakhir</option>
@@ -340,16 +340,16 @@
             <div class="card-body">
                 <div class="table-responsive">
                     <table id="tabelRekapPb" class="table table-bordered table-striped table-hover text-sm text-center">
-                        <thead style="background-color: #5b9bd5; color: #fff;">
+                        <thead>
                             <tr>
-                                <th class="align-middle">BULAN</th>
-                                <th class="align-middle">PB MASUK</th>
-                                <th class="align-middle">COD</th>
-                                <th class="align-middle">ADT</th>
-                                <th class="align-middle">RASIO COD (%)</th>
-                                <th class="align-middle">RASIO ADT (%)</th>
-                                <th class="align-middle">JML HARI</th>
-                                <th class="align-middle">RATA-RATA<br>PB / HARI</th>
+                                <th class="align-middle orb-th-info">BULAN</th>
+                                <th class="align-middle orb-th-info">PB MASUK</th>
+                                <th class="align-middle orb-th-info">COD</th>
+                                <th class="align-middle orb-th-info">ADT</th>
+                                <th class="align-middle orb-th-info">RASIO COD (%)</th>
+                                <th class="align-middle orb-th-info">RASIO ADT (%)</th>
+                                <th class="align-middle orb-th-info">JML HARI</th>
+                                <th class="align-middle orb-th-info">RATA-RATA<br>PB / HARI</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -385,23 +385,23 @@
                     <table id="tabelCodAdt" class="table table-bordered table-striped table-hover text-sm text-right m-0">
                         <thead>
                             <tr>
-                                <th rowspan="2" class="align-middle text-center text-white" style="background-color: #3b82f6;">BULAN</th>
-                                <th rowspan="2" class="align-middle text-center text-white" style="background-color: #3b82f6;">TOTAL MASUK PB</th>
-                                <th colspan="5" class="text-center text-white" style="background-color: #2e75b6;">INDOPAKET</th>
-                                <th colspan="4" class="text-center text-white" style="background-color: #548235;">AMBIL DI SPI</th>
-                                <th rowspan="2" class="align-middle text-center text-white" style="background-color: #e5e7eb; color: #000 !important;">TOTAL SALES</th>
-                                <th rowspan="2" class="align-middle text-center text-white" style="background-color: #e5e7eb; color: #000 !important;">TOTAL MARGIN</th>
+                                <th rowspan="2" class="align-middle text-center orb-th-neutral">BULAN</th>
+                                <th rowspan="2" class="align-middle text-center orb-th-neutral">TOTAL MASUK PB</th>
+                                <th colspan="5" class="text-center orb-th-info">INDOPAKET</th>
+                                <th colspan="4" class="text-center orb-th-ok">AMBIL DI SPI</th>
+                                <th rowspan="2" class="align-middle text-center orb-th-accent">TOTAL SALES</th>
+                                <th rowspan="2" class="align-middle text-center orb-th-accent">TOTAL MARGIN</th>
                             </tr>
                             <tr>
-                                <th class="text-center text-white" style="background-color: #5b9bd5;">JML MM</th>
-                                <th class="text-center text-white" style="background-color: #5b9bd5;">JML TRX</th>
-                                <th class="text-center text-white" style="background-color: #5b9bd5;">SALES</th>
-                                <th class="text-center text-white" style="background-color: #5b9bd5;">MARGIN</th>
-                                <th class="text-center text-white" style="background-color: #5b9bd5;">BIAYA ONGKIR</th>
-                                <th class="text-center text-white" style="background-color: #70ad47;">JML MM</th>
-                                <th class="text-center text-white" style="background-color: #70ad47;">JML TRX</th>
-                                <th class="text-center text-white" style="background-color: #70ad47;">SALES</th>
-                                <th class="text-center text-white" style="background-color: #70ad47;">MARGIN</th>
+                                <th class="text-center orb-th-info-sub">JML MM</th>
+                                <th class="text-center orb-th-info-sub">JML TRX</th>
+                                <th class="text-center orb-th-info-sub">SALES</th>
+                                <th class="text-center orb-th-info-sub">MARGIN</th>
+                                <th class="text-center orb-th-info-sub">BIAYA ONGKIR</th>
+                                <th class="text-center orb-th-ok-sub">JML MM</th>
+                                <th class="text-center orb-th-ok-sub">JML TRX</th>
+                                <th class="text-center orb-th-ok-sub">SALES</th>
+                                <th class="text-center orb-th-ok-sub">MARGIN</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -423,33 +423,29 @@
                     <table id="tabelSalesDept" class="table table-bordered table-striped table-hover text-sm m-0">
                         <thead class="text-center">
                             <tr>
-                                <th rowspan="2" class="align-middle" style="background-color: #a9d08e; color: #000;">NO</th>
-                                <th rowspan="2" class="align-middle" style="background-color: #a9d08e; color: #000;">DIV</th>
-                                <th rowspan="2" class="align-middle" style="background-color: #a9d08e; color: #000;">DEPARTEMEN</th>
-                                <!-- BULAN 1: Biru tua, teks putih aja biar kontras -->
-                                <th colspan="3" id="thBulanP1" style="background-color: #5b9bd5; color: #fff;">BULAN 1</th>
-                                <!-- BULAN 2 & GROWTH: Background terang, wajib teks hitam -->
-                                <th colspan="3" id="thBulanP2" style="background-color: #9bc2e6; color: #000;">BULAN 2</th>
-                                <th colspan="3" style="background-color: #ffc000; color: #000;">GROWTH</th>
+                                <th rowspan="2" class="align-middle orb-th-neutral">NO</th>
+                                <th rowspan="2" class="align-middle orb-th-neutral">DIV</th>
+                                <th rowspan="2" class="align-middle orb-th-neutral">DEPARTEMEN</th>
+                                <th colspan="3" id="thBulanP1" class="orb-th-info">BULAN 1</th>
+                                <th colspan="3" id="thBulanP2" class="orb-th-ok">BULAN 2</th>
+                                <th colspan="3" class="orb-th-warn">GROWTH</th>
                             </tr>
                             <tr>
-                                <!-- Sub header semuanya pakai background terang, teks wajib hitam -->
-                                <th style="background-color: #c6e0b4; color: #000;">MEMBER</th>
-                                <th style="background-color: #c6e0b4; color: #000;">SALES</th>
-                                <th style="background-color: #c6e0b4; color: #000;">MARGIN</th>
-                                <th style="background-color: #c6e0b4; color: #000;">MEMBER</th>
-                                <th style="background-color: #c6e0b4; color: #000;">SALES</th>
-                                <th style="background-color: #c6e0b4; color: #000;">MARGIN</th>
-                                <th style="background-color: #fff2cc; color: #000;">MEMBER</th>
-                                <th style="background-color: #fff2cc; color: #000;">SALES</th>
-                                <th style="background-color: #fff2cc; color: #000;">MARGIN</th>
+                                <th class="orb-th-info-sub">MEMBER</th>
+                                <th class="orb-th-info-sub">SALES</th>
+                                <th class="orb-th-info-sub">MARGIN</th>
+                                <th class="orb-th-ok-sub">MEMBER</th>
+                                <th class="orb-th-ok-sub">SALES</th>
+                                <th class="orb-th-ok-sub">MARGIN</th>
+                                <th class="orb-th-warn-sub">MEMBER</th>
+                                <th class="orb-th-warn-sub">SALES</th>
+                                <th class="orb-th-warn-sub">MARGIN</th>
                             </tr>
                         </thead>
                         <tbody>
                             <!-- Data dimuat dari JS -->
                         </tbody>
-                        <!-- Jangan lupa tambahin color: #000 di tfoot juga biar Grand Total-nya kebaca -->
-                        <tfoot class="font-weight-bold" style="background-color: #d9e1f2; color: #000;">
+                        <tfoot class="orb-tfoot">
                             <!-- Total Grand dimuat dari JS -->
                         </tfoot>
                     </table>
@@ -493,9 +489,9 @@
             <div class="card-header bg-primary d-flex justify-content-between align-items-center">
                 <h3 class="card-title m-0"><i class="fas fa-handshake mr-2"></i> Service Level (SL) Supplier</h3>
                 <div class="form-inline">
-                    <label class="text-white mr-2">Dari:</label>
+                    <label class="mr-2 mb-0 font-weight-bold">Dari:</label>
                     <input type="month" id="sl_start_date" class="form-control form-control-sm mr-2" value="<?php echo date('Y-m', strtotime('-2 months')); ?>">
-                    <label class="text-white mr-2">Sampai:</label>
+                    <label class="mr-2 mb-0 font-weight-bold">Sampai:</label>
                     <input type="month" id="sl_end_date" class="form-control form-control-sm mr-2" value="<?php echo date('Y-m'); ?>">
                     <button type="button" class="btn btn-warning btn-sm font-weight-bold" onclick="fetchServiceLevelSupplier()"><i class="fas fa-search"></i> Tampilkan</button>
 

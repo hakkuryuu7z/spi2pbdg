@@ -19,8 +19,10 @@
 
 <div class="row">
     <div class="col-12">
-        <div class="table-responsive">
-            <table class="table table-hover table-striped" id="pareto-table">
+        <div class="card mb-0">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped mb-0" id="pareto-table">
                 <thead class="thead-dark">
                     <tr class="text-center">
                         <th rowspan="2" class="align-middle sortable" data-sort="number" data-column="0">
@@ -103,10 +105,11 @@
                 <tbody id="pareto-tbody">
                 </tbody>
             </table>
+                </div>
+            </div>
         </div>
     </div>
 </div>
-<script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
 <script src="jquery/jquery-3.7.1.min.js"></script>
 <script src="plugins/bootstrap/js/bootstrap.bundle.min.js"></script>

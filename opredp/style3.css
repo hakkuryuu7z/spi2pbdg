@@ -1,17 +1,17 @@
 /* --- :ROOT (Orbital Operations Center Palette) --- */
 :root {
-    --bg-color: #171717;
-    --surface-color: #1A1A1A;
-    --primary-text: #FFFFFF;
-    --secondary-text: #A1A1AA;
-    --border-color: rgba(203, 225, 204, 0.14);
-    --accent-color: #FF7A59;
-    --accent-hover: #FF896B;
-    --row-hover: #262626;
+    --bg-color: var(--orb-bg, #0D101B);
+    --surface-color: var(--orb-surface, rgba(16, 20, 34, 0.62));
+    --primary-text: var(--orb-text, #FFFFFF);
+    --secondary-text: var(--orb-text-muted, #A1A1AA);
+    --border-color: var(--orb-border, rgba(203, 225, 204, 0.14));
+    --accent-color: var(--orb-primary, #FF7A59);
+    --accent-hover: var(--orb-primary-hover, #FF896B);
+    --row-hover: var(--orb-surface-hover, rgba(255, 255, 255, 0.06));
     
-    --error-color: #F25F5C;
-    --success-color: #6EE7B7;
-    --info-color: #CBE1CC;
+    --error-color: var(--orb-danger, #F25F5C);
+    --success-color: var(--orb-ok, #6EE7B7);
+    --info-color: var(--orb-info, #CBE1CC);
 }
 
 html { box-sizing: border-box; }
@@ -51,8 +51,9 @@ header {
     border-bottom: 1px solid var(--border-color);
 }
 
-h1 {
-    color: #f8fafc;
+.data-panel h1,
+.data-panel header h1 {
+    color: var(--orb-text) !important;
     margin: 0;
     font-weight: 600;
 }
@@ -63,7 +64,7 @@ h1 {
     align-items: center;
     gap: 0.6rem; 
     background-color: var(--accent-color);
-    color: var(--bg-color); /* Teks tombol jadi gelap agar kontras */
+    color: #FFFFFF;
     border: none;
     padding: 0.75rem 1.5rem;
     border-radius: 8px;
@@ -160,7 +161,7 @@ th, td {
 }
 
 thead th {
-    background-color: var(--surface-color);
+    background-color: var(--orb-surface-raised, rgba(255, 255, 255, 0.05));
     font-weight: 600;
     color: var(--accent-color);
     text-transform: uppercase;
@@ -168,7 +169,7 @@ thead th {
     position: sticky;
     top: 0;
     z-index: 10;
-    box-shadow: 0 2px 2px -1px rgba(0, 0, 0, 0.4); 
+    box-shadow: 0 2px 2px -1px rgba(0, 0, 0, 0.25); 
 }
 
 tbody tr:last-child td {

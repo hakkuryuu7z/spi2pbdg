@@ -75,28 +75,30 @@ function fetchServiceLevelSupplier() {
 
             let months = res.meta.months;
             
-            // 1. GENERATE HEADER TABEL (THEAD) DINAMIS
+            // 1. GENERATE HEADER TABEL (THEAD) DINAMIS (Orbital Glass Semantic Classes)
             let tr1 = `<tr>
-                        <th rowspan="2" class="align-middle" style="background-color: #a9d08e; color: #000; width: 3%;">NO</th>
-                        <th rowspan="2" class="align-middle" style="background-color: #a9d08e; color: #000; width: 7%;">KODE</th>
-                        <th rowspan="2" class="align-middle text-left" style="background-color: #a9d08e; color: #000;">NAMA SUPPLIER</th>`;
+                        <th rowspan="2" class="align-middle orb-th-neutral" style="width: 3%;">NO</th>
+                        <th rowspan="2" class="align-middle orb-th-neutral" style="width: 7%;">KODE</th>
+                        <th rowspan="2" class="align-middle text-left orb-th-neutral">NAMA SUPPLIER</th>`;
             let tr2 = `<tr>`;
 
-            // Palet warna biar antar bulan warnanya beda-beda
-            let bgColors = ['#5b9bd5', '#9bc2e6', '#ffc000', '#f4b084', '#c6e0b4', '#8ea9db'];
-            let subColors = ['#c6e0b4', '#c6e0b4', '#fff2cc', '#fce4d6', '#e2efda', '#d9e1f2'];
+            let thPairs = [
+                ['orb-th-info', 'orb-th-info-sub'],
+                ['orb-th-ok', 'orb-th-ok-sub'],
+                ['orb-th-warn', 'orb-th-warn-sub'],
+                ['orb-th-accent', 'orb-th-accent-sub']
+            ];
 
             months.forEach((m, index) => {
-                let c1 = bgColors[index % bgColors.length];
-                let c2 = subColors[index % subColors.length];
+                let [c1, c2] = thPairs[index % thPairs.length];
                 
                 // Header Judul Bulan (Cth: APR 2026)
-                tr1 += `<th colspan="3" style="background-color: ${c1}; color: ${c1 === '#5b9bd5' ? '#fff' : '#000'};">${m.label}</th>`;
+                tr1 += `<th colspan="3" class="${c1}">${m.label}</th>`;
                 
                 // Sub-header
-                tr2 += `<th style="background-color: ${c2}; color: #000;">RPH PO</th>
-                        <th style="background-color: ${c2}; color: #000;">RPH BPB</th>
-                        <th style="background-color: ${c2}; color: #000;">% SL</th>`;
+                tr2 += `<th class="${c2}">RPH PO</th>
+                        <th class="${c2}">RPH BPB</th>
+                        <th class="${c2}">% SL</th>`;
             });
 
             tr1 += `</tr>`;
@@ -253,7 +255,7 @@ function renderTabelProduk() {
         }
 
         let sectionHTML = `
-            <div class="mb-5 border rounded p-3" style="background-color: #2b2d3c; border-color: #3b3f4f !important;">
+            <div class="mb-5 border rounded p-3" style="background: var(--orb-bg-deep); border-color: var(--orb-border) !important; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);">
                 <h4 class="font-weight-bold text-white mb-3 p-2 rounded ${cat.bgClass}">
                     <i class="fas fa-layer-group mr-2"></i> ${cat.title}
                 </h4>
@@ -263,22 +265,22 @@ function renderTabelProduk() {
                     <table class="table table-bordered table-striped table-hover text-sm m-0">
                         <thead class="text-center" style="position: sticky; top: 0; z-index: 1;">
                             <tr>
-                                <th rowspan="2" class="align-middle" style="background-color: #f2f2f2; color: #000;">NAMA DEPT</th>
-                                <th rowspan="2" class="align-middle" style="background-color: #f2f2f2; color: #000;">PLU</th>
-                                <th rowspan="2" class="align-middle" style="background-color: #f2f2f2; color: #000;">NAMA BARANG</th>
-                                <th colspan="2" style="background-color: #ffff00; color: #000;">${namaBulanP1}</th>
-                                <th colspan="2" style="background-color: #00b050; color: #fff;">${namaBulanP2}</th>
-                                <th colspan="4" style="background-color: #2f75b5; color: #fff;">GROWTH</th>
+                                <th rowspan="2" class="align-middle orb-th-neutral">NAMA DEPT</th>
+                                <th rowspan="2" class="align-middle orb-th-neutral">PLU</th>
+                                <th rowspan="2" class="align-middle orb-th-neutral">NAMA BARANG</th>
+                                <th colspan="2" class="orb-th-warn">${namaBulanP1}</th>
+                                <th colspan="2" class="orb-th-ok">${namaBulanP2}</th>
+                                <th colspan="4" class="orb-th-info">GROWTH</th>
                             </tr>
                             <tr>
-                                <th style="background-color: #fff2cc; color: #000;">SALES</th>
-                                <th style="background-color: #fff2cc; color: #000;">MARGIN</th>
-                                <th style="background-color: #e2efda; color: #000;">SALES</th>
-                                <th style="background-color: #e2efda; color: #000;">MARGIN</th>
-                                <th style="background-color: #d9e1f2; color: #000;">Rp SALES</th>
-                                <th style="background-color: #d9e1f2; color: #000;">% SALES</th>
-                                <th style="background-color: #d9e1f2; color: #000;">Rp MARGIN</th>
-                                <th style="background-color: #d9e1f2; color: #000;">% MARGIN</th>
+                                <th class="orb-th-warn-sub">SALES</th>
+                                <th class="orb-th-warn-sub">MARGIN</th>
+                                <th class="orb-th-ok-sub">SALES</th>
+                                <th class="orb-th-ok-sub">MARGIN</th>
+                                <th class="orb-th-info-sub">Rp SALES</th>
+                                <th class="orb-th-info-sub">% SALES</th>
+                                <th class="orb-th-info-sub">Rp MARGIN</th>
+                                <th class="orb-th-info-sub">% MARGIN</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -292,22 +294,22 @@ function renderTabelProduk() {
                     <table class="table table-bordered table-striped table-hover text-sm m-0">
                         <thead class="text-center" style="position: sticky; top: 0; z-index: 1;">
                             <tr>
-                                <th rowspan="2" class="align-middle" style="background-color: #f2f2f2; color: #000;">NAMA DEPT</th>
-                                <th rowspan="2" class="align-middle" style="background-color: #f2f2f2; color: #000;">PLU</th>
-                                <th rowspan="2" class="align-middle" style="background-color: #f2f2f2; color: #000;">NAMA BARANG</th>
-                                <th colspan="2" style="background-color: #ffff00; color: #000;">${namaBulanP1}</th>
-                                <th colspan="2" style="background-color: #00b050; color: #fff;">${namaBulanP2}</th>
-                                <th colspan="4" style="background-color: #2f75b5; color: #fff;">GROWTH</th>
+                                <th rowspan="2" class="align-middle orb-th-neutral">NAMA DEPT</th>
+                                <th rowspan="2" class="align-middle orb-th-neutral">PLU</th>
+                                <th rowspan="2" class="align-middle orb-th-neutral">NAMA BARANG</th>
+                                <th colspan="2" class="orb-th-warn">${namaBulanP1}</th>
+                                <th colspan="2" class="orb-th-ok">${namaBulanP2}</th>
+                                <th colspan="4" class="orb-th-info">GROWTH</th>
                             </tr>
                             <tr>
-                                <th style="background-color: #fff2cc; color: #000;">SALES</th>
-                                <th style="background-color: #fff2cc; color: #000;">MARGIN</th>
-                                <th style="background-color: #e2efda; color: #000;">SALES</th>
-                                <th style="background-color: #e2efda; color: #000;">MARGIN</th>
-                                <th style="background-color: #d9e1f2; color: #000;">Rp SALES</th>
-                                <th style="background-color: #d9e1f2; color: #000;">% SALES</th>
-                                <th style="background-color: #d9e1f2; color: #000;">Rp MARGIN</th>
-                                <th style="background-color: #d9e1f2; color: #000;">% MARGIN</th>
+                                <th class="orb-th-warn-sub">SALES</th>
+                                <th class="orb-th-warn-sub">MARGIN</th>
+                                <th class="orb-th-ok-sub">SALES</th>
+                                <th class="orb-th-ok-sub">MARGIN</th>
+                                <th class="orb-th-info-sub">Rp SALES</th>
+                                <th class="orb-th-info-sub">% SALES</th>
+                                <th class="orb-th-info-sub">Rp MARGIN</th>
+                                <th class="orb-th-info-sub">% MARGIN</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -1828,14 +1830,12 @@ function renderChartKumulatif(realisasi, targetData, labels) {
 
                 var legend = L.control({position: 'bottomleft'});
                 legend.onAdd = function (map) {
-                    var div = L.DomUtil.create('div', 'info legend');
-                    div.style.backgroundColor = 'white'; div.style.padding = '10px'; div.style.borderRadius = '5px';
-                    div.style.boxShadow = '0 0 15px rgba(0,0,0,0.2)'; div.style.lineHeight = '24px'; div.style.color = '#333'; div.style.fontSize = '14px';
-                    div.innerHTML += '<strong>Ditata oleh Salesman</strong><br><hr style="margin:5px 0;">';
+                    var div = L.DomUtil.create('div', 'info legend orb-map-legend');
+                    div.innerHTML += '<strong>Ditata oleh Salesman</strong><br><hr>';
 
                     for (var key in salesmanColors) {
                         div.innerHTML +=
-                            '<i style="background:' + salesmanColors[key] + '; width: 14px; height: 14px; display: inline-block; border-radius: 50%; margin-right: 8px; border: 1px solid #777; vertical-align: middle;"></i> ' +
+                            '<i style="background:' + salesmanColors[key] + '; width: 14px; height: 14px; display: inline-block; border-radius: 50%; margin-right: 8px; border: 1px solid rgba(255,255,255,0.45); vertical-align: middle;"></i> ' +
                             '<b>' + key + '</b> (' + salesmanCounts[key] + ')<br>';
                     }
                     return div;
