@@ -904,7 +904,7 @@ $('.btn-kec-limit').click(function() {
             const months = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Ags", "Sep", "Okt", "Nov", "Des"];
             let currMonthName = months[dateObj.getMonth()];
             let currYear = dateObj.getFullYear();
-            let prevDateObj = new Date(dateObj); prevDateObj.setMonth(dateObj.getMonth() - 1);
+            let prevDateObj = new Date(dateObj.getFullYear(), dateObj.getMonth() - 1, 1);
             let prevMonthName = months[prevDateObj.getMonth()];
             let lastYear = currYear - 1;
 

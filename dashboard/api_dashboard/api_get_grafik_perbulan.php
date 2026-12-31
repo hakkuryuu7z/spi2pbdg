@@ -57,9 +57,9 @@ try {
 
     if ($result) {
         while ($row = pg_fetch_assoc($result)) {
-            // Format 'YYYY-MM' menjadi 'Mmm YYYY', contoh: 'Jan 2025'
-            $dateObj = DateTime::createFromFormat('Y-m', $row['bulan']);
-            $response['bulan'][] = $dateObj->format('M Y');
+            // Format 'YYYY-MM' menjadi 'Mmm YYYY', contoh: 'Jan 2025' (gunakan '!Y-m' agar aman di tanggal 29/30/31)
+            $dateObj = DateTime::createFromFormat('!Y-m', $row['bulan']);
+            $response['bulan'][] = $dateObj ? $dateObj->format('M Y') : $row['bulan'];
             $response['sales'][] = (float) $row['sales'];
             $response['margin'][] = (float) $row['margin'];
         }

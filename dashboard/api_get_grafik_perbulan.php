@@ -82,7 +82,7 @@ try {
     ];
 
     foreach (array_merge($historyRows, $currRows) as $row) {
-        $dateObj = DateTime::createFromFormat('Y-m', $row['bulan']);
+        $dateObj = DateTime::createFromFormat('!Y-m', $row['bulan']);
         $response['bulan'][] = $dateObj ? $dateObj->format('M Y') : $row['bulan'];
         $response['sales'][] = (float) $row['sales'];
         $response['margin'][] = (float) $row['margin'];
