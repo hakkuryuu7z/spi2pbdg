@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/../includes/branch_info.php'; ?>
 <div class="container-fluid px-0">
 
     <!-- Orbital Live Telemetry Header Bar -->
@@ -7,7 +8,7 @@
                 <span class="orb-pulse-dot" aria-hidden="true"></span>
                 Live Feed
             </span>
-            <span class="orb-dash-meta">Ringkasan operasional SPI BDG 2P · sinkronisasi otomatis</span>
+            <span class="orb-dash-meta">Ringkasan operasional <?= htmlspecialchars($ORB_BRANCH_NAME) ?> · sinkronisasi otomatis</span>
         </div>
         <div class="orb-dash-clock">
             <span><?= date('l, d-m-y') ?></span>
@@ -75,7 +76,7 @@
             <div class="card chart-card">
                 <div class="card-header d-flex justify-content-between align-items-center flex-wrap">
                     <div>
-                        <h5 class="card-title mb-0">Grafik Sales SPI 2P Bulan Berjalan</h5>
+                        <h5 class="card-title mb-0">Grafik Sales <?= htmlspecialchars($ORB_BRANCH_NAME) ?> Bulan Berjalan</h5>
                         <div class="orb-panel-sub">Tren harian netto sales dan margin berjalan</div>
                     </div>
                 </div>

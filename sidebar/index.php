@@ -3,6 +3,7 @@
 if (session_status() === PHP_SESSION_NONE) {
   @session_start();
 }
+require_once __DIR__ . '/../includes/branch_info.php';
 
 // Ambil nama file halaman saat ini (case-insensitive check untuk Monitoring_pareto.php)
 $current_page = basename($_SERVER['PHP_SELF']);
@@ -11,9 +12,9 @@ $current_page_lower = strtolower($current_page);
 
 <aside class="main-sidebar sidebar-dark-primary elevation-4">
   <a href="index.php" class="brand-link">
-    <img src="dist/img/logo.jpeg" alt="SPI BDG 2P Logo" class="brand-image">
+    <img src="dist/img/logo.jpeg" alt="<?= htmlspecialchars($ORB_BRANCH_NAME) ?> Logo" class="brand-image">
     <span class="orb-brand-stack">
-      <span class="orb-brand-name">SPI BDG 2P</span>
+      <span class="orb-brand-name"><?= htmlspecialchars($ORB_BRANCH_NAME) ?></span>
       <span class="orb-brand-sub">Operations Center</span>
     </span>
   </a>

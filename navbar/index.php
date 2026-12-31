@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../includes/branch_info.php';
 $orbPageKey = strtolower(basename($_SERVER['PHP_SELF'] ?? 'index.php'));
 $orbRouteMap = [
   'index.php'                 => ['Operasional', 'Dashboard Utama'],
@@ -27,10 +28,10 @@ $orbRouteMap = [
   'monitoringoperasi.php'     => ['OPR EDP', 'Monitoring DB'],
   'data_export_center.php'    => ['OPR EDP', 'Export Laporan'],
 ];
-$orbRoute = $orbRouteMap[$orbPageKey] ?? ['SPI BDG 2P', 'Operations'];
+$orbRoute = $orbRouteMap[$orbPageKey] ?? [$ORB_BRANCH_NAME, 'Operations'];
 $orbRoleLabel = isset($_SESSION['role']) && $_SESSION['role'] !== ''
   ? strtoupper((string)$_SESSION['role'])
-  : 'ADMIN 2P';
+  : 'ADMIN ' . $ORB_BRANCH_CODE;
 ?>
 <nav class="main-header navbar navbar-expand navbar-dark">
   <!-- Left: Sidebar Toggle & Active Route Telemetry -->

@@ -4,7 +4,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Performa Gudang | SPI BDG 2P</title>
+    <?php require_once __DIR__ . '/includes/branch_info.php'; ?>
+    <title>Performa Gudang | <?= htmlspecialchars($ORB_BRANCH_NAME) ?></title>
     <link rel="icon" type="image/png" href="img/favicon.png">
     <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">

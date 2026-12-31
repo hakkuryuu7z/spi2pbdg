@@ -1,11 +1,12 @@
+<?php require_once __DIR__ . '/../includes/branch_info.php'; ?>
 <footer class="main-footer d-flex flex-wrap align-items-center justify-content-between">
   <div>
-    <strong>&copy; 2025–2026 <a href="https://www.instagram.com/spi_majalengka/" target="_blank" rel="noopener">SPI 2P Bandung</a></strong>
+    <strong>&copy; 2025–2026 <a href="https://www.instagram.com/spi_majalengka/" target="_blank" rel="noopener"><?= htmlspecialchars($ORB_BRANCH_NAME) ?></a></strong>
     <span class="d-none d-sm-inline"> &middot; EDP Operations Report</span>
   </div>
   <div class="orb-footer-meta">
     <span class="d-none d-md-inline">Ctrl+K navigasi cepat</span>
-    <span class="orb-footer-badge">SPI BDG 2P</span>
+    <span class="orb-footer-badge"><?= htmlspecialchars($ORB_BRANCH_NAME) ?></span>
   </div>
 </footer>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>

@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/includes/branch_info.php';
 
 // Salin fungsi Anda ke sini
 function get_user_ip()
@@ -107,7 +108,7 @@ $wa_link = "https://wa.me/081214764122?text=" . $wa_message;
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Akses Operasional | SPI BDG 2P</title>
+    <title>Akses Operasional | <?= htmlspecialchars($ORB_BRANCH_NAME) ?></title>
     <link rel="icon" type="image/png" href="img/favicon.png">
     <script>
         (function () {
@@ -603,9 +604,9 @@ $wa_link = "https://wa.me/081214764122?text=" . $wa_message;
     <main class="gate-shell">
         <header class="gate-topbar">
             <div class="gate-brand">
-                <img src="dist/img/logo.jpeg" alt="SPI BDG 2P">
+                <img src="dist/img/logo.jpeg" alt="<?= htmlspecialchars($ORB_BRANCH_NAME) ?>">
                 <div>
-                    <div class="gate-brand-title">SPI BDG 2P</div>
+                    <div class="gate-brand-title"><?= htmlspecialchars($ORB_BRANCH_NAME) ?></div>
                     <div class="gate-brand-sub">Operations Center · Access Gate</div>
                 </div>
             </div>
@@ -625,7 +626,7 @@ $wa_link = "https://wa.me/081214764122?text=" . $wa_message;
 
         <section class="gate-header">
             <h1>Pilih peran operasional Anda</h1>
-            <p>IP perangkat Anda belum terdaftar di daftar akses otomatis Admin 2P. Pilih peran di bawah untuk masuk ke modul terkait atau ajukan whitelist ke tim EDP.</p>
+            <p>IP perangkat Anda belum terdaftar di daftar akses otomatis Admin <?= htmlspecialchars($ORB_BRANCH_CODE) ?>. Pilih peran di bawah untuk masuk ke modul terkait atau ajukan whitelist ke tim EDP.</p>
         </section>
 
         <section class="role-options" aria-label="Pilihan peran akses">

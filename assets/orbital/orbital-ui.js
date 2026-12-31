@@ -202,7 +202,7 @@
         '<div class="orb-cmd-list" id="orb-cmd-list"></div>' +
         '<div class="orb-cmd-foot">' +
           '<span>↑↓ navigasi · Enter pilih</span>' +
-          '<span>SPI BDG 2P · Orbital</span>' +
+          '<span>' + (window.ORB_BRANCH_NAME || 'SPI BDG 2P') + ' · Orbital</span>' +
         '</div>' +
       '</div>';
     document.body.appendChild(backdrop);

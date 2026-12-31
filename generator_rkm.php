@@ -9,7 +9,8 @@ if (session_status() === PHP_SESSION_NONE) {
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Generator Template RKM | SPI BDG 2P</title>
+    <?php require_once __DIR__ . '/includes/branch_info.php'; ?>
+    <title>Generator Template RKM | <?= htmlspecialchars($ORB_BRANCH_NAME) ?></title>
     <link rel="icon" type="image/png" href="img/favicon.png">
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="plugins/fontawesome-free/css/all.min.css">
@@ -41,8 +42,8 @@ if (session_status() === PHP_SESSION_NONE) {
                 <div class="container-fluid">
                     <div class="row align-items-center">
                         <div class="col-sm-7">
-                            <h1 class="m-0 rkm-main-heading">Generator Template Jadwal RKM</h1>
-                            <p class="rkm-heading-sub mb-0">Susun jadwal kunjungan harian MR otomatis berdasarkan kedekatan wilayah &amp; koordinat toko, tinjau rute, lalu unduh template siap unggah.</p>
+                            <h1 class="m-0 rkm-main-heading">Jadwal RKM</h1>
+                            <p class="rkm-heading-sub mb-0">Buat jadwal kunjungan harian MR dan export ke template Excel.</p>
                         </div>
                         <div class="col-sm-5 mt-2 mt-sm-0">
                             <ol class="breadcrumb float-sm-right mb-0">

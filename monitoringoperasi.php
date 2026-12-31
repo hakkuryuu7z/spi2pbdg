@@ -78,7 +78,8 @@ if (!in_array($visitor_ip, $allowed_ips)) {
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>SPI BDG 2P | EDPREPORT</title>
+    <?php require_once __DIR__ . '/includes/branch_info.php'; ?>
+    <title><?= htmlspecialchars($ORB_BRANCH_NAME) ?> | EDPREPORT</title>
     <link rel="icon" type="image/png" href="img/favicon.png">
     <link rel="stylesheet" href="dashboard/style.css">
     <!-- Google Font: Source Sans Pro -->
@@ -127,7 +128,7 @@ if (!in_array($visitor_ip, $allowed_ips)) {
                         <div class="col-sm-6">
                             <ol class="breadcrumb float-sm-right">
                                 <li class="breadcrumb-item"><a href="#">MONITORING EDP</a></li>
-                                <li class="breadcrumb-item active">SPI BDG 2P</li>
+                                <li class="breadcrumb-item active"><?= htmlspecialchars($ORB_BRANCH_NAME) ?></li>
                             </ol>
                         </div><!-- /.col -->
                     </div><!-- /.row -->

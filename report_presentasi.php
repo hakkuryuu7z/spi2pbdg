@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/includes/branch_info.php';
 // 1. Tangkap parameter filter tanggal utama dari URL
 $start_date = isset($_GET['bulan_mulai']) ? $_GET['bulan_mulai'] : date('Y-m', strtotime('-1 month'));
 $end_date   = isset($_GET['bulan_selesai']) ? $_GET['bulan_selesai'] : date('Y-m');
@@ -842,7 +843,7 @@ function getHtmlLaporan($tipe, $labelMulai, $labelSelesai, $customData = null)
                 }
 
                 if ($slide['tipe'] == 'cover') {
-                    $judulCover = !empty($slide['judul']) ? htmlspecialchars($slide['judul']) : "RAKOR SPI BDG 2P";
+                    $judulCover = !empty($slide['judul']) ? htmlspecialchars($slide['judul']) : htmlspecialchars("RAKOR " . $ORB_BRANCH_NAME);
                     $subjudulCover = !empty($subjudul) ? htmlspecialchars($subjudul) : "PERIODE: $labelBulanDari - $labelBulanSampai";
                     $warnaCoverJudul = !empty($slide['warna_judul']) ? $slide['warna_judul'] : '#ffffff';
                     $warnaCoverSub = !empty($slide['warna_subjudul']) ? $slide['warna_subjudul'] : '#00d2ff';

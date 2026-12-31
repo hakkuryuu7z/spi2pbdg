@@ -7,7 +7,8 @@ include "api_akses_all.php";
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>SPI BDG 2P | MONITORING MISI SPI</title>
+    <?php require_once __DIR__ . '/includes/branch_info.php'; ?>
+    <title><?= htmlspecialchars($ORB_BRANCH_NAME) ?> | MONITORING MISI SPI</title>
     <link rel="icon" type="image/png" href="img/favicon.png">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback">
     <link rel="stylesheet" href="plugins/fontawesome-free/css/all.min.css">

@@ -1696,7 +1696,7 @@ function renderChartKumulatif(realisasi, targetData, labels) {
         // Cukup tambah baris di sini jika ada cabang baru
         const daftarPusat = [
             { 
-                nama: "SPI BDG 2P (MAJALENGKA)", 
+                nama: (window.ORB_BRANCH_NAME || "SPI BDG 2P") + (window.ORB_BRANCH_FULL_NAME ? " (" + window.ORB_BRANCH_FULL_NAME + ")" : ""), 
                 lat: -6.7417075, 
                 lng: 108.2265814, 
                 info: "Titik Pusat Utama" 
